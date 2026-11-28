@@ -61,10 +61,10 @@ jobs:
       - name: Ensure Flutter uses the installed JDK to build the app
         run: flutter config --jdk-dir="$JAVA_HOME"
 
-      - name: Write .env
+      - name: Write .env.json
         env:
           CLIENT_ENV: ${{ secrets.CLIENT_ENV }}
-        run: echo "$CLIENT_ENV" | base64 -d > client/.env
+        run: echo "$CLIENT_ENV" | base64 -d > client/.env.json
 
       - name: Decode signing.properties
         env:
@@ -91,7 +91,7 @@ jobs:
           BUILD_NUMBER: ${{ steps.version.outputs.number }}
         run: |
           flutter build apk --release \
-            --dart-define-from-file=.env \
+            --dart-define-from-file=.env.json \
             --build-name="$BUILD_NAME" \
             --build-number="$BUILD_NUMBER"
 

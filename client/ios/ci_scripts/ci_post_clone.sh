@@ -4,9 +4,7 @@
 #
 # That workflow has to define these environment variables:
 #
-#   DART_DEFINES_BASE64   base64-encoded dotenv file holding the app's
-#                         --dart-define values
-#   APP_XCCONFIG_BASE64   base64-encoded Config/App.xcconfig
+#   CLIENT_ENV_BASE64   base64-encoded client/.env.json
 
 FLUTTER_PROJECT_DIR="$CI_PROJECT_FILE_PATH/../.."
 
@@ -29,25 +27,17 @@ FLUTTER_BUILD_NAME=$VERSION_NAME
 FLUTTER_BUILD_NUMBER=$CI_BUILD_NUMBER
 EOF
 
-##### Create dotenv file #####
+##### Create .env.json #####
 
-if [ -z "$DART_DEFINES_BASE64" ]; then
-  echo "DART_DEFINES_BASE64 is not defined." >&2
+if [ -z "$CLIENT_ENV_BASE64" ]; then
+  echo "CLIENT_ENV_BASE64 is not defined." >&2
   exit 1
 fi
 
-DOT_ENV="${TMPDIR%/}/.env"
-echo "$DART_DEFINES_BASE64" | base64 -d > "$DOT_ENV"
-
-##### Create App.xcconfig #####
-
-if [ -z "$APP_XCCONFIG_BASE64" ]; then
-  echo "APP_XCCONFIG_BASE64 is not defined." >&2
-  exit 1
-fi
-
-echo "$APP_XCCONFIG_BASE64" | base64 -d \
-  > "$FLUTTER_PROJECT_DIR/ios/Config/App.xcconfig"
+# The Dart build below, the generate_env_xcconfig.sh scheme pre-action, and
+# ci_post_xcodebuild.sh read this file.
+ENV_JSON="$FLUTTER_PROJECT_DIR/.env.json"
+echo "$CLIENT_ENV_BASE64" | base64 -d > "$ENV_JSON"
 
 ##### Install Flutter SDK #####
 
@@ -88,6 +78,6 @@ flutter build ios \
     --config-only \
     --obfuscate \
     --split-debug-info="${TMPDIR%/}/ios-symbols" \
-    --dart-define-from-file="$DOT_ENV"
+    --dart-define-from-file="$ENV_JSON"
 
 exit 0

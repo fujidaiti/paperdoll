@@ -12,12 +12,17 @@ fvm flutter pub get
 fvm dart run build_runner build          # generate *.freezed.dart / *.g.dart
 ```
 
-Configuration (API base URL) is read from `.env` via `--dart-define-from-file`.
-Copy the template and adjust if needed:
+Configuration (API base URL) is read from `.env.json`. The Dart side reads it
+via `--dart-define-from-file`, the Android build reads it in
+`android/app/build.gradle.kts`, and the iOS build converts it to an xcconfig
+(see [ios/README.md](ios/README.md)). Copy the template and adjust if needed:
 
 ```sh
-cp .env.example .env
+cp .env.example.json .env.json
 ```
+
+On Android emulators, use `http://10.0.2.2:8080` instead of
+`http://localhost:8080` as `API_BASE_URL`.
 
 Release builds are signed with a keystore described by
 `android/signing.properties`. Debug builds don't need it; a release build fails
@@ -32,7 +37,7 @@ cp android/signing.properties.example android/signing.properties
 Find the target device's ID using `fvm flutter devices`, then:
 
 ```sh
-fvm flutter run -d [device-id] --dart-define-from-file=.env
+fvm flutter run -d [device-id] --dart-define-from-file=.env.json
 ```
 
 ## Sharing to the reading list (Android)
