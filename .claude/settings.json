@@ -1,8 +1,10 @@
 {
   "permissions": {
+    "allow": ["Read(**/.env.e2e.json)"],
     "deny": [
       "Read(**/.env)",
-      "Read(**/.env.json)",
+      "Read(**/.env.stg.json)",
+      "Read(**/.env.dev.json)",
       "Read(**/*.env)",
       "Read(**/signing.properties)",
       "Read(**/*.keystore)",

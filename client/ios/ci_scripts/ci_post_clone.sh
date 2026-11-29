@@ -4,7 +4,7 @@
 #
 # That workflow has to define these environment variables:
 #
-#   ENV_JSON_BASE64   base64-encoded client/.env.json
+#   ENV_JSON_BASE64   base64-encoded client/.env.stg.json
 
 FLUTTER_PROJECT_DIR="$CI_PROJECT_FILE_PATH/../.."
 
@@ -27,14 +27,14 @@ FLUTTER_BUILD_NAME=$VERSION_NAME
 FLUTTER_BUILD_NUMBER=$CI_BUILD_NUMBER
 EOF
 
-##### Create .env.json #####
+##### Create .env.stg.json #####
 
 if [ -z "$ENV_JSON_BASE64" ]; then
   echo "ENV_JSON_BASE64 is not defined." >&2
   exit 1
 fi
 
-ENV_JSON="$FLUTTER_PROJECT_DIR/.env.json"
+ENV_JSON="$FLUTTER_PROJECT_DIR/.env.stg.json"
 echo "$ENV_JSON_BASE64" | base64 -d > "$ENV_JSON"
 
 ##### Install Flutter SDK #####
@@ -73,6 +73,7 @@ flutter precache --ios
 # TODO(#161): upload the symbol file to Firebase crashlytics.
 flutter build ios \
     --release \
+    --flavor stg \
     --config-only \
     --obfuscate \
     --split-debug-info="${TMPDIR%/}/ios-symbols" \

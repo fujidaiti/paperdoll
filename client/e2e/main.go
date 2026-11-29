@@ -125,9 +125,9 @@ func runTests(ctx context.Context, extraArgs []string) error {
 		"-d",
 		// TODO(#159): make the target device configurable
 		"emulator-5554",
-		// TODO(#159): make the API base URL configurable.
-		"--dart-define",
-		"API_BASE_URL=http://10.0.2.2:8080",
+		"--flavor",
+		"e2e",
+		"--dart-define-from-file=.env.e2e.json",
 	}
 	args = append(args, extraArgs...)
 	cmd := exec.CommandContext(ctx, "patrol", args...)
