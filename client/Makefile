@@ -4,7 +4,9 @@
 test:
 	fvm flutter test
 
-# Run the app in debug mode on the target specified by D=<device-id>.
+# Run the app in debug mode on the target specified by D=<device-id>, with
+# the flavor specified by F=<flavor> (stg, dev or e2e; dev by default).
+F ?= dev
 .PHONY: dev
 dev:
-	fvm flutter run --dart-define-from-file=.env.json -d $(D)
+	fvm flutter run --flavor $(F) --dart-define-from-file=.env.$(F).json -d $(D)

@@ -1,3 +1,4 @@
+import com.android.build.api.variant.BuildConfigField
 import groovy.json.JsonSlurper
 import java.util.Properties
 
@@ -6,16 +7,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-}
-
-val apiBaseUrl: String = run {
-    val envFile = rootProject.file("../.env.json")
-    if (!envFile.exists()) {
-        throw GradleException(".env.json not found.")
-    }
-    val env = JsonSlurper().parse(envFile) as Map<*, *>
-    (env["API_BASE_URL"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
-        ?: throw GradleException("API_BASE_URL is missing or empty.")
 }
 
 val signingPropertiesFile = rootProject.file("signing.properties")
@@ -82,9 +73,14 @@ android {
         // Patrol: https://patrol.leancode.co/documentation
         testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
 
-        // Base URL for the native reading-list POST
-        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+    // Each flavor reads its build-time variables from ../.env.<flavor>.json.
+    flavorDimensions += "env"
+    productFlavors {
+        create("stg") { dimension = "env" }
+        create("dev") { dimension = "env" }
+        create("e2e") { dimension = "env" }
     }
 
     // Patrol: https://patrol.leancode.co/documentation
@@ -108,6 +104,24 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val envFile = rootProject.file("../.env.${variant.flavorName}.json")
+        // Read the file lazily, so that only builds of this flavor require it.
+        val apiBaseUrl = provider {
+            if (!envFile.exists()) {
+                throw GradleException("${envFile.name} not found.")
+            }
+            val env = JsonSlurper().parse(envFile) as Map<*, *>
+            val url = (env["API_BASE_URL"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
+                ?: throw GradleException("API_BASE_URL in ${envFile.name} is missing or empty.")
+            // Base URL for the native reading-list POST
+            BuildConfigField("String", "\"$url\"", null)
+        }
+        variant.buildConfigFields!!.put("API_BASE_URL", apiBaseUrl)
     }
 }
 
