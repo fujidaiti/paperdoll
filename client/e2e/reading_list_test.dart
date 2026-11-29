@@ -148,21 +148,41 @@ void main() {
       // Wait on the URL bar rather than the page text: Chrome only builds the
       // accessibility tree for web contents lazily, so matching the article
       // body races the renderer. The URL bar is an ordinary Android view and
-      // takes the new URL when the navigation commits.
+      // takes the new URL when the navigation commits. Match only the start of
+      // its text: for a plain-HTTP page, newer Chrome versions append a
+      // security note (". Connection is not secure").
       await $.platform.mobile.waitUntilVisible(
         Selector(
           resourceId: 'com.android.chrome:id/url_bar',
-          text: '10.0.2.2:8081/clips/shared',
+          textStartsWith: '10.0.2.2:8081/clips/shared',
         ),
-      );
-      await $.platform.mobile.tap(
-        Selector(resourceId: 'com.android.chrome:id/menu_button'),
       );
       // The menu item's label ends with an ellipsis ("Share…") and shares its
       // resource id with every other item in the menu, so match on the prefix.
-      await $.platform.mobile.tap(
-        Selector(textStartsWith: 'Share', pkg: 'com.android.chrome'),
+      final shareMenuItem = Selector(
+        textStartsWith: 'Share',
+        pkg: 'com.android.chrome',
       );
+      // For about a second after Chrome comes to the front, it ignores taps on
+      // the menu button, and no view state shows when that period ends.
+      // Therefore, tap again while the menu has not opened.
+      for (var attempt = 1; ; attempt++) {
+        await $.platform.mobile.tap(
+          Selector(resourceId: 'com.android.chrome:id/menu_button'),
+        );
+        try {
+          await $.platform.mobile.waitUntilVisible(
+            shareMenuItem,
+            timeout: const Duration(seconds: 2),
+          );
+          break;
+        } on PatrolActionException {
+          if (attempt == 3) {
+            rethrow;
+          }
+        }
+      }
+      await $.platform.mobile.tap(shareMenuItem);
       // The Sharesheet opens collapsed, showing only its usage-ranked top row,
       // and patrol's tap does not scroll. Drag it up so the full app list is
       // rendered; we sit in it under "paperdoll".
