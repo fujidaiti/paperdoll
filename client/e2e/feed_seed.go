@@ -16,9 +16,9 @@ var stubServerAddr = must(url.Parse("http://127.0.0.1:8081"))
 // real [feed.Service.Subscribe] (fetching the fixture via the stub HTTP
 // server, same as the API server does) rather than inserting feeds/
 // feed_subscriptions rows directly, so the seeded state matches what a real
-// subscription flow produces. A single entry is then inserted directly since
-// there's no public service method for entries outside the background
-// polling job.
+// subscription flow produces. Subscribing saves the fixture's entries without
+// content, which only the background polling job fetches, so the content of
+// one of them is then set directly.
 func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB) error {
 	if _, err := provisionTestAccount(ctx, db); err != nil {
 		return err
@@ -40,17 +40,12 @@ func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB) error {
 	}
 
 	_, err = db.ExecContext(ctx, `
-		INSERT INTO feed_entries (dedup_key, feed_id, url, title, description, content, snapshot_at, published_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-	`, "https://www.bbc.co.uk/news/articles/cj03r59z73po",
+		UPDATE feed_entries SET content = $1
+		WHERE feed_id = $2 AND dedup_key = $3
+	`, `<article><p>The US Department of Energy says the "peaceful" co-operation agreement `+
+		`will give US firms great access to the Saudi nuclear energy programme.</p></article>`,
 		f.ID,
-		"https://www.bbc.co.uk/news/articles/cj03r59z73po",
-		"US signs landmark nuclear deal with Saudi Arabia",
-		nil,
-		`<article><p>The US Department of Energy says the "peaceful" co-operation agreement `+
-			`will give US firms great access to the Saudi nuclear energy programme.</p></article>`,
-		mustTimeUTC("2026-07-23 00:00:00"),
-		mustTimeUTC("2026-07-23 00:00:00"),
+		"https://www.bbc.co.uk/news/articles/cj03r59z73po#0",
 	)
 	return err
 }
