@@ -34,7 +34,6 @@ if [ -z "$ENV_JSON_BASE64" ]; then
   exit 1
 fi
 
-# generate_env_xcconfig.sh and ci_post_xcodebuild.sh also read this path.
 ENV_JSON="$FLUTTER_PROJECT_DIR/.env.json"
 echo "$ENV_JSON_BASE64" | base64 -d > "$ENV_JSON"
 
