@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import java.util.Properties
 
 plugins {
@@ -8,13 +9,12 @@ plugins {
 }
 
 val apiBaseUrl: String = run {
-    val envFile = rootProject.file("../.env")
+    val envFile = rootProject.file("../.env.json")
     if (!envFile.exists()) {
-        throw GradleException(".env not found.")
+        throw GradleException(".env.json not found.")
     }
-    val props = Properties()
-    envFile.inputStream().use { props.load(it) }
-    props.getProperty("API_BASE_URL")?.trim()?.takeIf { it.isNotEmpty() }
+    val env = JsonSlurper().parse(envFile) as Map<*, *>
+    (env["API_BASE_URL"] as? String)?.trim()?.takeIf { it.isNotEmpty() }
         ?: throw GradleException("API_BASE_URL is missing or empty.")
 }
 

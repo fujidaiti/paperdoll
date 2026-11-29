@@ -29,16 +29,11 @@ plist_value() {
 #
 # Check if the app and extention point the same API server.
 
-if [ -z "$DART_DEFINES_BASE64" ]; then
-  echo "DART_DEFINES_BASE64 is not defined." >&2
-  exit 1
-fi
+# ci_post_clone.sh creates this file.
+ENV_JSON="$CI_PRIMARY_REPOSITORY_PATH/client/.env.json"
 
-DOT_ENV="${TMPDIR%/}/dart-defines.env"
-echo "$DART_DEFINES_BASE64" | base64 -d | tr -d '\r' > "$DOT_ENV"
-
-if ! API_BASE_URL=$(. "$DOT_ENV" && printf '%s' "$API_BASE_URL"); then
-  echo "Could not read API_BASE_URL out of DART_DEFINES_BASE64." >&2
+if ! API_BASE_URL=$(jq -er '.API_BASE_URL' "$ENV_JSON"); then
+  echo "Could not read API_BASE_URL out of $ENV_JSON." >&2
   exit 1
 fi
 

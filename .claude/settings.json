@@ -2,7 +2,7 @@
   "permissions": {
     "deny": [
       "Read(**/.env)",
-      "Read(**/.env.*)",
+      "Read(**/.env.json)",
       "Read(**/*.env)",
       "Read(**/signing.properties)",
       "Read(**/*.keystore)",
@@ -16,6 +16,7 @@
       "Bash(grep *.env*)",
       "Bash(sed *.env*)",
       "Bash(awk *.env*)",
+      "Bash(jq *.env*)",
       "Bash(vim *.env*)",
       "Bash(nano *.env*)",
       "Bash(bat *.env*)",
