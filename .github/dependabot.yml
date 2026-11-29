@@ -16,7 +16,6 @@ updates:
       gomod:
         patterns: ["*"]
 
-  # Pub Workspace: the root holds the single pubspec.lock for all members.
   - package-ecosystem: pub
     directory: /
     schedule:
