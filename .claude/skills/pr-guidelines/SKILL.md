@@ -32,6 +32,21 @@ This applies to the title too:
 - Bad: `Add DioAdapter and remove app_harness.dart`
 - Good: `Rework integration tests with Patrol and in-process HTTP mocking`
 
+Also make sure to describe only the core and critical parts, instead of reporting every behavioral change.
+
+Bad:
+
+````
+`client/.env.json` is now the single source. Dart reads it through `--dart-define-from-file` as before, and the Android Gradle build parses it directly. On iOS, a build pre-action in the Runner and ShareExtension schemes runs `Config/generate_env_xcconfig.sh`, which converts the file into `Config/Env.xcconfig` with jq. Each key `KEY` becomes the build setting `APP_KEY`, so the share extension's Info.plist keeps reading `APP_API_BASE_URL`. The script runs as a scheme pre-action rather than a build phase because Xcode resolves xcconfig files before any build phase runs. It also escapes `//`, which xcconfig would otherwise treat as a comment, so the `APP_URL_SLASH` workaround is gone.
+````
+
+Good:
+
+````
+`client/.env.json` is now the single source. Dart reads it through `--dart-define-from-file` as before, and the Android Gradle build parses it directly. On iOS, a build pre-action in the Runner and ShareExtension schemes runs `Config/generate_env_xcconfig.sh`, which converts the file into `Config/Env.xcconfig` with jq.
+````
+
+
 ### Omit what the diff, README, and structure already show
 
 Don't restate directory layout, naming conventions, or added keys if they're obvious from opening the changed files. Redundant description buries the parts that aren't obvious.
