@@ -19,9 +19,6 @@ native sides. Copy the template and adjust if needed:
 cp .env.example.json .env.json
 ```
 
-On Android emulators, use `http://10.0.2.2:8080` instead of
-`http://localhost:8080` as `API_BASE_URL`.
-
 Release builds are signed with a keystore described by
 `android/signing.properties`. Debug builds don't need it; a release build fails
 without it.
