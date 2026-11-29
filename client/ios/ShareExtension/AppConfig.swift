@@ -1,6 +1,6 @@
 import Foundation
 
-/// Constants in App.xcconfig.
+/// Constants in Env.xcconfig.
 enum AppConfig {
   static let baseURL: URL = {
     let raw =
