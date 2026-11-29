@@ -4,7 +4,7 @@
 #
 # That workflow has to define these environment variables:
 #
-#   CLIENT_ENV_BASE64   base64-encoded client/.env.json
+#   ENV_JSON_BASE64   base64-encoded client/.env.json
 
 FLUTTER_PROJECT_DIR="$CI_PROJECT_FILE_PATH/../.."
 
@@ -29,15 +29,14 @@ EOF
 
 ##### Create .env.json #####
 
-if [ -z "$CLIENT_ENV_BASE64" ]; then
-  echo "CLIENT_ENV_BASE64 is not defined." >&2
+if [ -z "$ENV_JSON_BASE64" ]; then
+  echo "ENV_JSON_BASE64 is not defined." >&2
   exit 1
 fi
 
-# The Dart build below, the generate_env_xcconfig.sh scheme pre-action, and
-# ci_post_xcodebuild.sh read this file.
+# generate_env_xcconfig.sh and ci_post_xcodebuild.sh also read this path.
 ENV_JSON="$FLUTTER_PROJECT_DIR/.env.json"
-echo "$CLIENT_ENV_BASE64" | base64 -d > "$ENV_JSON"
+echo "$ENV_JSON_BASE64" | base64 -d > "$ENV_JSON"
 
 ##### Install Flutter SDK #####
 

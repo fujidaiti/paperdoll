@@ -1,6 +1,6 @@
 import Foundation
 
-/// Constants in .env.json, passed through Config/Env.xcconfig and Info.plist.
+/// Constants in .env.json.
 enum AppConfig {
   static let baseURL: URL = {
     let raw =

@@ -12,10 +12,8 @@ fvm flutter pub get
 fvm dart run build_runner build          # generate *.freezed.dart / *.g.dart
 ```
 
-Configuration (API base URL) is read from `.env.json`. The Dart side reads it
-via `--dart-define-from-file`, the Android build reads it in
-`android/app/build.gradle.kts`, and the iOS build converts it to an xcconfig
-(see [ios/README.md](ios/README.md)). Copy the template and adjust if needed:
+Configuration (API base URL) is read from `.env.json` by both the Dart and
+native sides. Copy the template and adjust if needed:
 
 ```sh
 cp .env.example.json .env.json

@@ -8,11 +8,8 @@ The iOS project ships two targets:
 
 ## Setup
 
-The share extension reads configurations from `Config/Env.xcconfig`, which
-[generate_env_xcconfig.sh] generates from `../.env.json` (see the
-[client README](../README.md)). The Runner and ShareExtension schemes run the
-script as a build pre-action, so no manual step is needed. Each key `KEY` in
-`.env.json` becomes the build setting `APP_KEY`.
+The share extension reads configurations from `Config/Env.xcconfig`, which the
+[generate_env_xcconfig.sh] scheme pre-action generates from `../.env.json`.
 
 [generate_env_xcconfig.sh]: Config/generate_env_xcconfig.sh
 
