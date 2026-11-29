@@ -6,7 +6,7 @@
 #
 # Everything secret comes from the protected `staging` environment:
 #
-#   secrets.CLIENT_ENV                             Base64 contents of a working client/.env
+#   secrets.CLIENT_ENV_JSON_BASE64                 Base64 contents of a working client/.env.json
 #   secrets.ANDROID_SIGNING_PROPERTIES             Base64 contents of client/android/signing.properties
 #   secrets.ANDROID_KEYSTORE                       Base64 release keystore, decoded to the relative
 #                                                  keystore.path that signing.properties names, under
@@ -63,8 +63,8 @@ jobs:
 
       - name: Write .env.json
         env:
-          CLIENT_ENV: ${{ secrets.CLIENT_ENV }}
-        run: echo "$CLIENT_ENV" | base64 -d > client/.env.json
+          CLIENT_ENV_JSON_BASE64: ${{ secrets.CLIENT_ENV_JSON_BASE64 }}
+        run: echo "$CLIENT_ENV_JSON_BASE64" | base64 -d > client/.env.json
 
       - name: Decode signing.properties
         env:
