@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -7,23 +8,32 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Taken from the same --dart-define(-from-file) values that the Dart code gets,
+// so that the native code calls the same server. For example, the E2E runner
+// points the app at its test server this way. The Flutter tool passes the
+// values as a comma-separated list of base64-encoded "KEY=VALUE" entries. It is
+// empty when no values are passed, such as in an IDE's Gradle sync.
 val apiBaseUrl: String = run {
-    val envFile = rootProject.file("../.env")
-    if (!envFile.exists()) {
-        throw GradleException(".env not found.")
-    }
-    val props = Properties()
-    envFile.inputStream().use { props.load(it) }
-    props.getProperty("API_BASE_URL")?.trim()?.takeIf { it.isNotEmpty() }
-        ?: throw GradleException("API_BASE_URL is missing or empty.")
+    val dartDefines = project.findProperty("dart-defines")?.toString() ?: ""
+    dartDefines.split(",")
+        .filter { it.isNotEmpty() }
+        .map { String(Base64.getDecoder().decode(it)) }
+        .firstOrNull { it.startsWith("API_BASE_URL=") }
+        ?.removePrefix("API_BASE_URL=")
+        ?.trim()
+        ?: ""
 }
 
 val signingPropertiesFile = rootProject.file("signing.properties")
 
-// Release builds require the credentials, so fail up front instead of building
-// for minutes first. Debug and profile builds never reach this task.
+// Release builds require the credentials and the API URL, so fail up front
+// instead of building for minutes first. Debug and profile builds never reach
+// this task.
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
+        if (apiBaseUrl.isEmpty()) {
+            throw GradleException("API_BASE_URL is missing. Pass it with --dart-define-from-file=.env.")
+        }
         if (!signingPropertiesFile.exists()) {
             throw GradleException("$signingPropertiesFile not found, which is required in release builds.")
         }
