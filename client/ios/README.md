@@ -6,13 +6,6 @@ The iOS project ships two targets:
 - `ShareExtension` — share sheet entry point for saving a URL from other apps
   such as Safari to the reading list.
 
-## Setup
-
-The share extension reads configurations from `Config/Env.xcconfig`, which the
-[generate_env_xcconfig.sh] scheme pre-action generates from `../.env.json`.
-
-[generate_env_xcconfig.sh]: Config/generate_env_xcconfig.sh
-
 ## Shared auth token
 
 The extension is useful only when the user is already logged in, To ensure that
