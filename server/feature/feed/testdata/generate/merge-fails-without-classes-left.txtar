@@ -7,9 +7,26 @@ Posts that share no class keep separate selectors.
   <article class="narrow" data-id="8"><h2 href="http://example.com/d" data-id="9">D</h2></article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}, {"box": 6, "title": 7, "link": 7}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [
+    {"box": 2, "title": 3, "link": 3},
+    {"box": 6, "title": 7, "link": 7}
+  ],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- rules.json --
-{"selectors": [
-  {"box": [{"tag": "article", "cls": ["wide"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]},
-  {"box": [{"tag": "article", "cls": ["narrow"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]}
-]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["wide"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    },
+    {
+      "box": [{"tag": "article", "cls": ["narrow"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    }
+  ]
+}

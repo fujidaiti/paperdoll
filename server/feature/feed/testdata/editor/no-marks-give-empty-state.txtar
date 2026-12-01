@@ -13,7 +13,11 @@ An editor without marks finds nothing, as empty lists rather than null.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- state.json --
 {
   "found_posts": [],

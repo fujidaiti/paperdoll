@@ -7,6 +7,25 @@ A link and a thumbnail take the URL of their node, and a pub date its timestamp.
   <p data-id="5">The body.</p>
 </article></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}], "thumbnail": [{"tag": "img"}], "pubDate": [{"tag": "time"}], "body": [{"tag": "p"}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}],
+      "thumbnail": [{"tag": "img"}],
+      "pubDate": [{"tag": "time"}],
+      "body": [{"tag": "p"}]
+    }
+  ]
+}
 -- posts.json --
-[{"title": "First post", "link": "http://example.com/first", "thumbnail": "http://example.com/first.png", "pubDate": "2026-10-01T00:00:00Z", "body": "The body."}]
+[
+  {
+    "title": "First post",
+    "link": "http://example.com/first",
+    "thumbnail": "http://example.com/first.png",
+    "pubDate": "2026-10-01T00:00:00Z",
+    "body": "The body."
+  }
+]

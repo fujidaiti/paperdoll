@@ -8,11 +8,16 @@ Each step of the box after the first selects children, so a nested article is no
 <article data-id="5">
 <h2 href="http://example.com/related" data-id="6">Related post</h2></article></div></section></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "section", "cls": ["latest"]}, {"tag": "article"}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "section", "cls": ["latest"]}, {"tag": "article"}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    }
+  ]
+}
 -- posts.json --
 [
-  {
-    "title": "First post",
-    "link": "http://example.com/first"
-  }
+  {"title": "First post", "link": "http://example.com/first"}
 ]

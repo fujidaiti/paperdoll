@@ -5,9 +5,26 @@ Posts whose titles have different paths keep separate selectors.
   <article class="post" data-id="4"><h3 href="http://example.com/b" data-id="5">B</h3></article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}, {"box": 4, "title": 5, "link": 5}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [
+    {"box": 2, "title": 3, "link": 3},
+    {"box": 4, "title": 5, "link": 5}
+  ],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- rules.json --
-{"selectors": [
-  {"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]},
-  {"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h3"}], "link": [{"tag": "h3"}]}
-]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    },
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h3"}],
+      "link": [{"tag": "h3"}]
+    }
+  ]
+}

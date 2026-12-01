@@ -5,6 +5,18 @@ A class that only one node has, such as an ID, cannot select other posts.
   <article class="post" data-id="4"><h2 class="title" href="http://example.com/b" data-id="5">B</h2></article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 3, "link": 3}],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- rules.json --
-{"selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2", "cls": ["title"]}], "link": [{"tag": "h2", "cls": ["title"]}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2", "cls": ["title"]}],
+      "link": [{"tag": "h2", "cls": ["title"]}]
+    }
+  ]
+}

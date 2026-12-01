@@ -6,6 +6,18 @@ One mark is enough when its rules find the other posts too.
   <article class="post" data-id="6"><h2 href="http://example.com/c" data-id="7">C</h2></article>
 </main></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    }
+  ]
+}
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 3, "link": 3}],
+  "excluded_links": [],
+  "excluded_nodes": []
+}

@@ -13,6 +13,10 @@ A post needs a title and a link.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 3}],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- error.txt --
 invalid marks: post 2 has no title or link

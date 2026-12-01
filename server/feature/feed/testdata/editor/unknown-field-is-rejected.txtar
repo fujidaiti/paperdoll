@@ -13,6 +13,10 @@ A post has only the fields that PostField defines.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3, "author": 5}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 3, "link": 3, "author": 5}],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- error.txt --
 invalid marks: unknown field "author"

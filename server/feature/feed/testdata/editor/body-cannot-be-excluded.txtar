@@ -13,6 +13,10 @@ Excluding the body would exclude the whole page.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}], "excluded_links": [], "excluded_nodes": [0]}
+{
+  "marked_posts": [{"box": 2, "title": 3, "link": 3}],
+  "excluded_links": [],
+  "excluded_nodes": [0]
+}
 -- error.txt --
 invalid marks: node 0 cannot be excluded

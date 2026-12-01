@@ -8,11 +8,16 @@ A node without the title or the link is not a post.
 <article class="post" data-id="5">
 <p data-id="6">A post without a title</p></article></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    }
+  ]
+}
 -- posts.json --
 [
-  {
-    "title": "First post",
-    "link": "http://example.com/first"
-  }
+  {"title": "First post", "link": "http://example.com/first"}
 ]

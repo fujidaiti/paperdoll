@@ -13,6 +13,10 @@ The link of a marked post cannot be excluded.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}], "excluded_links": ["example.com/first"], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 3, "link": 3}],
+  "excluded_links": ["example.com/first"],
+  "excluded_nodes": []
+}
 -- error.txt --
 invalid marks: the link of post 2 is excluded

@@ -9,9 +9,25 @@ A field path is resolved as if the excluded subtrees were not in the page.
   <article class="post" data-id="7"><span data-id="8">B</span><a href="http://example.com/b" data-id="9">Read</a></article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 5, "link": 6}], "excluded_links": [], "excluded_nodes": [3]}
+{
+  "marked_posts": [{"box": 2, "title": 5, "link": 6}],
+  "excluded_links": [],
+  "excluded_nodes": [3]
+}
 -- rules.json --
 {
-  "selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "span"}], "link": [{"tag": "a"}]}],
-  "excludeNodes": [[{"tag": "main", "nth": 0}, {"tag": "article", "nth": 0}, {"tag": "div", "nth": 0}]]
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "span"}],
+      "link": [{"tag": "a"}]
+    }
+  ],
+  "excludeNodes": [
+    [
+      {"tag": "main", "nth": 0},
+      {"tag": "article", "nth": 0},
+      {"tag": "div", "nth": 0}
+    ]
+  ]
 }

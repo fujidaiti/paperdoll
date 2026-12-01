@@ -13,10 +13,21 @@ A node that would be a post names the excluded link that excludes it.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}], "excluded_links": ["example.com/second"], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 3, "link": 3}],
+  "excluded_links": ["example.com/second"],
+  "excluded_nodes": []
+}
 -- state.json --
 {
-  "found_posts": [{"box": 2, "title": 3, "link": 3, "values": {"title": "First", "link": "http://example.com/first"}}],
+  "found_posts": [
+    {
+      "box": 2,
+      "title": 3,
+      "link": 3,
+      "values": {"title": "First", "link": "http://example.com/first"}
+    }
+  ],
   "excluded_posts": [{"box": 6, "link": "example.com/second"}],
   "preview": [{"title": "First", "link": "http://example.com/first"}]
 }

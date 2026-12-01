@@ -14,7 +14,18 @@ A post has every field that it has a value of, and leaves out the others.
 <div class="summary" data-id="11">
 <p data-id="12">The summary of the second post.</p></div></article></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}], "body": [{"tag": "div", "cls": ["summary"]}], "thumbnail": [{"tag": "img"}], "pubDate": [{"tag": "time"}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}],
+      "body": [{"tag": "div", "cls": ["summary"]}],
+      "thumbnail": [{"tag": "img"}],
+      "pubDate": [{"tag": "time"}]
+    }
+  ]
+}
 -- posts.json --
 [
   {

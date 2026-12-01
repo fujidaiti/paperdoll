@@ -8,15 +8,17 @@ A node that contains posts is a list of posts, even with a title and a link of i
 <div class="card" data-id="5">
 <h2 href="http://example.com/second" data-id="6">Second post</h2></div></div></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "div", "cls": ["card"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "div", "cls": ["card"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    }
+  ]
+}
 -- posts.json --
 [
-  {
-    "title": "First post",
-    "link": "http://example.com/first"
-  },
-  {
-    "title": "Second post",
-    "link": "http://example.com/second"
-  }
+  {"title": "First post", "link": "http://example.com/first"},
+  {"title": "Second post", "link": "http://example.com/second"}
 ]

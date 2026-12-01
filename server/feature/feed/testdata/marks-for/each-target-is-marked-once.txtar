@@ -7,9 +7,26 @@ Posts of two shapes take one mark each.
   <div class="teaser" data-id="8"><h3 href="http://example.com/d" data-id="9">D</h3></div>
 </main></body>
 -- rules.json --
-{"selectors": [
-  {"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]},
-  {"box": [{"tag": "div", "cls": ["teaser"]}], "title": [{"tag": "h3"}], "link": [{"tag": "h3"}]}
-]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    },
+    {
+      "box": [{"tag": "div", "cls": ["teaser"]}],
+      "title": [{"tag": "h3"}],
+      "link": [{"tag": "h3"}]
+    }
+  ]
+}
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}, {"box": 6, "title": 7, "link": 7}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [
+    {"box": 2, "title": 3, "link": 3},
+    {"box": 6, "title": 7, "link": 7}
+  ],
+  "excluded_links": [],
+  "excluded_nodes": []
+}

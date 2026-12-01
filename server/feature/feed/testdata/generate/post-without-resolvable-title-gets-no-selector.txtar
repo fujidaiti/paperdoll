@@ -9,6 +9,12 @@ A post whose title no path resolves gets no selector.
   <article class="post" data-id="10"><h2 href="http://example.com/b" data-id="11">B</h2></article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 9, "link": 3}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 9, "link": 3}],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- rules.json --
-{"selectors": []}
+{
+  "selectors": []
+}

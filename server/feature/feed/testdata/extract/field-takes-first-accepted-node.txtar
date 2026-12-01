@@ -7,7 +7,17 @@ A field takes the first selected node that it accepts.
 <img src="http://example.com/first.png" data-id="4"/></p>
 <p data-id="5">The summary of the first post.</p></article></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}], "body": [{"tag": "p"}], "thumbnail": [{"tag": "img"}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}],
+      "body": [{"tag": "p"}],
+      "thumbnail": [{"tag": "img"}]
+    }
+  ]
+}
 -- posts.json --
 [
   {

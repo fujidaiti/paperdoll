@@ -5,6 +5,18 @@ A card that is the link has an empty path to its link.
   <a class="card" href="http://example.com/b" data-id="4"><h3 data-id="5">B</h3></a>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 2}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 3, "link": 2}],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- rules.json --
-{"selectors": [{"box": [{"tag": "a", "cls": ["card"]}], "title": [{"tag": "h3"}], "link": []}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "a", "cls": ["card"]}],
+      "title": [{"tag": "h3"}],
+      "link": []
+    }
+  ]
+}

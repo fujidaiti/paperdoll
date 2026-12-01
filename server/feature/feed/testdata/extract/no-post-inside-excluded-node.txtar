@@ -12,15 +12,18 @@ No post is found in the subtree of an excluded node.
 <article class="post" data-id="9">
 <h2 href="http://example.com/second" data-id="10">Second post</h2></article></section></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]}], "excludeNodes": [[{"tag": "section", "nth": 0}]]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    }
+  ],
+  "excludeNodes": [[{"tag": "section", "nth": 0}]]
+}
 -- posts.json --
 [
-  {
-    "title": "First post",
-    "link": "http://example.com/first"
-  },
-  {
-    "title": "Second post",
-    "link": "http://example.com/second"
-  }
+  {"title": "First post", "link": "http://example.com/first"},
+  {"title": "Second post", "link": "http://example.com/second"}
 ]

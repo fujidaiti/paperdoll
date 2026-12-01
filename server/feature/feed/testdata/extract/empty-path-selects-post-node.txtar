@@ -5,7 +5,16 @@ An empty path selects the post node itself.
 <h3 data-id="2">First post</h3>
 <p data-id="3">The summary of the first post.</p></a></body>
 -- rules.json --
-{"selectors": [{"box": [{"tag": "a", "cls": ["card"]}], "title": [{"tag": "h3"}], "link": [], "body": [{"tag": "p"}]}]}
+{
+  "selectors": [
+    {
+      "box": [{"tag": "a", "cls": ["card"]}],
+      "title": [{"tag": "h3"}],
+      "link": [],
+      "body": [{"tag": "p"}]
+    }
+  ]
+}
 -- posts.json --
 [
   {

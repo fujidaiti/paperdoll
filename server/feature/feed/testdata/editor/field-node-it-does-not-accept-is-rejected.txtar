@@ -13,6 +13,10 @@ An image cannot be a title.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 4, "link": 3}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": 2, "title": 4, "link": 3}],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- error.txt --
 invalid marks: node 4 cannot be the title of post 2

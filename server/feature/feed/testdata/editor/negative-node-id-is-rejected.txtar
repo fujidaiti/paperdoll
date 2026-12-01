@@ -13,6 +13,10 @@ A negative ID is not a node of the page.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": -1, "title": 3, "link": 3}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [{"box": -1, "title": 3, "link": 3}],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- error.txt --
 invalid marks: no node -1

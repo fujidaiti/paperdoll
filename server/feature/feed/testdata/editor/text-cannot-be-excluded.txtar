@@ -13,6 +13,10 @@ Only an element can be excluded with its subtree.
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}], "excluded_links": [], "excluded_nodes": [8]}
+{
+  "marked_posts": [{"box": 2, "title": 3, "link": 3}],
+  "excluded_links": [],
+  "excluded_nodes": [8]
+}
 -- error.txt --
 invalid marks: node 8 cannot be excluded

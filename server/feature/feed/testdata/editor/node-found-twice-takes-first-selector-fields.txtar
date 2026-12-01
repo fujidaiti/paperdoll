@@ -9,10 +9,40 @@ A node that two selectors find is one post with the fields of the first selector
   </article>
 </main></body>
 -- marks.json --
-{"marked_posts": [{"box": 2, "title": 3, "link": 3}, {"box": 4, "title": 5, "link": 5}], "excluded_links": [], "excluded_nodes": []}
+{
+  "marked_posts": [
+    {"box": 2, "title": 3, "link": 3},
+    {"box": 4, "title": 5, "link": 5}
+  ],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
 -- state.json --
 {
-  "found_posts": [{"box": 2, "title": 3, "link": 3, "values": {"title": "A", "link": "http://example.com/a"}}, {"box": 4, "title": 5, "link": 5, "values": {"title": "B", "link": "http://example.com/b"}}, {"box": 6, "title": 7, "link": 7, "values": {"title": "C", "link": "http://example.com/c"}}],
+  "found_posts": [
+    {
+      "box": 2,
+      "title": 3,
+      "link": 3,
+      "values": {"title": "A", "link": "http://example.com/a"}
+    },
+    {
+      "box": 4,
+      "title": 5,
+      "link": 5,
+      "values": {"title": "B", "link": "http://example.com/b"}
+    },
+    {
+      "box": 6,
+      "title": 7,
+      "link": 7,
+      "values": {"title": "C", "link": "http://example.com/c"}
+    }
+  ],
   "excluded_posts": [],
-  "preview": [{"title": "A", "link": "http://example.com/a"}, {"title": "B", "link": "http://example.com/b"}, {"title": "C", "link": "http://example.com/c"}]
+  "preview": [
+    {"title": "A", "link": "http://example.com/a"},
+    {"title": "B", "link": "http://example.com/b"},
+    {"title": "C", "link": "http://example.com/c"}
+  ]
 }

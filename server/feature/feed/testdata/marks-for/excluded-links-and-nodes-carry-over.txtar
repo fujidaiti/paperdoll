@@ -9,9 +9,19 @@ The exclusions of the saved rules stay in the marks.
 </body>
 -- rules.json --
 {
-  "selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]}],
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    }
+  ],
   "excludeLinks": ["example.com/about"],
   "excludeNodes": [[{"tag": "nav", "nth": 0}]]
 }
 -- marks.json --
-{"marked_posts": [{"box": 4, "title": 5, "link": 5}], "excluded_links": ["example.com/about"], "excluded_nodes": [1]}
+{
+  "marked_posts": [{"box": 4, "title": 5, "link": 5}],
+  "excluded_links": ["example.com/about"],
+  "excluded_nodes": [1]
+}

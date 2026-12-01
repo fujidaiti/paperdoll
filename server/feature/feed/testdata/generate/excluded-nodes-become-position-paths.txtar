@@ -8,9 +8,19 @@ An excluded node is saved as the path of its position in the page.
   </main>
 </body>
 -- marks.json --
-{"marked_posts": [{"box": 4, "title": 5, "link": 5}], "excluded_links": [], "excluded_nodes": [1]}
+{
+  "marked_posts": [{"box": 4, "title": 5, "link": 5}],
+  "excluded_links": [],
+  "excluded_nodes": [1]
+}
 -- rules.json --
 {
-  "selectors": [{"box": [{"tag": "article", "cls": ["post"]}], "title": [{"tag": "h2"}], "link": [{"tag": "h2"}]}],
+  "selectors": [
+    {
+      "box": [{"tag": "article", "cls": ["post"]}],
+      "title": [{"tag": "h2"}],
+      "link": [{"tag": "h2"}]
+    }
+  ],
   "excludeNodes": [[{"tag": "nav", "nth": 0}]]
 }
