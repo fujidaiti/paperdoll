@@ -130,18 +130,18 @@ func parseEditorPage(page string) (*html.Node, *pageIndex, error) {
 	return doc, t, nil
 }
 
-// resolveMarks returns the marked posts of marks as nodes of t, the excluded
-// links as a set, and the excluded nodes as a set. It fails with
-// ErrInvalidMarks when an ID is not a node of t, when a post or an excluded
-// node is the body or not an element, when a field node is outside its post or
-// is a node that the field does not accept, when a post has no title or link,
-// or when an excluded link is the link of a post.
+// resolveMarks turns marks, which the client sends as node IDs, into the input
+// of generateRules: the marked posts as nodes of t, and the excluded links and
+// the excluded nodes as sets. The marks come from the client, so it rejects
+// with ErrInvalidMarks any marks that cannot describe posts on this page, such
+// as an ID that is not on the page, a field outside its post, or a post whose
+// link is excluded. As a result, generateRules can rely on its input.
 //
-// An excluded node wins over the other marks: a post that is an excluded node
-// or is in the subtree of one is left out, and so is a field node in such a
-// subtree, which leaves out a post that loses its title or link this way. The
-// marks keep them, so that they come back when the node is no longer
-// excluded.
+// An excluded node takes priority over the other marks. Marked posts and
+// fields in an excluded subtree are left out of the result, and so is a post
+// that loses its title or link this way. This is not an error: the stored
+// marks still keep those posts, so that they come back when the user removes
+// the exclusion.
 func (t *pageIndex) resolveMarks(marks Marks) ([]markedPost, map[string]bool, map[*html.Node]bool, error) {
 	nodeOf := func(id int) (*html.Node, error) {
 		if id < 0 || id >= len(t.nodes) {
