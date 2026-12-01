@@ -217,21 +217,6 @@ func saveEntries(ctx context.Context, db *sql.DB, feedID int, items []*gofeed.It
 	return newEntries, nil
 }
 
-// itemOfPost returns the feed item of a post that selectors extracted from a
-// web page. A post has no GUID, so its link identifies the entry. A pub date
-// is always in RFC 3339 (see SimplifyPage).
-func itemOfPost(post ExtractedPost) *gofeed.Item {
-	item := &gofeed.Item{
-		Link:        post[PostLink],
-		Title:       post[PostTitle],
-		Description: post[PostBody],
-	}
-	if date, err := time.Parse(time.RFC3339, post[PostPubDate]); err == nil {
-		item.PublishedParsed = &date
-	}
-	return item
-}
-
 func normalizeEntry(entry *gofeed.Item, feedId int) entryRecord {
 	e := entryRecord{
 		feedId: feedId,

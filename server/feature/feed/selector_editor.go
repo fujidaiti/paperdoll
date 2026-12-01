@@ -556,6 +556,21 @@ func (s *Service) CommitSelectorEditor(ctx context.Context, uid user.UserID, id 
 	return tx.Commit()
 }
 
+// itemOfPost returns the feed item of a post that selectors extracted from a
+// web page. A post has no GUID, so its link identifies the entry. A pub date
+// is always in RFC 3339 (see SimplifyPage).
+func itemOfPost(post ExtractedPost) *gofeed.Item {
+	item := &gofeed.Item{
+		Link:        post[PostLink],
+		Title:       post[PostTitle],
+		Description: post[PostBody],
+	}
+	if date, err := time.Parse(time.RFC3339, post[PostPubDate]); err == nil {
+		item.PublishedParsed = &date
+	}
+	return item
+}
+
 // CloseSelectorEditor deletes the editor id of the user uid without saving
 // its rules. An expired editor is deleted too.
 func (s *Service) CloseSelectorEditor(ctx context.Context, uid user.UserID, id int) error {
