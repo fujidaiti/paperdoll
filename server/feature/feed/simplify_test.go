@@ -141,24 +141,30 @@ func checkGolden(t *testing.T, path string, got []byte) {
 	}
 }
 
-// runCases runs run as a subtest for each case in testdata/dir that has the
-// given section, with the sections of the case by name. A case is a txtar file,
-// whose comment documents the behaviour that it tests and whose name becomes
-// the name of the subtest. For example, this case:
+// runTxtarCases runs run as a subtest for each case in testdata/dir that has
+// the given section, with the sections of the case by name. A case is a txtar
+// file, whose comment documents the behaviour that it tests and whose name
+// without the extension becomes the name of the subtest. For example, when
+// TestEditorState calls runTxtarCases(t, "editor", "state.json", run), the case
+// testdata/editor/excluded-node-drops-posts-inside.txtar:
 //
 //	No post is found inside an excluded node.
 //	-- page.html --
 //	<body data-id="0">...</body>
 //	-- marks.json --
 //	{"marked_posts": [], "excluded_links": [], "excluded_nodes": [6]}
+//	-- state.json --
+//	{"found_posts": [], "excluded_posts": [], "preview": []}
 //
-// gives these sections:
+// runs as the subtest TestEditorState/excluded-node-drops-posts-inside, with
+// these sections:
 //
 //	map[string]string{
 //		"page.html":  "<body data-id=\"0\">...</body>\n",
 //		"marks.json": "{\"marked_posts\": [], ...}\n",
+//		"state.json": "{\"found_posts\": [], ...}\n",
 //	}
-func runCases(t *testing.T, dir, section string, run func(t *testing.T, sections map[string]string)) {
+func runTxtarCases(t *testing.T, dir, section string, run func(t *testing.T, sections map[string]string)) {
 	t.Helper()
 	files, err := filepath.Glob(filepath.Join("testdata", dir, "*.txtar"))
 	if err != nil {
@@ -217,7 +223,7 @@ func checkJSON(t *testing.T, want string, got any) {
 // TestSimplifyPage checks the output of SimplifyPage for each behaviour in
 // testdata/simplify.
 func TestSimplifyPage(t *testing.T) {
-	runCases(t, "simplify", "want.html", func(t *testing.T, sections map[string]string) {
+	runTxtarCases(t, "simplify", "want.html", func(t *testing.T, sections map[string]string) {
 		got, err := SimplifyPage([]byte(sections["input.html"]), "http://example.com/")
 		if err != nil {
 			t.Fatal(err)

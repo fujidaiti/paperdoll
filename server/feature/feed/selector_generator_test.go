@@ -13,7 +13,7 @@ import (
 // TestGenerateRules checks the rules that the marks of each case in
 // testdata/generate generate on a page that is already simplified.
 func TestGenerateRules(t *testing.T) {
-	runCases(t, "generate", "rules.json", func(t *testing.T, sections map[string]string) {
+	runTxtarCases(t, "generate", "rules.json", func(t *testing.T, sections map[string]string) {
 		_, index := parseCasePage(t, sections["page.html"])
 		for _, section := range []string{"marks.json", "marks-reordered.json"} {
 			data, ok := sections[section]
@@ -37,7 +37,7 @@ func TestGenerateRules(t *testing.T) {
 // of each case in testdata/marks-for find, and that the rules generated from
 // them are the same rules, or the ones in regenerated.json when the case has it.
 func TestMarksFor(t *testing.T) {
-	runCases(t, "marks-for", "marks.json", func(t *testing.T, sections map[string]string) {
+	runTxtarCases(t, "marks-for", "marks.json", func(t *testing.T, sections map[string]string) {
 		_, index := parseCasePage(t, sections["page.html"])
 		var rules ExtractionRules
 		if err := json.Unmarshal([]byte(sections["rules.json"]), &rules); err != nil {

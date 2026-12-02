@@ -11,7 +11,7 @@ import (
 // TestExtractPosts checks the posts that ExtractPosts finds for each behaviour
 // in testdata/extract, on pages that are already simplified.
 func TestExtractPosts(t *testing.T) {
-	runCases(t, "extract", "posts.json", func(t *testing.T, sections map[string]string) {
+	runTxtarCases(t, "extract", "posts.json", func(t *testing.T, sections map[string]string) {
 		doc, _ := parseCasePage(t, sections["page.html"])
 		var rules ExtractionRules
 		if err := json.Unmarshal([]byte(sections["rules.json"]), &rules); err != nil {
@@ -114,7 +114,7 @@ func TestExtractionRulesJSON(t *testing.T) {
 // TestBodyText checks the body of the only child of the body of each page in
 // testdata/body.
 func TestBodyText(t *testing.T) {
-	runCases(t, "body", "want.txt", func(t *testing.T, sections map[string]string) {
+	runTxtarCases(t, "body", "want.txt", func(t *testing.T, sections map[string]string) {
 		doc, _ := parseCasePage(t, sections["page.html"])
 		want := strings.TrimSpace(sections["want.txt"])
 		if got := bodyText(pageBody(doc).FirstChild); got != want {

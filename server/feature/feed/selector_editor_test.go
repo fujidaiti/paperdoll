@@ -11,7 +11,7 @@ import (
 // TestResolveMarks checks that the marks of each case in testdata/editor with
 // an error.txt are rejected with that message.
 func TestResolveMarks(t *testing.T) {
-	runCases(t, "editor", "error.txt", func(t *testing.T, sections map[string]string) {
+	runTxtarCases(t, "editor", "error.txt", func(t *testing.T, sections map[string]string) {
 		_, index := parseCasePage(t, sections["page.html"])
 		var marks Marks
 		if err := json.Unmarshal([]byte(sections["marks.json"]), &marks); err != nil {
@@ -30,7 +30,7 @@ func TestResolveMarks(t *testing.T) {
 // TestEditorState checks what the rules generated from the marks of each case
 // in testdata/editor with a state.json find.
 func TestEditorState(t *testing.T) {
-	runCases(t, "editor", "state.json", func(t *testing.T, sections map[string]string) {
+	runTxtarCases(t, "editor", "state.json", func(t *testing.T, sections map[string]string) {
 		doc, index := parseCasePage(t, sections["page.html"])
 		var marks Marks
 		if err := json.Unmarshal([]byte(sections["marks.json"]), &marks); err != nil {
