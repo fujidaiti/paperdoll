@@ -20,16 +20,16 @@ var update = flag.Bool("update", false, "update the golden files in testdata/web
 // webpages returns the names of the test pages in testdata/webpage.
 func webpages(t *testing.T) []string {
 	t.Helper()
-	dirs, err := filepath.Glob("testdata/webpage/*")
+	sources, err := filepath.Glob("testdata/webpage/*/source.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(dirs) == 0 {
+	if len(sources) == 0 {
 		t.Fatal("no test pages")
 	}
-	names := make([]string, 0, len(dirs))
-	for _, d := range dirs {
-		names = append(names, filepath.Base(d))
+	names := make([]string, 0, len(sources))
+	for _, s := range sources {
+		names = append(names, filepath.Base(filepath.Dir(s)))
 	}
 	return names
 }
