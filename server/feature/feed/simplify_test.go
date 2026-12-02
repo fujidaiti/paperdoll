@@ -144,7 +144,20 @@ func checkGolden(t *testing.T, path string, got []byte) {
 // runCases runs run as a subtest for each case in testdata/dir that has the
 // given section, with the sections of the case by name. A case is a txtar file,
 // whose comment documents the behaviour that it tests and whose name becomes
-// the name of the subtest.
+// the name of the subtest. For example, this case:
+//
+//	No post is found inside an excluded node.
+//	-- page.html --
+//	<body data-id="0">...</body>
+//	-- marks.json --
+//	{"marked_posts": [], "excluded_links": [], "excluded_nodes": [6]}
+//
+// gives these sections:
+//
+//	map[string]string{
+//		"page.html":  "<body data-id=\"0\">...</body>\n",
+//		"marks.json": "{\"marked_posts\": [], ...}\n",
+//	}
 func runCases(t *testing.T, dir, section string, run func(t *testing.T, sections map[string]string)) {
 	t.Helper()
 	files, err := filepath.Glob(filepath.Join("testdata", dir, "*.txtar"))
