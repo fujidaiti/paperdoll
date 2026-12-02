@@ -17,13 +17,6 @@ A post in `posts.fixture.json` takes each field from the first selector that
 finds its node, so `preview.fixture.json` holds the fields that the other
 selectors add.
 
-`../viewer/` serves the pages with the posts of their fixtures highlighted, to
-check a fixture by eye. Run it from `server/feature/feed`:
-
-```console
-go run ./testdata/viewer
-```
-
 ## Updating
 
 Golden files are outputs. After a change to the simplifier or the generator,
