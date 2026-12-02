@@ -144,8 +144,8 @@ func checkGolden(t *testing.T, path string, got []byte) {
 // runTxtarCases runs run as a subtest for each case in testdata/dir that has
 // the given section, with the sections of the case by name. A case is a txtar
 // file, whose name without the extension becomes the name of the subtest. For
-// example, when
-// TestEditorState calls runTxtarCases(t, "editor", "state.json", run), the case
+// example, when TestEditorState calls
+// runTxtarCases(t, "editor", "state.json", run), the case
 // testdata/editor/excluded-node-drops-posts-inside.txtar:
 //
 //	No post is found inside an excluded node.
