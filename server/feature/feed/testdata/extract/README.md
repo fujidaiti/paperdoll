@@ -5,11 +5,9 @@ the page with the rules and compares them with the expected posts.
 
 A case is a txtar file with these sections:
 
-| Section      | Holds                                                    |
-| ------------ | -------------------------------------------------------- |
-| `page.html`  | A simplified page.                                       |
-| `rules.json` | The rules to extract the posts with.                     |
-| `posts.json` | The posts that must be extracted, after merging by link. |
+- `page.html`: A simplified page.
+- `rules.json`: The rules to extract the posts with.
+- `posts.json`: The posts that must be extracted, after merging by link.
 
 `page.html` is already simplified, so a bug in the simplifier does not fail
 these cases. Each element has its node ID in `data-id`, and the ID must be its

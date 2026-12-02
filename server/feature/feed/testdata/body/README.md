@@ -6,10 +6,8 @@ compares it with the expected text.
 
 A case is a txtar file with these sections:
 
-| Section     | Holds                                                           |
-| ----------- | --------------------------------------------------------------- |
-| `page.html` | A simplified page whose `<body>` has exactly one child.         |
-| `want.txt`  | The body text of that child. Surrounding whitespace is ignored. |
+- `page.html`: A simplified page whose `<body>` has exactly one child.
+- `want.txt`: The body text of that child. Surrounding whitespace is ignored.
 
 `page.html` is already simplified, so a bug in the simplifier does not fail
 these cases. Each element has its node ID in `data-id`, and the ID must be its

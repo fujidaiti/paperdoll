@@ -5,15 +5,14 @@ the rule generator and the extraction work on messy HTML, and that the rules
 still work when the page changes. The test URL of a page is `http://` plus the
 directory name with `-` read as `/`.
 
-| File                     | Kind    | Holds                                                                                                                              |
-| ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `source.html`            | fixture | The page as fetched with `curl`, without JavaScript                                                                                |
-| `posts.fixture.json`     | fixture | The posts that the rules find, by node ID and value                                                                                |
-| `preview.fixture.json`   | fixture | The posts that the rules extract, merged by link                                                                                   |
-| `marks.fixture.json`     | fixture | The marks that a person makes to get those posts                                                                                   |
-| `simplified.golden.html` | golden  | The simplified page                                                                                                                |
-| `rules.golden.json`      | golden  | The rules generated from the marks                                                                                                 |
-| `later/`                 | both    | The same page fetched later, with its own `source.html`, `posts.fixture.json`, `preview.fixture.json` and `simplified.golden.html` |
+- `source.html`: The page as fetched with `curl`, without JavaScript.
+- `posts.fixture.json`: The posts that the rules find, by node ID and value.
+- `preview.fixture.json`: The posts that the rules extract, merged by link.
+- `marks.fixture.json`: The marks that a person makes to get those posts.
+- `simplified.golden.html`: The simplified page.
+- `rules.golden.json`: The rules generated from the marks.
+- `later/`: The same page fetched later, with its own `source.html`,
+  `posts.fixture.json`, `preview.fixture.json` and `simplified.golden.html`.
 
 A post in `posts.fixture.json` takes each field from the first selector that
 finds its node, so `preview.fixture.json` holds the fields that the other
