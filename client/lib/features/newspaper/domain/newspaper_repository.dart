@@ -6,4 +6,9 @@ abstract interface class NewspaperRepository {
   /// issue header). Pass [cursor] to fetch the next page of stories. Throws a
   /// not-found error when no issue exists.
   Future<Newspaper> getToday({String? cursor});
+
+  /// `GET /newspapers/today/summary` → the ID of the issue [getToday] serves,
+  /// without loading its stories. Throws a not-found error when no issue
+  /// exists.
+  Future<int> getTodayId();
 }

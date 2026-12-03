@@ -102,9 +102,9 @@ class TodayNewspaper extends _$TodayNewspaper {
     if (current == null || current.newerIssueAvailable || state.isLoading) {
       return;
     }
-    final Newspaper latest;
+    final int latestId;
     try {
-      latest = await ref.read(newspaperRepositoryProvider).getToday();
+      latestId = await ref.read(newspaperRepositoryProvider).getTodayId();
     } on Object catch (error, stackTrace) {
       appLogger.warning('Checking for a newer issue failed', error, stackTrace);
       return;
@@ -114,7 +114,7 @@ class TodayNewspaper extends _$TodayNewspaper {
     if (state.isLoading || now == null || now.id != current.id) {
       return;
     }
-    if (latest.id != now.id) {
+    if (latestId != now.id) {
       state = AsyncData(now.withNewerIssueAvailable());
     }
   }

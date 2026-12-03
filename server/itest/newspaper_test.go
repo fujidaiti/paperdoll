@@ -4,9 +4,13 @@ package itest
 
 import (
 	"database/sql"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
+	"github.com/fujidaiti/paperdoll/server/api"
 	"github.com/fujidaiti/paperdoll/server/feature/feed"
 	"github.com/fujidaiti/paperdoll/server/feature/newspaper"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
@@ -378,5 +382,73 @@ func TestNewspaperAssemble_NoStoriesCleansUpNewspaper(t *testing.T) {
 
 	if n := scanValOrFatal[int](t, `SELECT count(*) FROM newspapers`); n != 0 {
 		t.Errorf("got %d newspapers, want 0 (cleaned up after finding no stories)", n)
+	}
+}
+
+// seedNewspaper inserts a newspaper for uid and returns its ID.
+func seedNewspaper(t *testing.T, uid user.UserID, draft bool, publishedAt time.Time) int {
+	t.Helper()
+	return scanValOrFatal[int](t, `
+		INSERT INTO newspapers (user_id, draft, published_at) VALUES ($1, $2, $3) RETURNING id
+	`, uid, draft, publishedAt)
+}
+
+// getNewspaperOrFatal requests path from the API server as the bearer of
+// token and returns the response status and the "id" field of its body.
+func getNewspaperOrFatal(t *testing.T, path string, token user.Token) (int, int) {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodGet, path, nil)
+	req.Header.Set("Authorization", "Bearer "+token.Encode())
+	rec := httptest.NewRecorder()
+	api.NewServer(testenv.DB(), nil, noOpEmailSender).Handler.ServeHTTP(rec, req)
+
+	var body struct {
+		ID int `json:"id"`
+	}
+	if rec.Code == http.StatusOK {
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatalf("failed to decode the response of %s: %v", path, err)
+		}
+	}
+	return rec.Code, body.ID
+}
+
+// The summary identifies the user's latest published issue, the same one
+// GET /newspapers/today serves: other users' issues and drafts still being
+// assembled are not today's issue.
+func TestGetTodaysNewspaperSummary_LatestPublishedIssue(t *testing.T) {
+	t.Cleanup(testenv.TearDown)
+	now := time.Now()
+	uidAlice, token := provisionTestAccount(t,
+		"alice@example.com", "alice#password$123", "Pixel9a", now)
+	uidBob, _ := provisionTestAccount(t,
+		"bob@example.com", "bob#password$123", "Pixel9a", now)
+	seedNewspaper(t, uidAlice, false, mustTimeUTC("2026-07-01 09:00:00"))
+	want := seedNewspaper(t, uidAlice, false, mustTimeUTC("2026-07-02 09:00:00"))
+	seedNewspaper(t, uidAlice, true, mustTimeUTC("2026-07-03 09:00:00"))
+	seedNewspaper(t, uidBob, false, mustTimeUTC("2026-07-04 09:00:00"))
+
+	for _, path := range []string{"/newspapers/today/summary", "/newspapers/today"} {
+		status, id := getNewspaperOrFatal(t, path, token)
+		if status != http.StatusOK {
+			t.Fatalf("%s: got status %d, want %d", path, status, http.StatusOK)
+		}
+		if id != want {
+			t.Errorf("%s: got newspaper %d, want %d", path, id, want)
+		}
+	}
+}
+
+// A user whose only issue is still a draft has no issue today yet.
+func TestGetTodaysNewspaperSummary_NoPublishedIssue(t *testing.T) {
+	t.Cleanup(testenv.TearDown)
+	now := time.Now()
+	uid, token := provisionTestAccount(t,
+		"alice@example.com", "alice#password$123", "Pixel9a", now)
+	seedNewspaper(t, uid, true, mustTimeUTC("2026-07-01 09:00:00"))
+
+	status, _ := getNewspaperOrFatal(t, "/newspapers/today/summary", token)
+	if status != http.StatusNotFound {
+		t.Errorf("got status %d, want %d", status, http.StatusNotFound)
 	}
 }

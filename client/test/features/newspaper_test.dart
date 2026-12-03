@@ -75,6 +75,16 @@ void main() {
             stories: [if (latestIssueId == 1) oldStory else newStory],
           ).toJson(),
         ),
+      )
+      ..onGet(
+        '/newspapers/today/summary',
+        respond: (_) => (
+          200,
+          api.GetTodaysNewspaperSummary200Response(
+            id: latestIssueId,
+            publishedAt: DateTime.utc(2026, 7, latestIssueId),
+          ).toJson(),
+        ),
       );
     await pumpAppWithAuth(t, server);
     expect(t(AppDebugKey.storyCard(oldStory.title)), findsOneWidget);
@@ -109,6 +119,13 @@ void main() {
           id: 1,
           publishedAt: DateTime.utc(2026, 7, 1),
           stories: [story],
+        ).toJson(),
+      )
+      ..stubGet(
+        '/newspapers/today/summary',
+        body: api.GetTodaysNewspaperSummary200Response(
+          id: 1,
+          publishedAt: DateTime.utc(2026, 7, 1),
         ).toJson(),
       );
     await pumpAppWithAuth(t, server);

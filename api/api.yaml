@@ -20,6 +20,8 @@ paths:
     $ref: "./paths/health.yaml"
   /newspapers/today:
     $ref: "./paths/newspapers.yaml#/today"
+  /newspapers/today/summary:
+    $ref: "./paths/newspapers.yaml#/todaySummary"
   /feeds:
     $ref: "./paths/feeds.yaml#/collection"
   /feeds/search:
