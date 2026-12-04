@@ -396,14 +396,14 @@ func seedNewspaper(t *testing.T, uid user.UserID, draft bool, publishedAt time.T
 // getNewspaperSummaryOrFatal requests path from the API server as the bearer
 // of token and returns the response status and, on success, the summary of
 // the newspaper in its body.
-func getNewspaperSummaryOrFatal(t *testing.T, path string, token user.Token) (int, api.NewspaperSummary) {
+func getNewspaperSummaryOrFatal(t *testing.T, path string, token user.Token) (int, api.NewspaperSummaryRes) {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodGet, path, nil)
 	req.Header.Set("Authorization", "Bearer "+token.Encode())
 	rec := httptest.NewRecorder()
 	api.NewServer(testenv.DB(), nil, noOpEmailSender).Handler.ServeHTTP(rec, req)
 
-	var body api.NewspaperSummary
+	var body api.NewspaperSummaryRes
 	if rec.Code == http.StatusOK {
 		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 			t.Fatalf("failed to decode the response of %s: %v", path, err)
@@ -423,7 +423,7 @@ func TestGetTodaysNewspaperSummary_LatestPublishedIssue(t *testing.T) {
 	uidBob, _ := provisionTestAccount(t,
 		"bob@example.com", "bob#password$123", "Pixel9a", now)
 	seedNewspaper(t, uidAlice, false, mustTimeUTC("2026-07-01 09:00:00"))
-	want := api.NewspaperSummary{
+	want := api.NewspaperSummaryRes{
 		ID:          seedNewspaper(t, uidAlice, false, mustTimeUTC("2026-07-02 09:00:00")),
 		PublishedAt: mustTimeUTC("2026-07-02 09:00:00"),
 	}
