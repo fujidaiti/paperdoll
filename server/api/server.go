@@ -151,14 +151,16 @@ func (h *Handler) getHealth(w http.ResponseWriter, _ *http.Request) {
 	_, _ = w.Write(jres)
 }
 
-// newspaperSummary identifies a newspaper issue without its stories.
-type newspaperSummary struct {
+// NewspaperSummary identifies a newspaper issue without its stories. It is the
+// response of GET /newspapers/today/summary, and the head of
+// GET /newspapers/today's.
+type NewspaperSummary struct {
 	ID          int       `json:"id"`
 	PublishedAt time.Time `json:"published_at"`
 }
 
 type getTodaysNewspaperResponse struct {
-	newspaperSummary
+	NewspaperSummary
 	Stories    []stories `json:"stories"`
 	NextCursor *string   `json:"next_cursor,omitempty"`
 }
@@ -204,7 +206,7 @@ func (h *Handler) getTodaysNewspaper(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res := getTodaysNewspaperResponse{newspaperSummary: summary}
+	res := getTodaysNewspaperResponse{NewspaperSummary: summary}
 
 	// TODO(#107): Replace the correlated subquery with a LEFT JOIN on
 	// reading_list_items once reading_list_items.feed_entry_id is unique. The
@@ -312,8 +314,8 @@ func (h *Handler) getTodaysNewspaperSummary(w http.ResponseWriter, r *http.Reque
 // When it reports !ok, it has already written the error response.
 func (h *Handler) todaysNewspaperSummary(
 	w http.ResponseWriter, r *http.Request, uid user.UserID,
-) (newspaperSummary, bool) {
-	var res newspaperSummary
+) (NewspaperSummary, bool) {
+	var res NewspaperSummary
 	err := h.DB.QueryRowContext(r.Context(), `
 		SELECT id, published_at
 		FROM newspapers

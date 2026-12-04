@@ -393,24 +393,23 @@ func seedNewspaper(t *testing.T, uid user.UserID, draft bool, publishedAt time.T
 	`, uid, draft, publishedAt)
 }
 
-// getNewspaperOrFatal requests path from the API server as the bearer of
-// token and returns the response status and the "id" field of its body.
-func getNewspaperOrFatal(t *testing.T, path string, token user.Token) (int, int) {
+// getNewspaperSummaryOrFatal requests path from the API server as the bearer
+// of token and returns the response status and, on success, the summary of
+// the newspaper in its body.
+func getNewspaperSummaryOrFatal(t *testing.T, path string, token user.Token) (int, api.NewspaperSummary) {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodGet, path, nil)
 	req.Header.Set("Authorization", "Bearer "+token.Encode())
 	rec := httptest.NewRecorder()
 	api.NewServer(testenv.DB(), nil, noOpEmailSender).Handler.ServeHTTP(rec, req)
 
-	var body struct {
-		ID int `json:"id"`
-	}
+	var body api.NewspaperSummary
 	if rec.Code == http.StatusOK {
 		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 			t.Fatalf("failed to decode the response of %s: %v", path, err)
 		}
 	}
-	return rec.Code, body.ID
+	return rec.Code, body
 }
 
 // The summary identifies the user's latest published issue, the same one
@@ -424,17 +423,20 @@ func TestGetTodaysNewspaperSummary_LatestPublishedIssue(t *testing.T) {
 	uidBob, _ := provisionTestAccount(t,
 		"bob@example.com", "bob#password$123", "Pixel9a", now)
 	seedNewspaper(t, uidAlice, false, mustTimeUTC("2026-07-01 09:00:00"))
-	want := seedNewspaper(t, uidAlice, false, mustTimeUTC("2026-07-02 09:00:00"))
+	want := api.NewspaperSummary{
+		ID:          seedNewspaper(t, uidAlice, false, mustTimeUTC("2026-07-02 09:00:00")),
+		PublishedAt: mustTimeUTC("2026-07-02 09:00:00"),
+	}
 	seedNewspaper(t, uidAlice, true, mustTimeUTC("2026-07-03 09:00:00"))
 	seedNewspaper(t, uidBob, false, mustTimeUTC("2026-07-04 09:00:00"))
 
 	for _, path := range []string{"/newspapers/today/summary", "/newspapers/today"} {
-		status, id := getNewspaperOrFatal(t, path, token)
+		status, got := getNewspaperSummaryOrFatal(t, path, token)
 		if status != http.StatusOK {
 			t.Fatalf("%s: got status %d, want %d", path, status, http.StatusOK)
 		}
-		if id != want {
-			t.Errorf("%s: got newspaper %d, want %d", path, id, want)
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("%s: newspaper mismatch (-want +got):\n%s", path, diff)
 		}
 	}
 }
@@ -447,7 +449,7 @@ func TestGetTodaysNewspaperSummary_NoPublishedIssue(t *testing.T) {
 		"alice@example.com", "alice#password$123", "Pixel9a", now)
 	seedNewspaper(t, uid, true, mustTimeUTC("2026-07-01 09:00:00"))
 
-	status, _ := getNewspaperOrFatal(t, "/newspapers/today/summary", token)
+	status, _ := getNewspaperSummaryOrFatal(t, "/newspapers/today/summary", token)
 	if status != http.StatusNotFound {
 		t.Errorf("got status %d, want %d", status, http.StatusNotFound)
 	}
