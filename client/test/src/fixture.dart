@@ -60,6 +60,18 @@ class _Feeds {
     unstructured: false,
     hasSelectors: false,
   );
+
+  /// A web page without a feed, whose posts are found with saved selectors
+  /// (see test/testdata/selector_editor).
+  final exampleBlog = api.Feed(
+    id: 5,
+    url: 'http://blog.example.com/',
+    siteUrl: 'http://blog.example.com/',
+    title: 'Example Blog',
+    subscribed: true,
+    unstructured: true,
+    hasSelectors: true,
+  );
 }
 
 final _entries = _Entries();
