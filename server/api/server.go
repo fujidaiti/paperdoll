@@ -823,9 +823,13 @@ func (h *Handler) openSelectorEditor(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, feed.ErrNotUnstructured):
 		serverError(w, http.StatusConflict, "The feed is not an unstructured feed")
 		return
-	case err != nil:
+	case errors.Is(err, feed.ErrPageNotFetched):
 		fmt.Println(err)
 		serverError(w, http.StatusBadGateway, "Failed to fetch the page")
+		return
+	case err != nil:
+		fmt.Println(err)
+		serverError(w, http.StatusInternalServerError, "Failed to open the selector editor")
 		return
 	}
 	jres, err := json.Marshal(e)

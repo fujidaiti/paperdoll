@@ -174,9 +174,8 @@ func TestSelectorEditor_Open(t *testing.T) {
 			INSERT INTO feeds (url, site_url, title, unstructured)
 			VALUES ('http://gone.example.com/', 'http://gone.example.com/', 'Gone', true)
 			RETURNING id`)
-		_, err := s.OpenSelectorEditor(t.Context(), uid, id)
-		if err == nil || errors.Is(err, feed.ErrFeedNotFound) || errors.Is(err, feed.ErrNotUnstructured) {
-			t.Errorf("got %v, want a fetch error", err)
+		if _, err := s.OpenSelectorEditor(t.Context(), uid, id); !errors.Is(err, feed.ErrPageNotFetched) {
+			t.Errorf("got %v, want ErrPageNotFetched", err)
 		}
 		if n := editorRowCount(t, id); n != 0 {
 			t.Errorf("%d rows, want 0", n)

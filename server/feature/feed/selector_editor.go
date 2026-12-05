@@ -32,6 +32,7 @@ var (
 	ErrEditorExpired  = errors.New("selector editor expired")
 	ErrInvalidMarks   = errors.New("invalid marks")
 	ErrNoSelectors    = errors.New("no selectors")
+	ErrPageNotFetched = errors.New("the page cannot be fetched")
 )
 
 // MarkedPostIDs is a marked post by node IDs (see SimplifyPage): the ID of
@@ -286,7 +287,8 @@ func (t *pageIndex) idsOf(posts []markedPost) []MarkedPostIDs {
 // feed find (see marksFor), since the saved rules do not keep the marks of the
 // user. The excluded links start as the excluded links of the saved rules,
 // and the excluded nodes as the nodes that their paths select on the new page.
-// A path that selects no node is dropped.
+// A path that selects no node is dropped. It fails with ErrPageNotFetched when
+// the page cannot be fetched.
 func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedID int) (SelectorEditor, error) {
 	var fu string
 	var saved sql.NullString
@@ -314,7 +316,7 @@ func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedI
 	}
 	raw, _, err := s.fetch(ctx, *u)
 	if err != nil {
-		return SelectorEditor{}, err
+		return SelectorEditor{}, fmt.Errorf("%w: %w", ErrPageNotFetched, err)
 	}
 	page, err := SimplifyPage(raw, fu)
 	if err != nil {
