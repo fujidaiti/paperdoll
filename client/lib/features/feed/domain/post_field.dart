@@ -1,12 +1,11 @@
-import 'package:paperdoll/features/feed/domain/body_text.dart';
 import 'package:paperdoll/features/feed/domain/simplified_page.dart';
 
 /// The attributes of a post that the user can map to nodes of a page.
 enum PostField {
   title('Title'),
 
-  /// The text of the post as one line (see [bodyText]). A body
-  /// node cannot contain the nodes of other fields.
+  /// The text of the post as one line, without the images and the times in
+  /// it. A body node cannot contain the nodes of other fields.
   body('Body'),
   link('Link'),
   thumbnail('Thumbnail'),
@@ -27,12 +26,18 @@ enum PostField {
           !node.isImage &&
           !node.isTime &&
           (node.val?.isNotEmpty ?? false),
-    body => !node.isImage && !node.isTime && bodyText(node).isNotEmpty,
+    body => !node.isImage && !node.isTime && _hasBodyText(node),
     link => node.pageLink != null,
     thumbnail => node.isImage,
     pubDate => node.isTime,
   };
 }
+
+/// Whether [node] or a node inside it has a text other than the alt text of an
+/// image or a time, which a body leaves out.
+bool _hasBodyText(Node node) =>
+    (!node.isImage && !node.isTime && (node.val?.trim().isNotEmpty ?? false)) ||
+    node.pageChildren.any(_hasBodyText);
 
 /// The host and path of [link], by which the user excludes a link.
 String hostPathOf(String link) {
