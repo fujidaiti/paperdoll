@@ -39,6 +39,22 @@ var (
 // under the name of the field.
 type MarkedPostIDs map[string]int
 
+// UnmarshalJSON leaves out the fields whose node IDs are null, which the
+// generated API clients send for the fields that a post does not have.
+func (p *MarkedPostIDs) UnmarshalJSON(data []byte) error {
+	var j map[string]*int
+	if err := json.Unmarshal(data, &j); err != nil {
+		return err
+	}
+	*p = MarkedPostIDs{}
+	for k, id := range j {
+		if id != nil {
+			(*p)[k] = *id
+		}
+	}
+	return nil
+}
+
 // Marks are the marks of a user in a selector editor: the posts that the user
 // marked, the host and path of each link that the user excluded, and the node
 // ID of each node that the user excluded with its subtree (see

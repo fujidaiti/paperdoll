@@ -16,26 +16,6 @@ class SelectorEditor {
     required this.state,
   });
 
-  factory fromJson(Map<String, Object?> json) {
-    final page = SimplifiedPage.parse(json['page']! as String);
-    return SelectorEditor(
-      id: json['id']! as int,
-      page: page,
-      markedPosts: [
-        for (final p in json['marked_posts']! as List<Object?>)
-          _markedPostFromJson(page, p! as Map<String, Object?>),
-      ],
-      excludedLinks: {
-        ...(json['excluded_links']! as List<Object?>).cast<String>(),
-      },
-      excludedNodes: {
-        for (final id in json['excluded_nodes']! as List<Object?>)
-          page.nodeOf(id! as int),
-      },
-      state: EditorState.fromJson(page, json),
-    );
-  }
-
   final int id;
   final SimplifiedPage page;
 
@@ -63,36 +43,6 @@ class EditorState {
     required this.preview,
   });
 
-  factory fromJson(SimplifiedPage page, Map<String, Object?> json) {
-    return EditorState(
-      foundPosts: {
-        for (final p in json['found_posts']! as List<Object?>)
-          if (p case final Map<String, Object?> p)
-            page.nodeOf(p['box']! as int): (
-              fields: _fieldsFromJson(page, p),
-              values: {
-                for (final MapEntry(:key, :value)
-                    in (p['values']! as Map<String, Object?>).entries)
-                  PostField.values.byName(key): value! as String,
-              },
-            ),
-      },
-      excludedPosts: {
-        for (final p in json['excluded_posts']! as List<Object?>)
-          if (p case final Map<String, Object?> p)
-            page.nodeOf(p['box']! as int): p['link']! as String,
-      },
-      preview: [
-        for (final p in json['preview']! as List<Object?>)
-          {
-            for (final MapEntry(:key, :value)
-                in (p! as Map<String, Object?>).entries)
-              PostField.values.byName(key): value! as String,
-          },
-      ],
-    );
-  }
-
   /// The posts that the selectors find, in document order.
   final Map<Node, FoundPost> foundPosts;
 
@@ -110,28 +60,3 @@ typedef FoundPost = ({
   Map<PostField, Node> fields,
   Map<PostField, String> values,
 });
-
-/// The nodes of the fields in [json], a post by node IDs with the box under
-/// `box` and the node of each field under its name.
-Map<PostField, Node> _fieldsFromJson(
-  SimplifiedPage page,
-  Map<String, Object?> json,
-) => {
-  for (final field in PostField.values)
-    if (json[field.name] case final int id) field: page.nodeOf(id),
-};
-
-MarkedPost _markedPostFromJson(
-  SimplifiedPage page,
-  Map<String, Object?> json,
-) => (
-  box: page.nodeOf(json['box']! as int),
-  fields: _fieldsFromJson(page, json),
-);
-
-/// [post] by node IDs, as the server takes it.
-Map<String, Object?> markedPostToJson(SimplifiedPage page, MarkedPost post) => {
-  'box': page.idOf(post.box),
-  for (final MapEntry(:key, :value) in post.fields.entries)
-    key.name: page.idOf(value),
-};
