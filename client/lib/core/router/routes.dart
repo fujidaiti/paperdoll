@@ -14,7 +14,6 @@ const routeFeedSearchName = 'feedSearch';
 const routeSelectorEditorName = 'selectorEditor';
 const routePostFieldsName = 'postFields';
 const routeFeedDetailName = 'feedDetail';
-const routeFeedEditName = 'feedEdit';
 const routeFeedEntryReaderName = 'feedEntryReader';
 const routeSettingsName = 'settings';
 
@@ -34,6 +33,5 @@ const routeFeedSearchPath = 'search';
 const routeSelectorEditorPath = 'selector';
 const routePostFieldsPath = 'fields';
 const routeFeedDetailPath = ':id';
-const routeFeedEditPath = 'edit';
 const routeFeedEntryReaderPath = 'feed-entries/:feedEntryId';
 const routeSettingsPath = '/settings';

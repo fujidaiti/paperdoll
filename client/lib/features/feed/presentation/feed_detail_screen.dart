@@ -141,8 +141,8 @@ class const _FeedDetailBody({
 }
 
 /// The app bar's overflow menu. It offers the subscription action that applies
-/// right now, "Unsubscribe" while subscribed and "Subscribe" once not, and
-/// "Edit", which opens the feed's edit screen.
+/// right now, "Unsubscribe" while subscribed and "Subscribe" once not, and for
+/// an unstructured feed "Edit posts", which opens the selector editor.
 ///
 /// The feed's state and both mutations live in [feedDetailControllerProvider];
 /// this widget only reflects [feed] and shows snackbars. Unsubscribing does not
@@ -176,14 +176,17 @@ class _FeedMenuState extends ConsumerState<_FeedMenu> {
           onTap: () => unawaited(subscribed ? _unsubscribe() : _subscribe()),
           child: Text(subscribed ? 'Unsubscribe' : 'Subscribe'),
         ),
-        PopupMenuItem<void>(
-          key: AppDebugKey.editFeedMenuItem,
-          onTap: () => context.pushNamed(
-            routeFeedEditName,
-            pathParameters: {'id': widget.feed.id.toString()},
+        // TODO(#221): Replace this with an edit screen of the feed, once the
+        // user can edit its attributes.
+        if (widget.feed.unstructured)
+          PopupMenuItem<void>(
+            key: AppDebugKey.editPostsMenuItem,
+            onTap: () => context.pushNamed(
+              routeSelectorEditorName,
+              pathParameters: {'id': widget.feed.id.toString()},
+            ),
+            child: const Text('Edit posts'),
           ),
-          child: const Text('Edit'),
-        ),
       ],
     );
   }
