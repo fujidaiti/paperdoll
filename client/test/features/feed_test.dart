@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openapi/api.dart' as api;
 import 'package:paperdoll/debug_keys.dart';
@@ -49,6 +50,41 @@ void main() {
       isSemantics(isSelected: true),
     );
   });
+
+  patrolWidgetTest(
+    'Swipe back from a feed entry to the feeds list on iOS',
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    (t) async {
+      final bbcNews = fixture.feeds.bbcNews;
+      final entry = fixture.entries.nuclearDeal;
+      final server = StubServer.withDefaultResponses()
+        ..stubGet('/feeds/${bbcNews.id}', body: bbcNews.toJson())
+        ..stubGet(
+          '/feeds/${bbcNews.id}/timeline',
+          body: api.GetFeedTimeline200Response(entries: [entry]).toJson(),
+        )
+        ..stubGet('/feed-entries/${entry.id}', body: entry.toJson());
+
+      await pumpAppWithAuth(t, server);
+      await _openTimeline(t, bbcNews);
+      await t(AppDebugKey.feedEntryRow(entry.title)).tap();
+      await t(AppDebugKey.feedEntryReaderScreen).waitUntilVisible();
+
+      // From the left edge to past the middle of the 800-px-wide test screen,
+      // so the gesture pops the route on release.
+      // The reader is on the root navigator.
+      await t.tester.dragFrom(const Offset(5, 300), const Offset(600, 0));
+      await t.tester.pumpAndSettle();
+      expect(t(AppDebugKey.feedEntryReaderScreen), findsNothing);
+      expect(t(AppDebugKey.feedDetailScreen), findsOneWidget);
+
+      // The timeline is on the Feeds branch's navigator.
+      await t.tester.dragFrom(const Offset(5, 300), const Offset(600, 0));
+      await t.tester.pumpAndSettle();
+      expect(t(AppDebugKey.feedDetailScreen), findsNothing);
+      expect(t(AppDebugKey.feedsScreen), findsOneWidget);
+    },
+  );
 
   patrolWidgetTest('Unsubscribe from a feed and subscribe again', (t) async {
     final bbcNews = fixture.feeds.bbcNews;
