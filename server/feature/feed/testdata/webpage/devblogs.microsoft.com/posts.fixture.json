@@ -92,11 +92,13 @@
     "title": 152,
     "link": 152,
     "body": 155,
+    "thumbnail": 141,
     "pubDate": 146,
     "values": {
       "title": "Footprint vs Payload files",
       "link": "https://devblogs.microsoft.com/insidemsix/msix-footprint-vs-payload-files/",
       "body": "Payload files Payload files are files stored in and delivered by the package. This includes your code, assets, and data, such as executables, DLLs, images, configuration files, and resources. For example: Content files The term content is sometimes used in MSIX-related APIs and documentation, but it does not provide as clean a classification as payload and footprint. For example, the Packaging API associates a content type with payload files. To avoid ambiguity, we'll use payload file when referring to files stored in the package. Footprint files Footprint files are package metadata and infrastructur...",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/92/2026/05/DevEdit_teal.webp",
       "pubDate": "2026-09-22T00:00:00Z"
     }
   },
@@ -105,11 +107,13 @@
     "title": 170,
     "link": 170,
     "body": 173,
+    "thumbnail": 159,
     "pubDate": 164,
     "values": {
       "title": "Using Azure Blob Storage as a durable filesystem for LangChain Deep Agents",
       "link": "https://devblogs.microsoft.com/azure-sdk/using-azure-blob-storage-as-a-durable-filesystem-for-langchain-deep-agents-2/",
       "body": "LangChain Deep Agents is an open-source agent harness with built-in capabilities for building LLM-powered agents and applications, including complex, multi-step workflows. A model can reason and generate responses, but it needs a harness to do useful work over time. The harness provides the tools and runtime that let the model retrieve the right context, take actions, and manage work across multiple steps. Deep Agents supplies that structure through planning, context management, a virtual filesystem, memory and skills, specialized subagents, and human approval points. Filesystems give agents a familiar way ...",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/58/2026/09/azstorage-durable-blog.webp",
       "pubDate": "2026-09-22T00:00:00Z"
     }
   },
@@ -133,11 +137,13 @@
     "title": 206,
     "link": 206,
     "body": 211,
+    "thumbnail": 195,
     "pubDate": 200,
     "values": {
       "title": "Foundry hosted agent isolation with Microsoft Agent Framework",
       "link": "https://devblogs.microsoft.com/agent-framework/foundry-hosted-agent-isolation-with-microsoft-agent-framework/",
       "body": "Foundry hosted agent isolation exposes two independent controls. User isolation identifies whose data may be used. At the same time, Foundry hosted session isolation identifies where code and files continue to live. For each control, Foundry can resolve the value or the application can provide it. Therefore, the available choices support direct callers, trusted middle tiers, application-managed sessions, and shared session pools. While Foundry hosted agents are generally available in Microsoft Foundry, the AgentServer SDKs and the Microsoft Agent Framework Foundry hosting packages for .NET and Python are stil...",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/78/2026/08/f9d408ed-2849-46e4-a170-3f5110c30ce6.webp",
       "pubDate": "2026-09-22T00:00:00Z"
     }
   },
@@ -146,11 +152,13 @@
     "title": 226,
     "link": 226,
     "body": 229,
+    "thumbnail": 215,
     "pubDate": 220,
     "values": {
       "title": "PostgreSQL to SQL Field Notes: Date & Time",
       "link": "https://devblogs.microsoft.com/azure-sql/pg-to-sql-date-time/",
       "body": "Moving from PostgreSQL to SQL Server? Learn the key differences between timestamp, timestamptz, datetime2, and datetimeoffset, including precision, time zones, offsets, and storage.",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/56/2026/09/pg-to-sql-datetime-featured.webp",
       "pubDate": "2026-09-21T00:00:00Z"
     }
   },
@@ -219,11 +227,13 @@
     "title": 316,
     "link": 316,
     "body": 319,
+    "thumbnail": 305,
     "pubDate": 310,
     "values": {
       "title": "Power Platform CLI ❤️ Power Platform API",
       "link": "https://devblogs.microsoft.com/powerplatform/power-platform-cli-%e2%9d%a4%ef%b8%8f-power-platform-api/",
       "body": "Historically, Power Platform administrators and developers have automated management tasks through a mix of tools. A capability might exist in the admin center, use a different name in PowerShell, have a custom shape in a connector, or not yet be available in the command line. Each tool could be valuable, but moving between them often meant relearning commands, payloads, authentication patterns, and coverage. Last year, we shared how Power Platform is moving from a UX-first model to an API-first ecosystem. Today, we're bringing one of the clearest results of that strategy directly to the terminal: auto-generated...",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/79/2026/09/Screenshot-2026-09-15-142312.webp",
       "pubDate": "2026-09-17T00:00:00Z"
     }
   },
@@ -307,11 +317,13 @@
     "title": 427,
     "link": 427,
     "body": 430,
+    "thumbnail": 416,
     "pubDate": 421,
     "values": {
       "title": "From Specialist Agents to Distributed Skills over MCP",
       "link": "https://devblogs.microsoft.com/agent-framework/from-specialist-agents-to-distributed-skills-over-mcp/",
       "body": "Keep your domain services distributed. Move the specialist's instructions, not another model, into the orchestrator. A multi-agent system often starts with a straightforward design: one agent understands the user's request, delegates to specialist agents, and combines their answers. That was the starting point for my ski resort demo. A resort advisor calls specialists for weather, safety, ski coaching, and lift traffic. Each specialist owns its instructions and tools, and the advisor invokes it through Agent-to-Agent (A2A). It works. But it also raises a useful question: Does every specialist need its...",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/78/2026/09/ski-advisor-multi-agent-to-distributed-skills-architecture.webp",
       "pubDate": "2026-09-16T00:00:00Z"
     }
   },
@@ -408,11 +420,13 @@
     "title": 554,
     "link": 554,
     "body": 557,
+    "thumbnail": 543,
     "pubDate": 548,
     "values": {
       "title": "From Redis pressure to a healthier service",
       "link": "https://devblogs.microsoft.com/powerplatform/azure-managed-redis-migration/",
       "body": "Lessons from an Azure Managed Redis migration for Copilot Studio agent flows: cache efficiency, client reliability, staged rollout, and lower costs.",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/79/2026/09/redis-migration-featured-1280x720-1.webp",
       "pubDate": "2026-09-15T00:00:00Z"
     }
   },
@@ -421,11 +435,13 @@
     "title": 572,
     "link": 572,
     "body": 575,
+    "thumbnail": 561,
     "pubDate": 566,
     "values": {
       "title": "PackageType: Main, Framework, Resource, Optional, Bundle",
       "link": "https://devblogs.microsoft.com/insidemsix/msix-package-types/",
       "body": "Every MSIX package is one of four package types: MSIX also supports Bundle packages. Bundles are somewhat different from those four package types: a Bundle is a container for one or more MSIX packages. Windows APIs nevertheless expose Bundle alongside the other package types when identifying packages. Each package type has its own behaviors, nuances, and rationale worthy of a dedicated discussion. We'll take a brief whirlwind tour of MSIX package types here and explore them in greater detail in future blog posts. What does imply? What does actually mean? MSIX packages have various properties and beh...",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/92/2026/05/Lightbulb_blue.webp",
       "pubDate": "2026-09-15T00:00:00Z"
     }
   },
@@ -479,11 +495,13 @@
     "title": 644,
     "link": 644,
     "body": 647,
+    "thumbnail": 633,
     "pubDate": 638,
     "values": {
       "title": "Coding agents are picking Azure SQL Database",
       "link": "https://devblogs.microsoft.com/azure-sql/coding-agents-are-picking-azure-sql-database/",
       "body": "I went looking for Azure SQL Database in a recent coding agent benchmark, honestly unsure whether Microsoft SQL would show up. Armature ran a study where real coding agent CLIs (Claude Code, Codex, Cursor) were dropped into six synthetic-but-realistic repositories and asked to pick a database, then actually build with it. 356 runs were completed across three personas: vibe coder, junior developer, senior engineer. Every session is published, so you can replay the prompts, the searches, the commands, and the code. Azure SQL Database came in second! Not second behind AWS. Second behind Neon, and ahead of Amazon...",
+      "thumbnail": "https://devblogs.microsoft.com/wp-content/uploads/sites/56/2026/09/coding-agents-picking-azure-sql-hero.webp",
       "pubDate": "2026-09-15T00:00:00Z"
     }
   },

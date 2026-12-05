@@ -223,49 +223,31 @@ func (t *pageIndex) resolveMarks(marks Marks) ([]markedPost, map[string]bool, ma
 	return posts, excluded, excludedNodes, nil
 }
 
-// editorState returns what rules find in doc, the page of t. A node that
-// several selectors find takes its fields from the first one.
-func (t *pageIndex) editorState(doc *html.Node, rules ExtractionRules) EditorState {
+// editorState returns what rules find on the page of t.
+func (t *pageIndex) editorState(rules ExtractionRules) EditorState {
 	s := EditorState{FoundPosts: []FoundPost{}, ExcludedPosts: []ExcludedPost{}}
-	found := map[*html.Node]bool{}
+	posts := t.markFoundPosts(rules)
+	for _, p := range posts {
+		found := FoundPost{IDs: MarkedPostIDs{"box": t.index[p.box]}, Values: valuesOf(p)}
+		for f, n := range p.fields {
+			found.IDs[string(f)] = t.index[n]
+		}
+		s.FoundPosts = append(s.FoundPosts, found)
+	}
 	excluded := map[*html.Node]bool{}
 	skip := rules.excludedNodes(t.body)
 	excludedLinks := rules.excludedLinks()
 	for i := range rules.Selectors {
 		m := &rules.Selectors[i]
 		for _, n := range m.candidates(t.body, skip) {
-			if l, ok := m.excludedLink(n, excludedLinks, skip); ok {
-				if !excluded[n] {
-					excluded[n] = true
-					s.ExcludedPosts = append(
-						s.ExcludedPosts,
-						ExcludedPost{Box: t.index[n], Link: l},
-					)
-				}
-				continue
+			if l, ok := m.excludedLink(n, excludedLinks, skip); ok && !excluded[n] {
+				excluded[n] = true
+				s.ExcludedPosts = append(s.ExcludedPosts, ExcludedPost{Box: t.index[n], Link: l})
 			}
-			if found[n] {
-				continue
-			}
-			found[n] = true
-			p := FoundPost{IDs: MarkedPostIDs{"box": t.index[n]}, Values: make(ExtractedPost)}
-			for f := range m.Fields() {
-				if v := m.resolveField(n, f, skip); v != nil {
-					p.IDs[string(f)] = t.index[v]
-					if val, ok := f.valueOf(v); ok {
-						p.Values[f] = val
-					}
-				}
-			}
-			s.FoundPosts = append(s.FoundPosts, p)
 		}
 	}
-	slices.SortFunc(s.FoundPosts, func(a, b FoundPost) int { return a.IDs["box"] - b.IDs["box"] })
 	slices.SortFunc(s.ExcludedPosts, func(a, b ExcludedPost) int { return a.Box - b.Box })
-	s.Preview = ExtractPosts(doc, rules)
-	if s.Preview == nil {
-		s.Preview = []ExtractedPost{}
-	}
+	s.Preview = mergeByLink(posts)
 	return s
 }
 
@@ -322,7 +304,7 @@ func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedI
 	if err != nil {
 		return SelectorEditor{}, err
 	}
-	doc, t, err := parseEditorPage(page)
+	_, t, err := parseEditorPage(page)
 	if err != nil {
 		return SelectorEditor{}, err
 	}
@@ -347,7 +329,7 @@ func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedI
 	if err != nil {
 		return SelectorEditor{}, err
 	}
-	e.EditorState = t.editorState(doc, generated)
+	e.EditorState = t.editorState(generated)
 	err = s.DB.QueryRowContext(ctx, `
 		INSERT INTO selector_editors (user_id, feed_id, simplified_page, extraction_rules, expires_at)
 		VALUES ($1, $2, $3, $4, now() + interval '48 hours')
@@ -386,7 +368,7 @@ func (s *Service) UpdateSelectorEditorMarks(
 	}
 	// The page is parsed on each update rather than cached, since even a
 	// large page parses in a few milliseconds.
-	doc, t, err := parseEditorPage(page)
+	_, t, err := parseEditorPage(page)
 	if err != nil {
 		return EditorState{}, err
 	}
@@ -411,7 +393,7 @@ func (s *Service) UpdateSelectorEditorMarks(
 	} else if n == 0 {
 		return EditorState{}, ErrEditorNotFound
 	}
-	return t.editorState(doc, rules), nil
+	return t.editorState(rules), nil
 }
 
 // CommitSelectorEditor saves the rules of the editor id of the user uid to

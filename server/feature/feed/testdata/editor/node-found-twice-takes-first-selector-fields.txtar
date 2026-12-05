@@ -1,4 +1,4 @@
-A node that two selectors find is one post with the fields of the first selector.
+A node that two selectors find is one post that takes each field from the first selector that finds it.
 -- page.html --
 <body data-id="0"><main data-id="1">
   <article class="post" data-id="2"><h2 href="http://example.com/a" data-id="3">A</h2></article>

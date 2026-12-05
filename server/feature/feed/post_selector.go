@@ -7,7 +7,6 @@ import (
 	"iter"
 	"net/url"
 	"slices"
-	"sort"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -435,57 +434,79 @@ func (m *PostSelector) excludedLink(
 // values.
 type ExtractedPost map[PostField]string
 
-// ExtractPosts returns the posts that rules find in page, a simplified page
-// parsed by html.Parse, in document order.
-// Posts with the same link are merged into the first one, which takes the
-// fields that it does not have from the later ones, since some pages split a
-// post into sibling cards with the same link, such as one with the image and
-// one with the title. Posts without a link are dropped.
-func ExtractPosts(page *html.Node, rules ExtractionRules) []ExtractedPost {
-	body := pageBody(page)
-	order := map[*html.Node]int{}
-	for n := range body.Descendants() {
-		order[n] = len(order)
-	}
-
-	type found struct {
-		node   *html.Node
-		values ExtractedPost
-	}
-	var posts []found
-	skip := rules.excludedNodes(body)
+// markFoundPosts returns every post that rules find, with the nodes of its
+// fields, in document order. A post that several selectors find takes each
+// field from the first selector that finds it. The editor, ExtractPosts and
+// marksFor all read the found posts from here, so that they agree on the
+// fields of every post.
+func (t *pageIndex) markFoundPosts(rules ExtractionRules) []markedPost {
+	var posts []markedPost
+	byNode := map[*html.Node]markedPost{}
+	skip := rules.excludedNodes(t.body)
 	excluded := rules.excludedLinks()
-	for _, m := range rules.Selectors {
-		for _, n := range m.selectPosts(body, skip, excluded) {
-			values := make(ExtractedPost)
-			for field := range m.Fields() {
-				if v := m.resolveField(n, field, skip); v != nil {
-					if val, ok := field.valueOf(v); ok {
-						values[field] = val
-					}
+	for i := range rules.Selectors {
+		m := &rules.Selectors[i]
+		for _, n := range m.selectPosts(t.body, skip, excluded) {
+			p, ok := byNode[n]
+			if !ok {
+				p = markedPost{box: n, fields: make(map[PostField]*html.Node)}
+				byNode[n] = p
+				posts = append(posts, p)
+			}
+			for f := range m.Fields() {
+				if _, ok := p.fields[f]; ok {
+					continue
+				}
+				if v := m.resolveField(n, f, skip); v != nil {
+					p.fields[f] = v
 				}
 			}
-			posts = append(posts, found{n, values})
 		}
 	}
-	sort.SliceStable(posts, func(i, j int) bool { return order[posts[i].node] < order[posts[j].node] })
+	slices.SortFunc(posts, func(a, b markedPost) int { return t.index[a.box] - t.index[b.box] })
+	return posts
+}
 
-	var result []ExtractedPost
+// ExtractPosts returns the posts that rules find in page, a simplified page
+// parsed by html.Parse, in document order, merged by link (see mergeByLink).
+func ExtractPosts(page *html.Node, rules ExtractionRules) []ExtractedPost {
+	return mergeByLink(newPageIndex(pageBody(page)).markFoundPosts(rules))
+}
+
+// valuesOf returns the values of the fields of post.
+func valuesOf(post markedPost) ExtractedPost {
+	values := make(ExtractedPost)
+	for f, n := range post.fields {
+		if v, ok := f.valueOf(n); ok {
+			values[f] = v
+		}
+	}
+	return values
+}
+
+// mergeByLink returns the values of posts, in document order, with the posts
+// that have the same link merged into the first one, which takes the fields
+// that it does not have from the later ones. Some pages split a post into
+// sibling cards with the same link, such as one with the image and one with
+// the title. Posts without a link value are dropped.
+func mergeByLink(posts []markedPost) []ExtractedPost {
+	result := []ExtractedPost{}
 	byLink := map[string]ExtractedPost{}
 	for _, p := range posts {
-		link, ok := p.values[PostLink]
+		values := valuesOf(p)
+		link, ok := values[PostLink]
 		if !ok {
 			continue
 		}
 		first, ok := byLink[link]
 		if !ok {
-			byLink[link] = p.values
-			result = append(result, p.values)
+			byLink[link] = values
+			result = append(result, values)
 			continue
 		}
-		for field, v := range p.values {
-			if _, ok := first[field]; !ok {
-				first[field] = v
+		for f, v := range values {
+			if _, ok := first[f]; !ok {
+				first[f] = v
 			}
 		}
 	}

@@ -101,21 +101,19 @@ func TestGenerateRulesGolden(t *testing.T) {
 
 // TestGeneratedRulesFindFixturePosts checks that the rules generated from the
 // marks of each test page find exactly the posts of its fixture, by node ID and
-// value, on the page that they are built on and on its later version. A found
-// post has the fields of the first selector that finds its node, so the posts
-// that the rules extract, which take their fields from every selector and merge
-// by link, are checked against their own fixture.
+// value, on the page that they are built on and on its later version, and that
+// they extract the posts of its preview fixture, which are merged by link.
 func TestGeneratedRulesFindFixturePosts(t *testing.T) {
 	for _, name := range webpages(t) {
 		rules := generateWebpageRules(t, name)
 		for _, version := range []string{"", "later"} {
 			t.Run(filepath.Join(name, version), func(t *testing.T) {
-				doc, index, err := parseEditorPage(simplifyWebpage(t, name, version))
+				_, index, err := parseEditorPage(simplifyWebpage(t, name, version))
 				if err != nil {
 					t.Fatal(err)
 				}
 				dir := filepath.Join("testdata/webpage", name, version)
-				state := index.editorState(doc, rules)
+				state := index.editorState(rules)
 				var want []FoundPost
 				readJSON(t, filepath.Join(dir, "posts.fixture.json"), &want)
 				if d := cmp.Diff(want, state.FoundPosts); d != "" {

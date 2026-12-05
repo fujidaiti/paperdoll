@@ -31,7 +31,7 @@ func TestResolveMarks(t *testing.T) {
 // in testdata/editor with a state.json find.
 func TestEditorState(t *testing.T) {
 	runTxtarCases(t, "editor", "state.json", func(t *testing.T, sections map[string]string) {
-		doc, index := parseCasePage(t, sections["page.html"])
+		_, index := parseCasePage(t, sections["page.html"])
 		var marks Marks
 		if err := json.Unmarshal([]byte(sections["marks.json"]), &marks); err != nil {
 			t.Fatal(err)
@@ -41,7 +41,7 @@ func TestEditorState(t *testing.T) {
 			t.Fatal(err)
 		}
 		rules := index.generateRules(posts, excluded, excludedNodes)
-		checkJSON(t, sections["state.json"], index.editorState(doc, rules))
+		checkJSON(t, sections["state.json"], index.editorState(rules))
 	})
 }
 

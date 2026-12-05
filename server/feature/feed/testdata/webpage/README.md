@@ -13,10 +13,6 @@ directory name with `-` read as `/`.
 - `rules.golden.json`: The rules generated from the marks.
 - `later/`: The same page fetched later, having the same files as listed above.
 
-A post in `posts.fixture.json` takes each field from the first selector that
-finds its node, so `preview.fixture.json` holds the fields that the other
-selectors add.
-
 ## Updating
 
 Golden files are outputs. After a change to the simplifier or the generator,

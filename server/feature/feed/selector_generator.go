@@ -334,34 +334,3 @@ func (t *pageIndex) marksFor(
 		marked[targets[i].box] = true
 	}
 }
-
-// markFoundPosts returns every post that rules find, with the nodes of its
-// fields, in document order. A post that several selectors find takes each
-// field from the first selector that finds it.
-func (t *pageIndex) markFoundPosts(rules ExtractionRules) []markedPost {
-	var posts []markedPost
-	byNode := map[*html.Node]markedPost{}
-	skip := rules.excludedNodes(t.body)
-	excluded := rules.excludedLinks()
-	for i := range rules.Selectors {
-		m := &rules.Selectors[i]
-		for _, n := range m.selectPosts(t.body, skip, excluded) {
-			p, ok := byNode[n]
-			if !ok {
-				p = markedPost{box: n, fields: make(map[PostField]*html.Node)}
-				byNode[n] = p
-				posts = append(posts, p)
-			}
-			for f := range m.Fields() {
-				if _, ok := p.fields[f]; ok {
-					continue
-				}
-				if v := m.resolveField(n, f, skip); v != nil {
-					p.fields[f] = v
-				}
-			}
-		}
-	}
-	slices.SortFunc(posts, func(a, b markedPost) int { return t.index[a.box] - t.index[b.box] })
-	return posts
-}
