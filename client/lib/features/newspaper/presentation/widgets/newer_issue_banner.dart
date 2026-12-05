@@ -3,7 +3,6 @@ import 'package:paperdoll/core/ui/tokens/app_colors.dart';
 import 'package:paperdoll/core/ui/tokens/app_radii.dart';
 import 'package:paperdoll/core/ui/tokens/app_spacing.dart';
 import 'package:paperdoll/core/ui/tokens/app_text_styles.dart';
-import 'package:paperdoll/core/ui/widgets/gap.dart';
 
 /// Tells the user that a newer issue than the one on screen is out; tapping it
 /// swaps the newer issue in.
@@ -27,10 +26,8 @@ class const NewerIssueBanner({required final VoidCallback onTap, super.key})
             padding: const EdgeInsets.all(spacingMd),
             child: Row(
               children: [
-                const Icon(Icons.fiber_new_outlined, color: colorAccent),
-                const Gap(spacingSm),
-                Expanded(child: Text('A new edition is out', style: style)),
-                Text('Show', style: style),
+                Expanded(child: Text('A new issue is out', style: style)),
+                Text('See', style: style),
               ],
             ),
           ),
