@@ -22,7 +22,7 @@ A post has every field that it has a value of, and leaves out the others.
       "link": [{"tag": "h2"}],
       "body": [{"tag": "div", "cls": ["summary"]}],
       "thumbnail": [{"tag": "img"}],
-      "pubDate": [{"tag": "time"}]
+      "pub_date": [{"tag": "time"}]
     }
   ]
 }
@@ -33,12 +33,12 @@ A post has every field that it has a value of, and leaves out the others.
     "link": "http://example.com/first",
     "body": "The first line. The second line.",
     "thumbnail": "http://example.com/first.png",
-    "pubDate": "2026-10-01T00:00:00Z"
+    "pub_date": "2026-10-01T00:00:00Z"
   },
   {
     "title": "Second post",
     "link": "http://example.com/second",
     "body": "The summary of the second post.",
-    "pubDate": "2026-10-02T00:00:00Z"
+    "pub_date": "2026-10-02T00:00:00Z"
   }
 ]

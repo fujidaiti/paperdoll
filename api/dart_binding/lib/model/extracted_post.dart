@@ -106,9 +106,9 @@ class ExtractedPost {
       json[r'thumbnail'] = null;
     }
     if (this.pubDate != null) {
-      json[r'pubDate'] = this.pubDate;
+      json[r'pub_date'] = this.pubDate;
     } else {
-      json[r'pubDate'] = null;
+      json[r'pub_date'] = null;
     }
     return json;
   }
@@ -132,7 +132,7 @@ class ExtractedPost {
         body: mapValueOfType<String>(json, r'body'),
         link: mapValueOfType<String>(json, r'link'),
         thumbnail: mapValueOfType<String>(json, r'thumbnail'),
-        pubDate: mapValueOfType<String>(json, r'pubDate'),
+        pubDate: mapValueOfType<String>(json, r'pub_date'),
       );
     }
     return null;

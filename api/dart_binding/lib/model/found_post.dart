@@ -97,9 +97,9 @@ class FoundPost {
       json[r'thumbnail'] = null;
     }
     if (this.pubDate != null) {
-      json[r'pubDate'] = this.pubDate;
+      json[r'pub_date'] = this.pubDate;
     } else {
-      json[r'pubDate'] = null;
+      json[r'pub_date'] = null;
     }
     json[r'values'] = this.values;
     return json;
@@ -141,7 +141,7 @@ class FoundPost {
         body: mapValueOfType<int>(json, r'body'),
         link: mapValueOfType<int>(json, r'link')!,
         thumbnail: mapValueOfType<int>(json, r'thumbnail'),
-        pubDate: mapValueOfType<int>(json, r'pubDate'),
+        pubDate: mapValueOfType<int>(json, r'pub_date'),
         values: ExtractedPost.fromJson(json[r'values'])!,
       );
     }

@@ -14,7 +14,7 @@ A link and a thumbnail take the URL of their node, and a pub date its timestamp.
       "title": [{"tag": "h2"}],
       "link": [{"tag": "h2"}],
       "thumbnail": [{"tag": "img"}],
-      "pubDate": [{"tag": "time"}],
+      "pub_date": [{"tag": "time"}],
       "body": [{"tag": "p"}]
     }
   ]
@@ -25,7 +25,7 @@ A link and a thumbnail take the URL of their node, and a pub date its timestamp.
     "title": "First post",
     "link": "http://example.com/first",
     "thumbnail": "http://example.com/first.png",
-    "pubDate": "2026-10-01T00:00:00Z",
+    "pub_date": "2026-10-01T00:00:00Z",
     "body": "The body."
   }
 ]

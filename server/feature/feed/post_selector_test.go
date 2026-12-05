@@ -35,7 +35,7 @@ func TestPostSelectorJSON(t *testing.T) {
 			t.Fatal(err)
 		}
 		want := `{"box":[{"tag":"a","cls":["card"]}],` +
-			`"title":[{"tag":"h3"}],"link":[],"pubDate":[{"tag":"time","nth":0}]}`
+			`"title":[{"tag":"h3"}],"link":[],"pub_date":[{"tag":"time","nth":0}]}`
 		if string(data) != want {
 			t.Errorf("JSON is %s, want %s", data, want)
 		}

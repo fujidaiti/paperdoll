@@ -268,7 +268,7 @@ MarkedPost:
       type: integer
     thumbnail:
       type: integer
-    pubDate:
+    pub_date:
       type: integer
 
 FoundPost:
@@ -287,7 +287,7 @@ FoundPost:
       type: integer
     thumbnail:
       type: integer
-    pubDate:
+    pub_date:
       type: integer
     values:
       $ref: "#/ExtractedPost"
@@ -315,5 +315,5 @@ ExtractedPost:
       type: string
     thumbnail:
       type: string
-    pubDate:
+    pub_date:
       type: string

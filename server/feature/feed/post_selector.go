@@ -94,7 +94,7 @@ const (
 	PostBody      PostField = "body"
 	PostLink      PostField = "link"
 	PostThumbnail PostField = "thumbnail"
-	PostPubDate   PostField = "pubDate"
+	PostPubDate   PostField = "pub_date"
 )
 
 // valueOf returns the value that f takes when it is mapped to n, or false
@@ -178,7 +178,7 @@ type PostSelector struct {
 	Link      []Step `json:"link,omitzero"`
 	Body      []Step `json:"body,omitzero"`
 	Thumbnail []Step `json:"thumbnail,omitzero"`
-	PubDate   []Step `json:"pubDate,omitzero"`
+	PubDate   []Step `json:"pub_date,omitzero"`
 }
 
 // pathOf returns the path of f, or false when m has none.
