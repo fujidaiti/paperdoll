@@ -294,7 +294,7 @@ func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedI
 	var saved sql.NullString
 	var unstructured bool
 	err := s.DB.QueryRowContext(ctx, `
-		SELECT url, extraction_rules, (url = site_url) IS TRUE FROM feeds WHERE id = $1;
+		SELECT url, extraction_rules, unstructured FROM feeds WHERE id = $1;
 	`, feedID).Scan(&fu, &saved, &unstructured)
 	if errors.Is(err, sql.ErrNoRows) {
 		return SelectorEditor{}, ErrFeedNotFound

@@ -18,9 +18,8 @@ without RSS, by following these steps:
 ### Unstructured feed
 
 A feed whose source is a web page instead of a feed document. Its URL and its
-site URL are both the URL of the page, and this is how the system tells it apart
-from a web feed. Like every feed, it is shared by all users, and so are its
-extraction rules.
+site URL are both the URL of the page, and its `unstructured` flag is set. Like
+every feed, it is shared by all users, and so are its extraction rules.
 
 ### Feed discovery
 

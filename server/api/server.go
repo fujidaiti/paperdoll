@@ -377,6 +377,9 @@ type feedSchema struct {
 	// Subscribed reports whether the calling user is subscribed to this feed.
 	// The feeds row itself is shared across all users.
 	Subscribed bool `json:"subscribed"`
+	// Unstructured reports whether the feed is a web page without a feed, whose
+	// posts are extracted with post selectors.
+	Unstructured bool `json:"unstructured"`
 	// HasSelectors reports whether post selectors are saved for the feed, which
 	// only an unstructured feed can have.
 	HasSelectors bool `json:"has_selectors"`
@@ -418,7 +421,7 @@ func (h *Handler) getFeeds(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.DB.QueryContext(ctx, fmt.Sprintf(`
 		SELECT *
 		FROM (
-			SELECT f.id, f.url, f.site_url, f.icon_url, f.title, f.description, f.extraction_rules IS NOT NULL,
+			SELECT f.id, f.url, f.site_url, f.icon_url, f.title, f.description, f.unstructured, f.extraction_rules IS NOT NULL,
 				LEFT(title, %d) AS sort_key
 			FROM feed_subscriptions s JOIN feeds f
 			ON s.user_id = $1 AND s.feed_id = f.id
@@ -440,7 +443,7 @@ func (h *Handler) getFeeds(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var f feedSchema
 		var su, iu, desc sql.NullString
-		err := rows.Scan(&f.ID, &f.URL, &su, &iu, &f.Title, &desc, &f.HasSelectors, new(string))
+		err := rows.Scan(&f.ID, &f.URL, &su, &iu, &f.Title, &desc, &f.Unstructured, &f.HasSelectors, new(string))
 		if err != nil {
 			fmt.Print(err)
 			serverError(w, http.StatusInternalServerError, "Failed to fetch feeds")
@@ -517,14 +520,14 @@ func (h *Handler) getFeed(w http.ResponseWriter, r *http.Request) {
 	var su, iu, desc sql.NullString
 	err = h.DB.QueryRowContext(ctx, `
 		SELECT
-			id, url, site_url, icon_url, title, description, extraction_rules IS NOT NULL,
+			id, url, site_url, icon_url, title, description, unstructured, extraction_rules IS NOT NULL,
 			EXISTS (
 				SELECT 1 FROM feed_subscriptions
 				WHERE user_id = $2 AND feed_id = feeds.id
 			)
 		FROM feeds
 		WHERE id = $1;
-	`, id, uid).Scan(&res.ID, &res.URL, &su, &iu, &res.Title, &desc, &res.HasSelectors, &res.Subscribed)
+	`, id, uid).Scan(&res.ID, &res.URL, &su, &iu, &res.Title, &desc, &res.Unstructured, &res.HasSelectors, &res.Subscribed)
 	if errors.Is(err, sql.ErrNoRows) {
 		fmt.Print(err)
 		serverError(w, http.StatusNotFound, "No feed found")
@@ -777,6 +780,7 @@ func (h *Handler) subscribeToFeed(w http.ResponseWriter, r *http.Request) {
 		URL:          fd.URL.String(),
 		Title:        fd.Title,
 		Subscribed:   true,
+		Unstructured: fd.Unstructured,
 		HasSelectors: fd.HasSelectors,
 	}
 	if u := fd.SiteURL; u != nil {

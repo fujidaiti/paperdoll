@@ -20,8 +20,7 @@ import (
 type Feed struct {
 	ID int
 	FeedAttrs
-	// HasSelectors reports whether the post selectors of an unstructured feed,
-	// a web page without an RSS feed whose URL and site URL are the page's URL,
+	// HasSelectors reports whether the post selectors of an unstructured feed
 	// have been saved.
 	HasSelectors bool
 }
@@ -32,6 +31,9 @@ type FeedAttrs struct {
 	IconURL     *url.URL
 	Title       string
 	Description *string
+	// Unstructured reports whether the feed is a web page without a feed,
+	// whose posts are extracted with post selectors.
+	Unstructured bool
 }
 
 // Subscribe creates a new subscription to a web feed for the user, from its URL
@@ -65,11 +67,11 @@ func (s *Service) Subscribe(ctx context.Context, uid user.UserID, fu url.URL) (F
 	}
 
 	err := s.DB.QueryRowContext(ctx, `
-		INSERT INTO feeds (url, site_url, icon_url, title, description)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO feeds (url, site_url, icon_url, title, description, unstructured)
+		VALUES ($1, $2, $3, $4, $5, $6)
 		ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
-		RETURNING id, extraction_rules IS NOT NULL;
-	`, f.URL.String(), su, iu, f.Title, desc).Scan(&f.ID, &f.HasSelectors)
+		RETURNING id, unstructured, extraction_rules IS NOT NULL;
+	`, f.URL.String(), su, iu, f.Title, desc, f.Unstructured).Scan(&f.ID, &f.Unstructured, &f.HasSelectors)
 	if err != nil {
 		return Feed{}, err
 	}
@@ -209,7 +211,7 @@ func (s *Service) discover(ctx context.Context, u url.URL) (FeedAttrs, []*gofeed
 		title = pageURL.Host
 	}
 	site := *pageURL
-	return FeedAttrs{URL: *pageURL, SiteURL: &site, Title: title}, nil, nil
+	return FeedAttrs{URL: *pageURL, SiteURL: &site, Title: title, Unstructured: true}, nil, nil
 }
 
 // rootFeedPaths are the paths at which sites commonly serve their feed, such
@@ -242,9 +244,7 @@ func (s *Service) fetch(ctx context.Context, u url.URL) ([]byte, *url.URL, error
 
 func feedAttrs(u url.URL, raw *gofeed.Feed) FeedAttrs {
 	a := FeedAttrs{URL: u, Title: raw.Title}
-	// A feed whose site link is the feed itself is given no site URL, since a
-	// site URL equal to the URL marks an unstructured feed.
-	if raw.Link != "" && raw.Link != u.String() {
+	if raw.Link != "" {
 		if su, err := url.Parse(raw.Link); err == nil {
 			a.SiteURL = su
 		}

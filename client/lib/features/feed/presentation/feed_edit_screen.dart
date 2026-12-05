@@ -41,9 +41,7 @@ class const _FeedAttributes({required final Feed feed})
   Widget build(BuildContext context) {
     final description = feed.description;
     final siteUrl = feed.siteUrl;
-    // A page without an RSS feed, whose posts are extracted with the selectors
-    // that the user builds.
-    final unstructured = feed.url == siteUrl;
+    final unstructured = feed.unstructured;
     return ListView(
       padding: const EdgeInsets.all(spacingMd),
       children: [

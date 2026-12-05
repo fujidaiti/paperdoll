@@ -1,9 +1,7 @@
 Feed:
-  description:
-    A web feed, or an unstructured feed, whose `url` and `site_url` are both the
-    URL of its page.
+  description: A web feed, or an unstructured feed.
   type: object
-  required: [id, url, title, subscribed, has_selectors]
+  required: [id, url, title, subscribed, unstructured, has_selectors]
   properties:
     id:
       type: integer
@@ -22,6 +20,12 @@ Feed:
       type: string
     subscribed:
       description: Whether the calling user is subscribed to this feed.
+      type: boolean
+    unstructured:
+      description:
+        Whether this feed is a web page without a feed, whose posts are
+        extracted with post selectors. Its `url` and `site_url` are both the URL
+        of the page.
       type: boolean
     has_selectors:
       description:

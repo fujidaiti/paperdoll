@@ -175,8 +175,8 @@ func TestSelectorEditor_Open(t *testing.T) {
 
 	t.Run("page that cannot be fetched", func(t *testing.T) {
 		id := scanValOrFatal[int](t, `
-			INSERT INTO feeds (url, site_url, title)
-			VALUES ('http://gone.example.com/', 'http://gone.example.com/', 'Gone')
+			INSERT INTO feeds (url, site_url, title, unstructured)
+			VALUES ('http://gone.example.com/', 'http://gone.example.com/', 'Gone', true)
 			RETURNING id`)
 		_, err := s.OpenSelectorEditor(t.Context(), uid, id)
 		if err == nil || errors.Is(err, feed.ErrFeedNotFound) || errors.Is(err, feed.ErrNotUnstructured) {

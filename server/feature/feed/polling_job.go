@@ -120,13 +120,13 @@ func CollectJobs(
 		// Fail-soft: we don't exit here.
 	}
 	// TODO(#110): Create an index for next_poll_at column
-	// TODO(#222): Poll unstructured feeds (url = site_url) that have selectors: fetch
+	// TODO(#222): Poll unstructured feeds that have selectors: fetch
 	//       the page, run SimplifyPage, html.Parse and ExtractPosts, and save the
 	//       posts as entries. They are skipped for now, as their pages are not feeds.
 	rows, err := db.QueryContext(ctx, `
 		SELECT id, url, title
 		FROM feeds
-		WHERE site_url IS DISTINCT FROM url;
+		WHERE NOT unstructured;
 	`)
 	if err != nil {
 		return nil, err

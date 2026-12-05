@@ -42,11 +42,13 @@ collection:
                   title: "Anthropic Engineering Blog"
                   description: "Inside the team building reliable AI systems"
                   subscribed: true
+                  unstructured: false
                   has_selectors: false
                 - id: 30
                   url: "https://blog.golang.org/feed.atom"
                   title: "The Go Blog"
                   subscribed: true
+                  unstructured: false
                   has_selectors: false
                 - id: 29
                   url: "https://dart.dev/blog/feed.xml"
@@ -56,6 +58,7 @@ collection:
                     "Dart is an approachable, portable, and productive language
                     for high-quality apps on any platform."
                   subscribed: true
+                  unstructured: false
                   has_selectors: false
       "500":
         $ref: "../components/responses.yaml#/InternalServerError"
@@ -97,6 +100,7 @@ collection:
                 "Dart is an approachable, portable, and productive language for
                 high-quality apps on any platform."
               subscribed: true
+              unstructured: false
               has_selectors: false
       "400":
         $ref: "../components/responses.yaml#/BadRequest"
@@ -173,6 +177,7 @@ item:
               title: "Anthropic Engineering Blog"
               description: "Inside the team building reliable AI systems"
               subscribed: true
+              unstructured: false
               has_selectors: false
       "400":
         $ref: "../components/responses.yaml#/BadRequest"
