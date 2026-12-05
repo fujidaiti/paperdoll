@@ -928,7 +928,9 @@ class const _Thumbnail({required final String url, required final double size})
   }
 }
 
-/// The posts extracted with the current selectors, merged by link.
+/// The posts extracted with the current selectors, merged by link, as the feed
+/// will store them. Entries cannot store an image, so the thumbnails are left
+/// out.
 class const _Preview({
   required final List<Map<PostField, String>> posts,
   required final ScrollController scrollController,
@@ -945,7 +947,8 @@ class const _Preview({
           child: HeadingText('${posts.length} post(s)'),
         ),
         const Gap(spacingSm),
-        for (final post in posts) _PostCard(values: post),
+        for (final post in posts)
+          _PostCard(values: {...post}..remove(PostField.thumbnail)),
       ],
     );
   }

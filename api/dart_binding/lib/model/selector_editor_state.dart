@@ -24,7 +24,7 @@ class SelectorEditorState {
   /// The excluded posts, in document order.
   List<ExcludedPost> excludedPosts;
 
-  /// The posts as the feed will store them.
+  /// The posts as the feed will store them. Entries cannot store the thumbnail yet.
   List<ExtractedPost> preview;
 
   @override

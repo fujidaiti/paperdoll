@@ -246,7 +246,9 @@ SelectorEditorState:
       items:
         $ref: "#/ExcludedPost"
     preview:
-      description: The posts as the feed will store them.
+      description:
+        The posts as the feed will store them. Entries cannot store the
+        thumbnail yet.
       type: array
       items:
         $ref: "#/ExtractedPost"
