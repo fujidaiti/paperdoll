@@ -73,7 +73,7 @@ func SimplifyPage(raw []byte, fallbackURL string) (string, error) {
 		return "", fmt.Errorf("no body")
 	}
 
-	pageURL := fallbackURL
+	canonical := ""
 	title := ""
 	if head != nil {
 		for n := range head.Descendants() {
@@ -84,13 +84,19 @@ func SimplifyPage(raw []byte, fallbackURL string) (string, error) {
 			case n.Data == "title" && title == "" && n.FirstChild != nil:
 				title = normalizeSpace(n.FirstChild.Data)
 			case n.Data == "link" && attr(n, "rel") == "canonical" && attr(n, "href") != "":
-				pageURL = attr(n, "href")
+				canonical = attr(n, "href")
 			}
 		}
 	}
-	base, err := url.Parse(pageURL)
+	base, err := url.Parse(fallbackURL)
 	if err != nil {
 		return "", err
+	}
+	// A relative canonical link would make every link relative.
+	if canonical != "" {
+		if base, err = base.Parse(canonical); err != nil {
+			return "", err
+		}
 	}
 	// The main content of a page holds its posts, and the rest is site
 	// navigation, sidebars and footers. A page can have several mains, of

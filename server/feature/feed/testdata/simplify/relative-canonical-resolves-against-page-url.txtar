@@ -1,0 +1,8 @@
+A relative canonical link is resolved against the URL of the page, and so are the links.
+-- input.html --
+<html><head><title>Blog</title><link rel="canonical" href="/blog/"></head>
+<body><h2><a href="first">First post</a></h2></body></html>
+-- want.html --
+<!DOCTYPE html><html><head><title>Blog</title>
+<link rel="canonical" href="http://example.com/blog/"/></head>
+<body data-id="0"><h2 href="http://example.com/blog/first" data-id="1">First post</h2></body></html>
