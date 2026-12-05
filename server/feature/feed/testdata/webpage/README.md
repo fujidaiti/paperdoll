@@ -11,7 +11,9 @@ directory name with `-` read as `/`.
 - `marks.fixture.json`: The marks that a person makes to get those posts.
 - `simplified.golden.html`: The simplified page.
 - `rules.golden.json`: The rules generated from the marks.
-- `later/`: The same page fetched later, having the same files as listed above.
+- `later/`: The same page fetched later, with its own `source.html`,
+  `posts.fixture.json`, `preview.fixture.json` and `simplified.golden.html`. The
+  rules generated from the marks of the page above must still find its posts.
 
 ## Updating
 

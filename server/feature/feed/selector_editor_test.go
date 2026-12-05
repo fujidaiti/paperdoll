@@ -3,7 +3,6 @@ package feed
 import (
 	"encoding/json"
 	"errors"
-	"os"
 	"strings"
 	"testing"
 )
@@ -48,18 +47,15 @@ func TestEditorState(t *testing.T) {
 // TestParseEditorPage checks that a page whose data-id of an element is not its
 // position is rejected.
 func TestParseEditorPage(t *testing.T) {
-	raw, err := os.ReadFile("testdata/webpage/go.dev-blog/simplified.golden.html")
-	if err != nil {
-		t.Fatal(err)
-	}
-	page := string(renderGoldenPage(t, raw))
+	const page = `<html><head></head><body data-id="0">` +
+		`<article data-id="1"><h2 href="http://example.com/a" data-id="2">A</h2></article>` +
+		`</body></html>`
 	if _, _, err := parseEditorPage(page); err != nil {
 		t.Fatalf("the page with node IDs: %v", err)
 	}
-	wrong := strings.Replace(page, `data-id="1"`, `data-id="2"`, 1)
-	if wrong == page {
-		t.Fatalf("the page has no node 1: %s", page)
-	}
+	const wrong = `<html><head></head><body data-id="0">` +
+		`<article data-id="2"><h2 href="http://example.com/a" data-id="2">A</h2></article>` +
+		`</body></html>`
 	if _, _, err := parseEditorPage(wrong); err == nil {
 		t.Error("got no error for a wrong data-id")
 	}

@@ -61,16 +61,19 @@ func readJSON(t *testing.T, path string, v any) {
 	}
 }
 
-// parseGoldenPage parses a simplified page that was written by hand or
-// formatted by Prettier, which adds whitespace between elements and inside
-// texts. SimplifyPage never writes a text of only whitespace and normalizes the
-// whitespace of every text, so doing the same after parsing gives back the
-// page that it wrote.
-func parseGoldenPage(raw []byte) (*html.Node, error) {
+// renderGoldenPage returns the simplified page raw in a form that does not
+// depend on its formatting. The parser reorders the attributes of some
+// elements, so a page is compared as it renders after parsing.
+func renderGoldenPage(t *testing.T, raw []byte) []byte {
+	t.Helper()
 	doc, err := html.Parse(bytes.NewReader(raw))
 	if err != nil {
-		return nil, err
+		t.Fatal(err)
 	}
+	// The page was written by hand or formatted by Prettier, which adds
+	// whitespace between elements and inside texts. SimplifyPage never writes a
+	// text of only whitespace and normalizes the whitespace of every text, so
+	// doing the same gives back the page that it wrote.
 	var visit func(n *html.Node)
 	visit = func(n *html.Node) {
 		for c := n.FirstChild; c != nil; {
@@ -86,18 +89,6 @@ func parseGoldenPage(raw []byte) (*html.Node, error) {
 		}
 	}
 	visit(doc)
-	return doc, nil
-}
-
-// renderGoldenPage returns the simplified page raw in a form that does not
-// depend on its formatting. The parser reorders the attributes of some
-// elements, so a page is compared as it renders after parsing.
-func renderGoldenPage(t *testing.T, raw []byte) []byte {
-	t.Helper()
-	doc, err := parseGoldenPage(raw)
-	if err != nil {
-		t.Fatal(err)
-	}
 	var b bytes.Buffer
 	if err := html.Render(&b, doc); err != nil {
 		t.Fatal(err)
