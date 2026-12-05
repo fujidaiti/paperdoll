@@ -61,3 +61,34 @@ today:
         $ref: "../components/responses.yaml#/NotFound"
       "500":
         $ref: "../components/responses.yaml#/InternalServerError"
+
+todaySummary:
+  get:
+    summary: Get today's newspaper without its stories
+    description:
+      Identifies the same issue as `GET /newspapers/today` without loading its
+      stories. Clients use it to cheaply check whether a newer issue than the
+      one they show has been published.
+    operationId: getTodaysNewspaperSummary
+    tags: [Newspapers]
+    responses:
+      "200":
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, published_at]
+              properties:
+                id:
+                  type: integer
+                published_at:
+                  type: string
+                  format: date-time
+            example:
+              id: 1
+              published_at: "2026-06-28T09:00:00+09:00"
+      "404":
+        $ref: "../components/responses.yaml#/NotFound"
+      "500":
+        $ref: "../components/responses.yaml#/InternalServerError"

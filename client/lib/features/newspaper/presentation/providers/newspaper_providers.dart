@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:paperdoll/core/logging/app_logger.dart';
 import 'package:paperdoll/core/network/dio_provider.dart';
 import 'package:paperdoll/core/pagination/page_result.dart';
 import 'package:paperdoll/core/pagination/paged_state.dart';
@@ -15,20 +16,36 @@ NewspaperRepository newspaperRepository(Ref ref) =>
     NewspaperRepositoryImpl(ref.watch(dioProvider));
 
 /// Today's issue: the header (from the first page) plus its stories accumulated
-/// across pages.
+/// across pages. [newerIssueAvailable] is set once the server is found to have
+/// published a newer issue than this one; the screen keeps showing this issue
+/// until the user asks for the newer one.
 @immutable
 class const TodayState({
   required final int id,
   required final DateTime publishedAt,
   required final PagedState<Story> stories,
+  final bool newerIssueAvailable = false,
 }) {
   /// Same issue header with a different accumulated [stories] state.
-  TodayState withStories(PagedState<Story> stories) =>
-      TodayState(id: id, publishedAt: publishedAt, stories: stories);
+  TodayState withStories(PagedState<Story> stories) => TodayState(
+    id: id,
+    publishedAt: publishedAt,
+    stories: stories,
+    newerIssueAvailable: newerIssueAvailable,
+  );
+
+  /// Same issue, flagged as superseded by a newer one on the server.
+  TodayState withNewerIssueAvailable() => TodayState(
+    id: id,
+    publishedAt: publishedAt,
+    stories: stories,
+    newerIssueAvailable: true,
+  );
 }
 
 /// Today's newspaper, with its stories paginated. [build] loads the first page;
-/// [loadMore] appends the next page of stories while keeping the header.
+/// [loadMore] appends the next page of stories while keeping the header;
+/// [checkForNewerIssue] flags a newer issue without replacing this one.
 @riverpod
 class TodayNewspaper extends _$TodayNewspaper {
   @override
@@ -73,6 +90,32 @@ class TodayNewspaper extends _$TodayNewspaper {
       state = AsyncData(
         latest.withStories(latest.stories.loadMoreFailed(error)),
       );
+    }
+  }
+
+  /// Asks the server for its latest issue and, when it differs from the one
+  /// shown, sets [TodayState.newerIssueAvailable] instead of swapping it in:
+  /// the list only changes when the user asks (refreshing rebuilds the state,
+  /// which clears the flag). A failed check is dropped, as nobody asked for it.
+  Future<void> checkForNewerIssue() async {
+    final current = state.value;
+    if (current == null || current.newerIssueAvailable || state.isLoading) {
+      return;
+    }
+    final int latestId;
+    try {
+      latestId = await ref.read(newspaperRepositoryProvider).getTodayId();
+    } on Object catch (error, stackTrace) {
+      appLogger.warning('Checking for a newer issue failed', error, stackTrace);
+      return;
+    }
+    // A refresh during the check already shows the latest issue, or will.
+    final now = state.value;
+    if (state.isLoading || now == null || now.id != current.id) {
+      return;
+    }
+    if (latestId != now.id) {
+      state = AsyncData(now.withNewerIssueAvailable());
     }
   }
 

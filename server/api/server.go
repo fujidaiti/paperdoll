@@ -94,6 +94,7 @@ func NewServer(db *sql.DB, httpProxy *url.URL, emailSender infra.EmailSender) *h
 
 	authorized := http.NewServeMux()
 	authorized.HandleFunc("GET /newspapers/today", h.getTodaysNewspaper)
+	authorized.HandleFunc("GET /newspapers/today/summary", h.getTodaysNewspaperSummary)
 	authorized.HandleFunc("GET /feeds", h.getFeeds)
 	authorized.HandleFunc("PUT /feeds", h.subscribeToFeed)
 	authorized.HandleFunc("GET /feeds/search", h.searchFeeds)
@@ -150,11 +151,18 @@ func (h *Handler) getHealth(w http.ResponseWriter, _ *http.Request) {
 	_, _ = w.Write(jres)
 }
 
-type getTodaysNewspaperResponse struct {
+// NewspaperSummaryRes identifies a newspaper issue without its stories. It is the
+// response of GET /newspapers/today/summary, and the head of
+// GET /newspapers/today's.
+type NewspaperSummaryRes struct {
 	ID          int       `json:"id"`
 	PublishedAt time.Time `json:"published_at"`
-	Stories     []stories `json:"stories"`
-	NextCursor  *string   `json:"next_cursor,omitempty"`
+}
+
+type getTodaysNewspaperResponse struct {
+	NewspaperSummaryRes
+	Stories    []stories `json:"stories"`
+	NextCursor *string   `json:"next_cursor,omitempty"`
 }
 
 // readLater describes an item's presence in the reading list. It is nil (and
@@ -194,21 +202,11 @@ func (h *Handler) getTodaysNewspaper(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res := getTodaysNewspaperResponse{}
-	err := h.DB.QueryRowContext(ctx, `
-		SELECT id, published_at
-		FROM newspapers
-		WHERE user_id = $1
-		ORDER BY published_at DESC
-		LIMIT 1;
-	`, uid).Scan(&res.ID, &res.PublishedAt)
-	if errors.Is(err, sql.ErrNoRows) {
-		serverError(w, http.StatusNotFound, "No newspaper found.")
-		return
-	} else if err != nil {
-		serverError(w, http.StatusInternalServerError, "Failed to fetch today's newspaper.")
+	summary, ok := h.todaysNewspaperSummary(w, r, uid)
+	if !ok {
 		return
 	}
+	res := getTodaysNewspaperResponse{NewspaperSummaryRes: summary}
 
 	// TODO(#107): Replace the correlated subquery with a LEFT JOIN on
 	// reading_list_items once reading_list_items.feed_entry_id is unique. The
@@ -282,6 +280,57 @@ func (h *Handler) getTodaysNewspaper(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(jres)
+}
+
+// getTodaysNewspaperSummary identifies the issue getTodaysNewspaper serves,
+// without loading its stories, so that clients can cheaply check whether a
+// newer issue is out.
+func (h *Handler) getTodaysNewspaperSummary(w http.ResponseWriter, r *http.Request) {
+	uid, ok := UserIDFromContext(r.Context())
+	if !ok {
+		serverError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	res, ok := h.todaysNewspaperSummary(w, r, uid)
+	if !ok {
+		return
+	}
+
+	jres, err := json.Marshal(res)
+	if err != nil {
+		serverError(w, http.StatusInternalServerError, "Failed to construct a JSON response.")
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(jres)
+}
+
+// todaysNewspaperSummary looks up the user's latest published issue, which is
+// what both newspaper endpoints call today's. Drafts are skipped: their
+// stories are still being assembled, and they are deleted if none are found.
+// When it reports !ok, it has already written the error response.
+func (h *Handler) todaysNewspaperSummary(
+	w http.ResponseWriter, r *http.Request, uid user.UserID,
+) (NewspaperSummaryRes, bool) {
+	var res NewspaperSummaryRes
+	err := h.DB.QueryRowContext(r.Context(), `
+		SELECT id, published_at
+		FROM newspapers
+		WHERE user_id = $1 AND NOT draft
+		ORDER BY published_at DESC
+		LIMIT 1;
+	`, uid).Scan(&res.ID, &res.PublishedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		serverError(w, http.StatusNotFound, "No newspaper found.")
+		return res, false
+	} else if err != nil {
+		serverError(w, http.StatusInternalServerError, "Failed to fetch today's newspaper.")
+		return res, false
+	}
+	return res, true
 }
 
 type feedEntry struct {
