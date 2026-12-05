@@ -330,30 +330,6 @@ selectorEditors:
         $ref: "../components/responses.yaml#/BadGateway"
 
 selectorEditor:
-  get:
-    summary: Get a selector editor
-    description:
-      Returns a selector editor of the caller with its latest marks. Fails with
-      410 if the editor has expired.
-    operationId: getSelectorEditor
-    tags: [Feeds]
-    parameters:
-      - $ref: "#/parameters/editorId"
-    responses:
-      "200":
-        description: OK
-        content:
-          application/json:
-            schema:
-              $ref: "../components/schemas.yaml#/SelectorEditor"
-      "400":
-        $ref: "../components/responses.yaml#/BadRequest"
-      "404":
-        $ref: "../components/responses.yaml#/NotFound"
-      "410":
-        $ref: "../components/responses.yaml#/Gone"
-      "500":
-        $ref: "../components/responses.yaml#/InternalServerError"
   delete:
     summary: Close a selector editor
     description: Closes a selector editor of the caller without saving.

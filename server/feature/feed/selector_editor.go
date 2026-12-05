@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/fujidaiti/paperdoll/server/feature/user"
-	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/mmcdole/gofeed"
 	"golang.org/x/net/html"
 )
@@ -25,7 +24,8 @@ import (
 // client sends all marks with each update, and the server generates the rules
 // again and returns what they find, so that the client never runs rules. An
 // editor belongs to the user who opened it, and expires 48 hours after it
-// opens, so that rules built on a stale layout of the page are not saved.
+// opens, so that rules built on a stale layout of the page are not saved. The
+// marks are kept only by the client.
 
 var (
 	ErrEditorNotFound = errors.New("selector editor not found")
@@ -139,9 +139,9 @@ func parseEditorPage(page string) (*html.Node, *pageIndex, error) {
 //
 // An excluded node takes priority over the other marks. Marked posts and
 // fields in an excluded subtree are left out of the result, and so is a post
-// that loses its title or link this way. This is not an error: the stored
-// marks still keep those posts, so that they come back when the user removes
-// the exclusion.
+// that loses its title or link this way. This is not an error: the client
+// still keeps those marks, so that they come back when the user removes the
+// exclusion.
 func (t *pageIndex) resolveMarks(marks Marks) ([]markedPost, map[string]bool, map[*html.Node]bool, error) {
 	nodeOf := func(id int) (*html.Node, error) {
 		if id < 0 || id >= len(t.nodes) {
@@ -348,100 +348,41 @@ func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedI
 		return SelectorEditor{}, err
 	}
 	e.EditorState = t.editorState(doc, generated)
-	marked, err := json.Marshal(e.MarkedPosts)
-	if err != nil {
-		return SelectorEditor{}, err
-	}
 	err = s.DB.QueryRowContext(ctx, `
-		INSERT INTO selector_editors
-			(user_id, feed_id, simplified_page, marked_posts, excluded_links, excluded_nodes, extraction_rules, expires_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, now() + interval '48 hours')
+		INSERT INTO selector_editors (user_id, feed_id, simplified_page, extraction_rules, expires_at)
+		VALUES ($1, $2, $3, $4, now() + interval '48 hours')
 		RETURNING id, expires_at;
-	`, uid, feedID, page, string(marked), e.ExcludedLinks, e.ExcludedNodes, string(encoded)).Scan(&e.ID, &e.ExpiresAt)
+	`, uid, feedID, page, string(encoded)).Scan(&e.ID, &e.ExpiresAt)
 	if err != nil {
 		return SelectorEditor{}, err
 	}
 	return e, nil
 }
 
-// loadSelectorEditor returns the page, the marks and the rules of the editor
-// id of the user uid, and when the editor expires. It fails
-// with ErrEditorNotFound when there is no such editor, and with
-// ErrEditorExpired when it expired.
-func (s *Service) loadSelectorEditor(
-	ctx context.Context,
-	uid user.UserID,
-	id int,
-) (string, Marks, ExtractionRules, time.Time, error) {
-	var page, marked, stored string
-	var marks Marks
-	var rules ExtractionRules
-	var expiresAt time.Time
-	var expired bool
-	types := pgtype.NewMap()
-	err := s.DB.QueryRowContext(ctx, `
-		SELECT
-			simplified_page, marked_posts, excluded_links, excluded_nodes, extraction_rules,
-			expires_at, expires_at <= now()
-		FROM selector_editors
-		WHERE id = $1 AND user_id = $2;
-	`, id, uid).Scan(
-		&page,
-		&marked,
-		types.SQLScanner(&marks.ExcludedLinks),
-		types.SQLScanner(&marks.ExcludedNodes),
-		&stored,
-		&expiresAt,
-		&expired,
-	)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", Marks{}, ExtractionRules{}, time.Time{}, ErrEditorNotFound
-	} else if err != nil {
-		return "", Marks{}, ExtractionRules{}, time.Time{}, err
-	}
-	if expired {
-		return "", Marks{}, ExtractionRules{}, time.Time{}, ErrEditorExpired
-	}
-	if err := json.Unmarshal([]byte(marked), &marks.MarkedPosts); err != nil {
-		return "", Marks{}, ExtractionRules{}, time.Time{}, err
-	}
-	if err := json.Unmarshal([]byte(stored), &rules); err != nil {
-		return "", Marks{}, ExtractionRules{}, time.Time{}, err
-	}
-	return page, marks, rules, expiresAt, nil
-}
-
-// GetSelectorEditor returns the editor id of the user uid with its stored
-// marks and what its stored rules find, such as after
-// the app was killed while the editor was open. The page is not fetched again,
-// since the marks refer to the nodes of the stored page. Getting it does not
-// extend the expiry.
-func (s *Service) GetSelectorEditor(ctx context.Context, uid user.UserID, id int) (SelectorEditor, error) {
-	page, marks, rules, expiresAt, err := s.loadSelectorEditor(ctx, uid, id)
-	if err != nil {
-		return SelectorEditor{}, err
-	}
-	doc, t, err := parseEditorPage(page)
-	if err != nil {
-		return SelectorEditor{}, err
-	}
-	state := t.editorState(doc, rules)
-	return SelectorEditor{ID: id, ExpiresAt: expiresAt, Page: page, Marks: marks, EditorState: state}, nil
-}
-
-// UpdateSelectorEditorMarks replaces the marks of the editor id of the user
-// uid with marks, generates the rules again, and
-// returns what they find. It fails with ErrInvalidMarks when marks are not
-// valid on the page of the editor (see resolveMarks).
+// UpdateSelectorEditorMarks generates the rules of the editor id of the user
+// uid again from marks, and returns what they find. It fails with
+// ErrInvalidMarks when marks are not valid on the page of the editor (see
+// resolveMarks).
 func (s *Service) UpdateSelectorEditorMarks(
 	ctx context.Context,
 	uid user.UserID,
 	id int,
 	marks Marks,
 ) (EditorState, error) {
-	page, _, _, _, err := s.loadSelectorEditor(ctx, uid, id)
-	if err != nil {
+	var page string
+	var expired bool
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT simplified_page, expires_at <= now()
+		FROM selector_editors
+		WHERE id = $1 AND user_id = $2;
+	`, id, uid).Scan(&page, &expired)
+	if errors.Is(err, sql.ErrNoRows) {
+		return EditorState{}, ErrEditorNotFound
+	} else if err != nil {
 		return EditorState{}, err
+	}
+	if expired {
+		return EditorState{}, ErrEditorExpired
 	}
 	// The page is parsed on each update rather than cached, since even a
 	// large page parses in a few milliseconds.
@@ -458,24 +399,9 @@ func (s *Service) UpdateSelectorEditorMarks(
 	if err != nil {
 		return EditorState{}, err
 	}
-	if marks.MarkedPosts == nil {
-		marks.MarkedPosts = []MarkedPostIDs{}
-	}
-	if marks.ExcludedLinks == nil {
-		marks.ExcludedLinks = []string{}
-	}
-	if marks.ExcludedNodes == nil {
-		marks.ExcludedNodes = []int{}
-	}
-	marked, err := json.Marshal(marks.MarkedPosts)
-	if err != nil {
-		return EditorState{}, err
-	}
 	res, err := s.DB.ExecContext(ctx, `
-		UPDATE selector_editors
-		SET marked_posts = $3, excluded_links = $4, excluded_nodes = $5, extraction_rules = $6
-		WHERE id = $1 AND user_id = $2;
-	`, id, uid, string(marked), marks.ExcludedLinks, marks.ExcludedNodes, string(generated))
+		UPDATE selector_editors SET extraction_rules = $3 WHERE id = $1 AND user_id = $2;
+	`, id, uid, string(generated))
 	if err != nil {
 		return EditorState{}, err
 	}

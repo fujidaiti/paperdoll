@@ -55,4 +55,4 @@ final class SelectorEditorRepositoryProvider
 }
 
 String _$selectorEditorRepositoryHash() =>
-    r'79a1f15c4f30866ead0c095eb72f9e4aeffd5bea';
+    r'abced0b25793acc9be676d65e96f262781625837';

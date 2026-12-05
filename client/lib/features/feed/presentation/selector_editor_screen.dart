@@ -44,9 +44,6 @@ import 'package:paperdoll/features/feed/presentation/widgets/page_lines.dart';
 /// menu, can be excluded as a whole, and is shown as a placeholder line. The
 /// editor starts with the marks that find the posts that the saved selectors
 /// find. Saving replaces the saved selectors.
-///
-/// The editor of the feed is remembered on the device until it is saved or
-/// left, so that the user can continue it after the app was killed.
 class const SelectorEditorScreen({required final int feedId, super.key})
     extends ConsumerStatefulWidget {
   @override
@@ -63,77 +60,22 @@ class _SelectorEditorScreenState extends ConsumerState<SelectorEditorScreen> {
     unawaited(_open());
   }
 
-  /// Resumes the editor of the feed that has not ended on this device, if the
-  /// server still has it and the user wants to continue it, or else starts a
-  /// new editor and remembers it. An editor that expired, or that the server
-  /// deleted after it expired, cannot be saved anymore, so a new one is
-  /// started without asking.
+  /// Opens a new editor of the feed.
   Future<void> _open() async {
     final repository = ref.read(selectorEditorRepositoryProvider);
-    final feedId = widget.feedId;
     try {
-      if (await repository.storedEditorId(feedId) case final storedId?) {
-        try {
-          final editor = await repository.get(storedId);
-          if (!mounted) {
-            return;
-          }
-          if (await _askToContinue()) {
-            setState(() => _editor = AsyncData(editor));
-            return;
-          }
-          // The server deletes the editor once it expires, if this request
-          // does not reach it.
-          unawaited(repository.close(storedId).catchError((_) {}));
-        } on DomainError catch (error) {
-          if (error is! GoneError && error is! NotFoundError) {
-            rethrow;
-          }
-          await repository.storeEditorId(feedId, null);
-        }
-      }
-      final editor = await repository.open(feedId);
+      final editor = await repository.open(widget.feedId);
       if (!mounted) {
         // The user left before the editor opened.
         unawaited(repository.close(editor.id).catchError((_) {}));
         return;
       }
-      await repository.storeEditorId(feedId, editor.id);
-      if (mounted) {
-        setState(() => _editor = AsyncData(editor));
-      }
+      setState(() => _editor = AsyncData(editor));
     } on DomainError catch (error, stackTrace) {
       if (mounted) {
         setState(() => _editor = AsyncError(error, stackTrace));
       }
     }
-  }
-
-  /// Asks whether to continue the editor that the user left without saving
-  /// or leaving it, such as when the app was killed. Going back from the
-  /// question continues it, so that the edits are not lost by accident.
-  Future<bool> _askToContinue() async {
-    final keep = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: const Text('Continue your previous edits?'),
-        content: const Text(
-          'The posts you marked on this page last time were not saved.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Start over'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Continue'),
-          ),
-        ],
-      ),
-    );
-    return keep ?? true;
   }
 
   @override
@@ -408,7 +350,6 @@ class _EditorViewState extends ConsumerState<_EditorView> {
     setState(() => _pending = true);
     try {
       await _repository.commit(widget.editor.id);
-      await _repository.storeEditorId(widget.feedId, null);
       messenger.showSnackBar(
         const SnackBar(
           key: AppDebugKey.saveSelectorsSuccessSnackBar,
@@ -433,10 +374,6 @@ class _EditorViewState extends ConsumerState<_EditorView> {
   /// keeps an expired editor until a periodic job deletes it, so a missing
   /// editor is one that expired too.
   Future<void> _showExpired() async {
-    await _repository.storeEditorId(widget.feedId, null);
-    if (!mounted) {
-      return;
-    }
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -491,10 +428,7 @@ class _EditorViewState extends ConsumerState<_EditorView> {
     // The server deletes the editor once it expires, if this request does
     // not reach it.
     unawaited(_repository.close(widget.editor.id).catchError((_) {}));
-    await _repository.storeEditorId(widget.feedId, null);
-    if (mounted) {
-      context.pop();
-    }
+    context.pop();
   }
 
   void _showPreview() {

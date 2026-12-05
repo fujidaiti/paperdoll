@@ -101,7 +101,6 @@ func NewServer(db *sql.DB, httpProxy *url.URL, emailSender infra.EmailSender) *h
 	authorized.HandleFunc("DELETE /feeds/{id}", h.unsubscribeFromFeed)
 	authorized.HandleFunc("GET /feeds/{id}/timeline", h.getFeedTimeline)
 	authorized.HandleFunc("POST /feeds/{id}/selector-editors", h.openSelectorEditor)
-	authorized.HandleFunc("GET /feed-selector-editors/{id}", h.getSelectorEditor)
 	authorized.HandleFunc("PUT /feed-selector-editors/{id}/marks", h.updateSelectorEditorMarks)
 	authorized.HandleFunc("POST /feed-selector-editors/{id}/commit", h.commitSelectorEditor)
 	authorized.HandleFunc("DELETE /feed-selector-editors/{id}", h.closeSelectorEditor)
@@ -854,36 +853,6 @@ func selectorEditorParams(w http.ResponseWriter, r *http.Request) (user.UserID, 
 		return 0, 0, false
 	}
 	return uid, id, true
-}
-
-// getSelectorEditor returns a selector editor of the caller with its stored
-// marks, as openSelectorEditor does for a new one.
-func (h *Handler) getSelectorEditor(w http.ResponseWriter, r *http.Request) {
-	uid, id, ok := selectorEditorParams(w, r)
-	if !ok {
-		return
-	}
-	e, err := h.FeedService.GetSelectorEditor(r.Context(), uid, id)
-	switch {
-	case errors.Is(err, feed.ErrEditorNotFound):
-		serverError(w, http.StatusNotFound, "No selector editor found")
-		return
-	case errors.Is(err, feed.ErrEditorExpired):
-		serverError(w, http.StatusGone, "The selector editor expired")
-		return
-	case err != nil:
-		fmt.Println(err)
-		serverError(w, http.StatusInternalServerError, "Failed to get the selector editor")
-		return
-	}
-	jres, err := json.Marshal(e)
-	if err != nil {
-		fmt.Println(err)
-		serverError(w, http.StatusInternalServerError, "Failed to construct JSON")
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write(jres)
 }
 
 // updateSelectorEditorMarks replaces the marks of a selector editor of the

@@ -15,7 +15,6 @@ import (
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
 	"github.com/fujidaiti/paperdoll/server/itest/testenv"
 	"github.com/google/go-cmp/cmp"
-	"github.com/jackc/pgx/v5/pgtype"
 	"golang.org/x/tools/txtar"
 )
 
@@ -52,18 +51,15 @@ func editorRowCount(t *testing.T, feedID int) int {
 	return scanValOrFatal[int](t, `SELECT count(*) FROM selector_editors WHERE feed_id = $1`, feedID)
 }
 
-// storedMarks returns the marks that the database stores for the editor id.
-func storedMarks(t *testing.T, id int) feed.Marks {
+// editorRules returns the rules that the database stores for the editor id.
+func editorRules(t *testing.T, id int) feed.ExtractionRules {
 	t.Helper()
-	var marked string
-	var marks feed.Marks
-	types := pgtype.NewMap()
-	scanRowOrFatal(t, `SELECT marked_posts, excluded_links, excluded_nodes FROM selector_editors WHERE id = $1`,
-		[]any{id}, &marked, types.SQLScanner(&marks.ExcludedLinks), types.SQLScanner(&marks.ExcludedNodes))
-	if err := json.Unmarshal([]byte(marked), &marks.MarkedPosts); err != nil {
+	var rules feed.ExtractionRules
+	stored := scanValOrFatal[string](t, `SELECT extraction_rules FROM selector_editors WHERE id = $1`, id)
+	if err := json.Unmarshal([]byte(stored), &rules); err != nil {
 		t.Fatal(err)
 	}
-	return marks
+	return rules
 }
 
 // savedRules returns the rules that the feed feedID stores, or "" without rules.
@@ -210,18 +206,20 @@ func TestSelectorEditor_UpdateMarks(t *testing.T) {
 	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 	page := must(s.Subscribe(t.Context(), uid, *must(url.Parse("http://blog.example.com/"))))
 	e := must(s.OpenSelectorEditor(t.Context(), uid, page.ID))
+	var firstPostRules feed.ExtractionRules
 
 	t.Run("valid marks", func(t *testing.T) {
 		state, err := s.UpdateSelectorEditorMarks(t.Context(), uid, e.ID, firstPostMarks)
 		if err != nil {
 			t.Fatalf("UpdateSelectorEditorMarks: %v", err)
 		}
-		if d := cmp.Diff(firstPostMarks, storedMarks(t, e.ID)); d != "" {
-			t.Errorf("stored marks mismatch:\n%s", d)
+		if len(editorRules(t, e.ID).Selectors) == 0 {
+			t.Error("the editor stores no selectors")
 		}
 		if state.FoundPosts == nil || state.ExcludedPosts == nil || state.Preview == nil {
 			t.Errorf("state = %+v, want non-nil lists", state)
 		}
+		firstPostRules = editorRules(t, e.ID)
 	})
 
 	t.Run("invalid marks", func(t *testing.T) {
@@ -230,8 +228,8 @@ func TestSelectorEditor_UpdateMarks(t *testing.T) {
 		if !errors.Is(err, feed.ErrInvalidMarks) {
 			t.Errorf("got %v, want ErrInvalidMarks", err)
 		}
-		if d := cmp.Diff(firstPostMarks, storedMarks(t, e.ID)); d != "" {
-			t.Errorf("stored marks changed:\n%s", d)
+		if d := cmp.Diff(firstPostRules, editorRules(t, e.ID)); d != "" {
+			t.Errorf("stored rules changed:\n%s", d)
 		}
 	})
 
@@ -247,9 +245,6 @@ func TestSelectorEditor_UpdateMarks(t *testing.T) {
 		if _, err := s.UpdateSelectorEditorMarks(t.Context(), uid, e.ID, marks); err != nil {
 			t.Fatalf("UpdateSelectorEditorMarks: %v", err)
 		}
-		if d := cmp.Diff(marks, storedMarks(t, e.ID)); d != "" {
-			t.Errorf("stored marks mismatch:\n%s", d)
-		}
 		must(s.UpdateSelectorEditorMarks(t.Context(), uid, e.ID, firstPostMarks))
 	})
 
@@ -258,8 +253,8 @@ func TestSelectorEditor_UpdateMarks(t *testing.T) {
 		if !errors.Is(err, feed.ErrEditorNotFound) {
 			t.Errorf("got %v, want ErrEditorNotFound", err)
 		}
-		if d := cmp.Diff(firstPostMarks, storedMarks(t, e.ID)); d != "" {
-			t.Errorf("stored marks changed:\n%s", d)
+		if d := cmp.Diff(firstPostRules, editorRules(t, e.ID)); d != "" {
+			t.Errorf("stored rules changed:\n%s", d)
 		}
 	})
 
@@ -269,52 +264,8 @@ func TestSelectorEditor_UpdateMarks(t *testing.T) {
 		if !errors.Is(err, feed.ErrEditorExpired) {
 			t.Errorf("got %v, want ErrEditorExpired", err)
 		}
-		if d := cmp.Diff(firstPostMarks, storedMarks(t, e.ID)); d != "" {
-			t.Errorf("stored marks changed:\n%s", d)
-		}
-	})
-}
-
-func TestSelectorEditor_Get(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
-	testenv.StubHTTP("blog.example.com", "/", "./testdata/feed/page_without_feed.html")
-	uid := provisionDefaultTestAccount(t, time.Now())
-	other, _ := provisionTestAccount(t, "other@example.com", "test#password$1234", "Pixel9a/Android", time.Now())
-	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
-	page := must(s.Subscribe(t.Context(), uid, *must(url.Parse("http://blog.example.com/"))))
-	opened := must(s.OpenSelectorEditor(t.Context(), uid, page.ID))
-	must(s.UpdateSelectorEditorMarks(t.Context(), uid, opened.ID, firstPostMarks))
-
-	t.Run("own editor", func(t *testing.T) {
-		e, err := s.GetSelectorEditor(t.Context(), uid, opened.ID)
-		if err != nil {
-			t.Fatalf("GetSelectorEditor: %v", err)
-		}
-		if d := cmp.Diff(firstPostMarks, e.Marks); d != "" {
-			t.Errorf("marks mismatch:\n%s", d)
-		}
-		if e.Page != opened.Page {
-			t.Errorf("page = %s, want the page of the open: %s", e.Page, opened.Page)
-		}
-	})
-
-	t.Run("editor of another user", func(t *testing.T) {
-		if _, err := s.GetSelectorEditor(
-			t.Context(),
-			other,
-			opened.ID,
-		); !errors.Is(
-			err,
-			feed.ErrEditorNotFound,
-		) {
-			t.Errorf("got %v, want ErrEditorNotFound", err)
-		}
-	})
-
-	t.Run("expired editor", func(t *testing.T) {
-		expireEditor(t, opened.ID)
-		if _, err := s.GetSelectorEditor(t.Context(), uid, opened.ID); !errors.Is(err, feed.ErrEditorExpired) {
-			t.Errorf("got %v, want ErrEditorExpired", err)
+		if d := cmp.Diff(firstPostRules, editorRules(t, e.ID)); d != "" {
+			t.Errorf("stored rules changed:\n%s", d)
 		}
 	})
 }
