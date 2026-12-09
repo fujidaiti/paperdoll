@@ -199,6 +199,27 @@ void main() {
     expect(t('First post'), findsNothing);
   });
 
+  patrolWidgetTest('Save the posts and see them in the timeline', (t) async {
+    final blog = fixture.feeds.exampleBlog;
+    final entry = fixture.entries.nuclearDeal;
+    final server = _stubSelectorEditor(blog, _readEditorJson('editor.json'));
+
+    await pumpAppWithAuth(t, server);
+    await _openSelectorEditor(t, blog);
+
+    // The commit stores the posts as entries of the feed.
+    server
+      ..stubPost('/feed-selector-editors/42/commit', status: 204)
+      ..stubGet(
+        '/feeds/${blog.id}/timeline',
+        body: api.GetFeedTimeline200Response(entries: [entry]).toJson(),
+      );
+    await t(AppDebugKey.saveSelectorsButton).tap();
+    await t(AppDebugKey.saveSelectorsSuccessSnackBar).waitUntilVisible();
+    await t(AppDebugKey.feedDetailScreen).waitUntilVisible();
+    await t(entry.title).waitUntilVisible();
+  });
+
   patrolWidgetTest('Leave a selector editor that expired', (t) async {
     final blog = fixture.feeds.exampleBlog;
     final server = _stubSelectorEditor(blog, _readEditorJson('editor.json'))

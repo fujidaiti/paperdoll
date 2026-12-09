@@ -30,7 +30,7 @@ List<Node> layOutLines(Iterable<Node> nodes) {
 }
 
 /// The node of the first line of [node].
-Node firstLeaf(Node node) {
+Node _firstLeaf(Node node) {
   var n = node;
   while (n.pageChildren.isNotEmpty && n.link == null) {
     n = n.pageChildren.first;
@@ -122,7 +122,7 @@ class const PageLine({
         _frameLine(node, _Content(node: node)),
         for (final area in boxes)
           Positioned.fill(
-            top: identical(firstLeaf(area.node), node) ? 2 : 0,
+            top: identical(_firstLeaf(area.node), node) ? 2 : 0,
             bottom: _isLinkOnly(area) || identical(_lastLeaf(area.node), node)
                 ? 2
                 : 0,
@@ -150,7 +150,7 @@ class const PageLine({
         });
       },
       onLongPress: switch (node.pageLink) {
-        final link? => () => unawaited(openInAppLink(context, link)),
+        final link? => () => unawaited(openInAppBrowserLink(context, link)),
         null => null,
       },
       child: Padding(

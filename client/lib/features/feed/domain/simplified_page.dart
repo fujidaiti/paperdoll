@@ -78,12 +78,6 @@ extension PageNode on Node {
   /// a plain text.
   String? get tag => this is Element ? (this as Element).localName : null;
 
-  /// The classes of the element, without generated parts such as hashes.
-  List<String> get cls => [
-    for (final c in (attributes['class'] ?? '').split(' '))
-      if (c.isNotEmpty) c,
-  ];
-
   bool get isValue => this is Text || children.isEmpty;
 
   /// The child nodes of a container, or none for a value, since the text of a

@@ -21,6 +21,7 @@ import 'package:paperdoll/features/feed/domain/post_field.dart';
 import 'package:paperdoll/features/feed/domain/selector_editor.dart';
 import 'package:paperdoll/features/feed/domain/simplified_page.dart';
 import 'package:paperdoll/features/feed/presentation/post_fields_screen.dart';
+import 'package:paperdoll/features/feed/presentation/providers/feed_providers.dart';
 import 'package:paperdoll/features/feed/presentation/providers/selector_providers.dart';
 import 'package:paperdoll/features/feed/presentation/widgets/page_lines.dart';
 
@@ -71,7 +72,7 @@ class _SelectorEditorScreenState extends ConsumerState<SelectorEditorScreen> {
         return;
       }
       setState(() => _editor = AsyncData(editor));
-    } on DomainError catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       if (mounted) {
         setState(() => _editor = AsyncError(error, stackTrace));
       }
@@ -241,7 +242,7 @@ class _EditorViewState extends ConsumerState<_EditorView> {
           _selected = null;
         });
       }
-    } on DomainError catch (error) {
+    } on Object catch (error) {
       if (error is GoneError || error is NotFoundError) {
         await _showExpired();
       } else {
@@ -350,6 +351,13 @@ class _EditorViewState extends ConsumerState<_EditorView> {
     setState(() => _pending = true);
     try {
       await _repository.commit(widget.editor.id);
+      if (!mounted) {
+        return;
+      }
+      // The commit stores the posts as entries of the feed.
+      ref
+        ..invalidate(feedDetailControllerProvider(id: widget.feedId))
+        ..invalidate(feedTimelineProvider(id: widget.feedId));
       messenger.showSnackBar(
         const SnackBar(
           key: AppDebugKey.saveSelectorsSuccessSnackBar,
@@ -374,6 +382,9 @@ class _EditorViewState extends ConsumerState<_EditorView> {
   /// keeps an expired editor until a periodic job deletes it, so a missing
   /// editor is one that expired too.
   Future<void> _showExpired() async {
+    if (!mounted) {
+      return;
+    }
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -397,8 +408,12 @@ class _EditorViewState extends ConsumerState<_EditorView> {
   }
 
   /// Closes the sheet on back, and asks before leaving the editor without
-  /// saving.
+  /// saving. Back does nothing while a request is in flight, since its
+  /// response may leave the screen too.
   Future<void> _onBack() async {
+    if (_pending) {
+      return;
+    }
     if (_selected != null) {
       _select(null);
       return;
@@ -853,7 +868,7 @@ class const _PostCard({
                 },
           onLongPress: link == null
               ? null
-              : () => unawaited(openInAppLink(context, link)),
+              : () => unawaited(openInAppBrowserLink(context, link)),
           child: Padding(
             padding: const EdgeInsets.all(spacingSm),
             child: Column(
