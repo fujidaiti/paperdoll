@@ -17,9 +17,9 @@ without RSS, by following these steps:
 
 ### Unstructured feed
 
-A feed whose source is a web page instead of a feed document. Its URL and its
-site URL are both the URL of the page, and its `unstructured` flag is set. Like
-every feed, it is shared by all users, and so are its extraction rules.
+A feed whose source is a web page instead of a feed document, marked by its
+`unstructured` flag. Like every feed, it is shared by all users, and so are its
+extraction rules.
 
 ### Feed discovery
 
@@ -87,8 +87,7 @@ several places.
 
 What the user tells the editor: the _marked posts_, each with its box and its
 field nodes, the excluded links, and the excluded nodes. Marks are the input and
-the extraction rules are the output. The server generates the rules from the
-marks, and the rules do not depend on the order in which the user made them.
+the extraction rules are the output, which the server generates from the marks.
 
 Marks are not saved with the feed. When an editor is opened on a feed that
 already has rules, the server derives a small set of marks that reproduce what
