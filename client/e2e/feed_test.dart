@@ -20,7 +20,7 @@ void main() {
     await t(AppDebugKey.feedsScreen).waitUntilVisible();
     await t(AppDebugKey.feedRow('BBC News')).tap();
     await t(AppDebugKey.feedDetailScreen).waitUntilVisible();
-    await t(AppDebugKey.feedEntryRow(targetEntryTitle)).tap();
+    await t(AppDebugKey.feedEntryRow(targetEntryTitle)).scrollTo().tap();
     await t(AppDebugKey.feedEntryReaderScreen).waitUntilVisible();
     await t(AppDebugKey.readerTitle(targetEntryTitle)).waitUntilVisible();
   });
@@ -37,7 +37,7 @@ void main() {
       AppDebugKey.feedEntryRow(
         'US signs landmark nuclear deal with Saudi Arabia',
       ),
-    ).waitUntilVisible();
+    ).scrollTo();
     await t(AppDebugKey.feedDetailMenuButton).tap();
     await t(AppDebugKey.unsubscribeMenuItem).tap();
     await t(AppDebugKey.unsubscribeSuccessSnackBar).waitUntilVisible();
