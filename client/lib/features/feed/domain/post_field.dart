@@ -39,10 +39,14 @@ bool _hasBodyText(Node node) =>
     (!node.isImage && !node.isTime && (node.val?.trim().isNotEmpty ?? false)) ||
     node.pageChildren.any(_hasBodyText);
 
-/// The host and path of [link], by which the user excludes a link.
+/// The host and path of [link], by which the user excludes a link. It must
+/// equal the key that the server builds with Go's `url.URL`, `Host + Path`
+/// (see `PostSelector.excludedLink`): the port is kept, and the path is
+/// decoded.
 String hostPathOf(String link) {
   final uri = Uri.parse(link);
-  return '${uri.host}${uri.path}';
+  final port = uri.hasPort ? ':${uri.port}' : '';
+  return '${uri.host}$port${Uri.decodeComponent(uri.path)}';
 }
 
 /// A post that the user marked: its box, and the nodes of its fields.

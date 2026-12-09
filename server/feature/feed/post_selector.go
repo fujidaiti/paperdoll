@@ -423,6 +423,7 @@ func (m *PostSelector) excludedLink(
 	if err != nil {
 		return "", false
 	}
+	// The client builds the same key in hostPathOf.
 	hostPath := u.Host + u.Path
 	if !excluded[hostPath] {
 		return "", false
