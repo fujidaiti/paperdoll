@@ -33,11 +33,12 @@ type feedRecord struct {
 //
 // TODO(#115): add a custom comparable URL type and use it throughout the codebase
 type feedValue struct {
-	URL         string
-	SiteURL     string
-	IconURL     string
-	Title       string
-	Description string
+	URL          string
+	SiteURL      string
+	IconURL      string
+	Title        string
+	Description  string
+	Unstructured bool
 }
 
 func newFeedValue(f feed.Feed) feedValue {
@@ -48,10 +49,11 @@ func newFeedValue(f feed.Feed) feedValue {
 		return u.String()
 	}
 	v := feedValue{
-		URL:     f.URL.String(),
-		SiteURL: urlString(f.SiteURL),
-		IconURL: urlString(f.IconURL),
-		Title:   f.Title,
+		URL:          f.URL.String(),
+		SiteURL:      urlString(f.SiteURL),
+		IconURL:      urlString(f.IconURL),
+		Title:        f.Title,
+		Unstructured: f.Unstructured,
 	}
 	if f.Description != nil {
 		v.Description = *f.Description
@@ -370,5 +372,89 @@ func TestFeed_SearchFeeds(t *testing.T) {
 				t.Errorf("returned feed mismatch:\n%s", d)
 			}
 		})
+	}
+}
+
+func TestFeed_SearchFeeds_Page(t *testing.T) {
+	t.Cleanup(testenv.TearDown)
+	testenv.StubHTTP("www.nasa.gov", "/news", "./testdata/feed/page_with_feed.html")
+	testenv.StubHTTP("www.nasa.gov", "/news-release/feed/", "./testdata/feed/nasa_news_release.xml")
+	testenv.StubHTTP("blog.example.com", "/", "./testdata/feed/page_without_feed.html")
+	testenv.StubHTTP("engineering.example.com", "/", "./testdata/feed/page_with_body_feed.html")
+	testenv.StubHTTP("engineering.example.com", "/feed", "./testdata/feed/engineering_feed.xml")
+	testenv.StubHTTP("other.example.com", "/feed", "./testdata/feed/nasa_news_release.xml")
+	testenv.StubHTTP("engineering.example.com", "/posts/first/feed", "./testdata/feed/nasa_news_release.xml")
+	// The feed that the page declares is not stubbed, so it is not found.
+	testenv.StubHTTP("broken.example.com", "/", "./testdata/feed/page_with_broken_feed.html")
+
+	tests := []struct {
+		name, query string
+		want        feedValue
+	}{
+		{
+			name:  "page with an alternate feed",
+			query: "http://www.nasa.gov/news",
+			want: feedValue{
+				URL:         "http://www.nasa.gov/news-release/feed/",
+				SiteURL:     "https://www.nasa.gov",
+				Title:       "NASA",
+				Description: "Official National Aeronautics and Space Administration Website",
+			},
+		},
+		{
+			name:  "page linking a feed from its body",
+			query: "http://engineering.example.com/",
+			want: feedValue{
+				URL:         "http://engineering.example.com/feed",
+				SiteURL:     "https://engineering.example.com/",
+				Title:       "Example Engineering",
+				Description: "Posts of Example Engineering",
+			},
+		},
+		{
+			name:  "page without a feed",
+			query: "http://blog.example.com/",
+			want: feedValue{
+				URL:          "http://blog.example.com/",
+				SiteURL:      "http://blog.example.com/",
+				Title:        "Example Blog",
+				Unstructured: true,
+			},
+		},
+		{
+			name:  "page whose declared feed is broken",
+			query: "http://broken.example.com/",
+			want: feedValue{
+				URL:          "http://broken.example.com/",
+				SiteURL:      "http://broken.example.com/",
+				Title:        "Broken Feed Blog",
+				Unstructured: true,
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+			got, err := s.SearchFeeds(t.Context(), tt.query)
+			if err != nil {
+				t.Fatalf("got %v, want a nil error", err)
+			}
+			if len(got) != 1 {
+				t.Fatalf("got %d results, want exactly 1", len(got))
+			}
+			if d := cmp.Diff(tt.want, newFeedValue(feed.Feed{FeedAttrs: got[0]})); d != "" {
+				t.Errorf("returned feed mismatch:\n%s", d)
+			}
+		})
+	}
+}
+
+func TestFeed_SearchFeeds_NeitherFeedNorPage(t *testing.T) {
+	t.Cleanup(testenv.TearDown)
+	testenv.StubHTTP("api.example.com", "/config.xml", "./testdata/feed/not_a_feed.xml")
+
+	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	if got, err := s.SearchFeeds(t.Context(), "http://api.example.com/config.xml"); err == nil {
+		t.Errorf("got %v, want an error", got)
 	}
 }

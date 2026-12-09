@@ -20,6 +20,8 @@ class Feed {
     required this.title,
     this.description,
     required this.subscribed,
+    required this.unstructured,
+    required this.hasSelectors,
   });
 
   int id;
@@ -55,6 +57,12 @@ class Feed {
   /// Whether the calling user is subscribed to this feed.
   bool subscribed;
 
+  /// Whether this feed is a web page without a feed, whose posts are extracted with post selectors. Its `url` and `site_url` are both the URL of the page.
+  bool unstructured;
+
+  /// Whether post selectors are saved for this feed, which only an unstructured feed can have.
+  bool hasSelectors;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -65,7 +73,9 @@ class Feed {
           other.iconUrl == iconUrl &&
           other.title == title &&
           other.description == description &&
-          other.subscribed == subscribed;
+          other.subscribed == subscribed &&
+          other.unstructured == unstructured &&
+          other.hasSelectors == hasSelectors;
 
   @override
   int get hashCode =>
@@ -76,11 +86,13 @@ class Feed {
       (iconUrl == null ? 0 : iconUrl!.hashCode) +
       (title.hashCode) +
       (description == null ? 0 : description!.hashCode) +
-      (subscribed.hashCode);
+      (subscribed.hashCode) +
+      (unstructured.hashCode) +
+      (hasSelectors.hashCode);
 
   @override
   String toString() =>
-      'Feed[id=$id, url=$url, siteUrl=$siteUrl, iconUrl=$iconUrl, title=$title, description=$description, subscribed=$subscribed]';
+      'Feed[id=$id, url=$url, siteUrl=$siteUrl, iconUrl=$iconUrl, title=$title, description=$description, subscribed=$subscribed, unstructured=$unstructured, hasSelectors=$hasSelectors]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -103,6 +115,8 @@ class Feed {
       json[r'description'] = null;
     }
     json[r'subscribed'] = this.subscribed;
+    json[r'unstructured'] = this.unstructured;
+    json[r'has_selectors'] = this.hasSelectors;
     return json;
   }
 
@@ -133,6 +147,14 @@ class Feed {
             'Required key "Feed[subscribed]" is missing from JSON.');
         assert(json[r'subscribed'] != null,
             'Required key "Feed[subscribed]" has a null value in JSON.');
+        assert(json.containsKey(r'unstructured'),
+            'Required key "Feed[unstructured]" is missing from JSON.');
+        assert(json[r'unstructured'] != null,
+            'Required key "Feed[unstructured]" has a null value in JSON.');
+        assert(json.containsKey(r'has_selectors'),
+            'Required key "Feed[has_selectors]" is missing from JSON.');
+        assert(json[r'has_selectors'] != null,
+            'Required key "Feed[has_selectors]" has a null value in JSON.');
         return true;
       }());
 
@@ -144,6 +166,8 @@ class Feed {
         title: mapValueOfType<String>(json, r'title')!,
         description: mapValueOfType<String>(json, r'description'),
         subscribed: mapValueOfType<bool>(json, r'subscribed')!,
+        unstructured: mapValueOfType<bool>(json, r'unstructured')!,
+        hasSelectors: mapValueOfType<bool>(json, r'has_selectors')!,
       );
     }
     return null;
@@ -204,5 +228,7 @@ class Feed {
     'url',
     'title',
     'subscribed',
+    'unstructured',
+    'has_selectors',
   };
 }

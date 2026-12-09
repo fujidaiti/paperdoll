@@ -22,6 +22,7 @@ test/
     auth_test.dart          # sign-in / sign-up
     newspaper_test.dart     # today / newspaper
     feed_test.dart          # feeds
+    feed/                   # plain unit tests of the feed feature
     reading_list_test.dart  # reading list
   core/
     error_interceptor_test.dart  # plain unit tests for lib/core/
@@ -29,12 +30,14 @@ test/
     boilerplate.dart        # pumpApp + in-memory platform fakes
     fixture.dart            # shared test data (feeds, entries, stories, …)
     stub_server.dart        # StubServer HTTP interceptor
+  testdata/                 # static files that tests read, with a README each
 ```
 
 Add a new `<feature>_test.dart` for each new feature; don't group unrelated
 features into one file. Shared setup belongs in `src/boilerplate.dart`.
 `test/core/` holds plain unit tests for the shared layer under `lib/core/`,
-which need no app boot.
+which need no app boot, and `test/features/<feature>/` those for the pure
+functions of a feature.
 
 ## How mocking works
 

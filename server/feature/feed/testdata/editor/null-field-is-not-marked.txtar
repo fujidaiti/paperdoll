@@ -1,0 +1,26 @@
+A field whose node ID is null is not marked, as a field that is left out.
+-- page.html --
+<body data-id="0"><main data-id="1">
+  <article class="post" data-id="2"><h2 href="http://example.com/a" data-id="3">A</h2><p data-id="4">The body.</p></article>
+</main></body>
+-- marks.json --
+{
+  "marked_posts": [
+    {"box": 2, "title": 3, "link": 3, "body": null, "thumbnail": null, "pub_date": null}
+  ],
+  "excluded_links": [],
+  "excluded_nodes": []
+}
+-- state.json --
+{
+  "found_posts": [
+    {
+      "box": 2,
+      "title": 3,
+      "link": 3,
+      "values": {"title": "A", "link": "http://example.com/a"}
+    }
+  ],
+  "excluded_posts": [],
+  "preview": [{"title": "A", "link": "http://example.com/a"}]
+}

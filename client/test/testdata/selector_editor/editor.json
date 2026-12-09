@@ -1,0 +1,58 @@
+{
+  "id": 42,
+  "expires_at": "2026-12-08T10:00:00Z",
+  "page": "\u003c!DOCTYPE html\u003e\u003chtml\u003e\u003chead\u003e\u003ctitle\u003eExample Blog\u003c/title\u003e\u003clink rel=\"canonical\" href=\"http://blog.example.com/\"/\u003e\u003c/head\u003e\u003cbody data-id=\"0\"\u003e\u003cmain data-id=\"1\"\u003e\u003cdiv class=\"tags\" data-id=\"2\"\u003e\u003ca href=\"http://blog.example.com/tags/go\" data-id=\"3\"\u003eGo\u003c/a\u003e\u003ca href=\"http://blog.example.com/tags/dart\" data-id=\"4\"\u003eDart\u003c/a\u003e\u003c/div\u003e\u003carticle class=\"post\" data-id=\"5\"\u003e\u003ch2 href=\"http://blog.example.com/posts/first\" data-id=\"6\"\u003eFirst post\u003c/h2\u003e\u003cp data-id=\"7\"\u003eThe first post.\u003c/p\u003e\u003c/article\u003e\u003carticle class=\"post\" data-id=\"8\"\u003e\u003ch2 href=\"http://blog.example.com/newsletter\" data-id=\"9\"\u003eOur newsletter\u003c/h2\u003e\u003cp data-id=\"10\"\u003eSign up for the newsletter.\u003c/p\u003e\u003c/article\u003e\u003carticle class=\"post\" data-id=\"11\"\u003e\u003ch2 href=\"http://blog.example.com/posts/second\" data-id=\"12\"\u003eSecond post\u003c/h2\u003e\u003cp data-id=\"13\"\u003eThe second post.\u003c/p\u003e\u003c/article\u003e\u003c/main\u003e\u003c/body\u003e\u003c/html\u003e",
+  "marked_posts": [
+    {
+      "box": 5,
+      "link": 6,
+      "title": 6
+    }
+  ],
+  "excluded_links": [],
+  "excluded_nodes": [],
+  "found_posts": [
+    {
+      "box": 5,
+      "link": 6,
+      "title": 6,
+      "values": {
+        "link": "http://blog.example.com/posts/first",
+        "title": "First post"
+      }
+    },
+    {
+      "box": 8,
+      "link": 9,
+      "title": 9,
+      "values": {
+        "link": "http://blog.example.com/newsletter",
+        "title": "Our newsletter"
+      }
+    },
+    {
+      "box": 11,
+      "link": 12,
+      "title": 12,
+      "values": {
+        "link": "http://blog.example.com/posts/second",
+        "title": "Second post"
+      }
+    }
+  ],
+  "excluded_posts": [],
+  "preview": [
+    {
+      "link": "http://blog.example.com/posts/first",
+      "title": "First post"
+    },
+    {
+      "link": "http://blog.example.com/newsletter",
+      "title": "Our newsletter"
+    },
+    {
+      "link": "http://blog.example.com/posts/second",
+      "title": "Second post"
+    }
+  ]
+}

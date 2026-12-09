@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openapi/api.dart' as api;
 import 'package:paperdoll/debug_keys.dart';
 import 'package:patrol_finders/patrol_finders.dart';
@@ -132,6 +136,108 @@ void main() {
     await t(AppDebugKey.subscribeSuccessSnackBar).waitUntilVisible();
     await t(AppDebugKey.feedRow(nasa.title)).waitUntilVisible();
   });
+  patrolWidgetTest('Mark a found post as not a post and restore it', (t) async {
+    final blog = fixture.feeds.exampleBlog;
+    final editor = _readEditorJson('editor.json');
+    final server = _stubSelectorEditor(blog, editor)
+      ..stubPut(
+        '/feed-selector-editors/42/marks',
+        body: _readEditorJson('not_a_post_state.json'),
+        bodyMatcher: {
+          'excluded_links': ['blog.example.com/newsletter'],
+        },
+      )
+      ..stubPut(
+        '/feed-selector-editors/42/marks',
+        body: editor,
+        bodyMatcher: {'excluded_links': <String>[]},
+      );
+
+    await pumpAppWithAuth(t, server);
+    await _openSelectorEditor(t, blog);
+    await t('3 post(s) found.').waitUntilVisible();
+
+    await t('Our newsletter').tap();
+    await t('Not a post').tap();
+    await t('2 post(s) found.').waitUntilVisible();
+
+    await t('Our newsletter').tap();
+    expect(t('Marked as not a post.'), findsOneWidget);
+    await t('Restore').tap();
+    await t('3 post(s) found.').waitUntilVisible();
+  });
+
+  patrolWidgetTest('Exclude a section that holds a marked post', (t) async {
+    final blog = fixture.feeds.exampleBlog;
+    final server = _stubSelectorEditor(blog, _readEditorJson('editor.json'))
+      ..stubPut(
+        '/feed-selector-editors/42/marks',
+        body: _readEditorJson('excluded_section_state.json'),
+        bodyMatcher: {
+          'excluded_nodes': [1],
+        },
+      );
+
+    await pumpAppWithAuth(t, server);
+    await _openSelectorEditor(t, blog);
+
+    // Widens the selection from the tapped link to the main content, which
+    // holds every post.
+    await t('Go').tap();
+    await t.tester.drag(find.byType(Slider), const Offset(1000, 0));
+    await t.pumpAndSettle();
+    await t('Exclude').tap();
+    expect(t('Exclude this section?'), findsOneWidget);
+    await t(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Exclude'),
+      ),
+    ).tap();
+
+    await t(RegExp('^Excluded: ')).waitUntilVisible();
+    expect(t('First post'), findsNothing);
+  });
+
+  patrolWidgetTest('Save the posts and see them in the timeline', (t) async {
+    final blog = fixture.feeds.exampleBlog;
+    final entry = fixture.entries.nuclearDeal;
+    final server = _stubSelectorEditor(blog, _readEditorJson('editor.json'));
+
+    await pumpAppWithAuth(t, server);
+    await _openSelectorEditor(t, blog);
+
+    // The commit stores the posts as entries of the feed.
+    server
+      ..stubPost('/feed-selector-editors/42/commit', status: 204)
+      ..stubGet(
+        '/feeds/${blog.id}/timeline',
+        body: api.GetFeedTimeline200Response(entries: [entry]).toJson(),
+      );
+    await t(AppDebugKey.saveSelectorsButton).tap();
+    await t(AppDebugKey.saveSelectorsSuccessSnackBar).waitUntilVisible();
+    await t(AppDebugKey.feedDetailScreen).waitUntilVisible();
+    await t(entry.title).waitUntilVisible();
+  });
+
+  patrolWidgetTest('Leave a selector editor that expired', (t) async {
+    final blog = fixture.feeds.exampleBlog;
+    final server = _stubSelectorEditor(blog, _readEditorJson('editor.json'))
+      ..stubPut(
+        '/feed-selector-editors/42/marks',
+        status: 410,
+        body: {'message': 'The selector editor expired'},
+      );
+
+    await pumpAppWithAuth(t, server);
+    await _openSelectorEditor(t, blog);
+
+    await t('Our newsletter').tap();
+    await t('Not a post').tap();
+    await t(AppDebugKey.selectorEditorExpiredDialog).waitUntilVisible();
+    await t('OK').tap();
+    await t(AppDebugKey.feedDetailScreen).waitUntilVisible();
+  });
 }
 
 /// Stubs [feed]'s header, its timeline, and the two subscription routes, with
@@ -175,4 +281,35 @@ Future<void> _openTimeline(PatrolTester t, api.Feed feed) async {
   await t(AppDebugKey.feedsScreen).waitUntilVisible();
   await t(AppDebugKey.feedRow(feed.title)).tap();
   await t(AppDebugKey.feedDetailScreen).waitUntilVisible();
+}
+
+/// Reads a response of the selector editor API from test/testdata, recorded
+/// from the server on the page of `fixture.feeds.exampleBlog`.
+Map<String, Object?> _readEditorJson(String name) =>
+    jsonDecode(File('test/testdata/selector_editor/$name').readAsStringSync())
+        as Map<String, Object?>;
+
+/// Stubs [feed]'s header and timeline, and opening the selector editor of the
+/// feed with [editor].
+StubServer _stubSelectorEditor(api.Feed feed, Map<String, Object?> editor) =>
+    StubServer.withDefaultResponses()
+      ..stubGet('/feeds', body: api.GetFeeds200Response(feeds: [feed]).toJson())
+      ..stubGet('/feeds/${feed.id}', body: feed.toJson())
+      ..stubGet(
+        '/feeds/${feed.id}/timeline',
+        body: api.GetFeedTimeline200Response(entries: []).toJson(),
+      )
+      ..stubPost(
+        '/feeds/${feed.id}/selector-editors',
+        status: 201,
+        body: editor,
+      );
+
+/// Navigates from the shell's Today tab to the selector editor of [feed]
+/// through the menu of its timeline.
+Future<void> _openSelectorEditor(PatrolTester t, api.Feed feed) async {
+  await _openTimeline(t, feed);
+  await t(AppDebugKey.feedDetailMenuButton).tap();
+  await t(AppDebugKey.editPostsMenuItem).tap();
+  await t(AppDebugKey.selectorEditorScreen).waitUntilVisible();
 }

@@ -10,6 +10,8 @@ import 'package:paperdoll/features/auth/presentation/verify_email_screen.dart';
 import 'package:paperdoll/features/feed/presentation/feed_detail_screen.dart';
 import 'package:paperdoll/features/feed/presentation/feed_search_screen.dart';
 import 'package:paperdoll/features/feed/presentation/feeds_screen.dart';
+import 'package:paperdoll/features/feed/presentation/post_fields_screen.dart';
+import 'package:paperdoll/features/feed/presentation/selector_editor_screen.dart';
 import 'package:paperdoll/features/feed_entry/presentation/feed_entry_reader_screen.dart';
 import 'package:paperdoll/features/newspaper/presentation/today_screen.dart';
 import 'package:paperdoll/features/reading_list/presentation/archived_reading_list_screen.dart';
@@ -164,6 +166,23 @@ GoRouter goRouter(Ref ref) {
                         builder: (context, state) => FeedEntryReaderScreen(
                           id: _idParam(state, 'feedEntryId'),
                         ),
+                      ),
+                      GoRoute(
+                        path: routeSelectorEditorPath,
+                        name: routeSelectorEditorName,
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) =>
+                            SelectorEditorScreen(feedId: _idParam(state, 'id')),
+                        routes: [
+                          GoRoute(
+                            path: routePostFieldsPath,
+                            name: routePostFieldsName,
+                            parentNavigatorKey: _rootNavigatorKey,
+                            builder: (context, state) => PostFieldsScreen(
+                              args: state.extra! as PostFieldsArgs,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
