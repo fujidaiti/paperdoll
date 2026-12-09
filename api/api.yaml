@@ -3,6 +3,10 @@ info:
   title: Paperdoll API
   version: "unreleased"
 
+servers:
+  - url: http://localhost:8080
+    description: Local development
+
 tags:
   - name: Authentication
     description: Signing up, verifying the email address, and managing sessions.
