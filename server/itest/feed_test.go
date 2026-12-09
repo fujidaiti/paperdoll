@@ -384,6 +384,8 @@ func TestFeed_SearchFeeds_Page(t *testing.T) {
 	testenv.StubHTTP("engineering.example.com", "/feed", "./testdata/feed/engineering_feed.xml")
 	testenv.StubHTTP("other.example.com", "/feed", "./testdata/feed/nasa_news_release.xml")
 	testenv.StubHTTP("engineering.example.com", "/posts/first/feed", "./testdata/feed/nasa_news_release.xml")
+	// The feed that the page declares is not stubbed, so it is not found.
+	testenv.StubHTTP("broken.example.com", "/", "./testdata/feed/page_with_broken_feed.html")
 
 	tests := []struct {
 		name, query string
@@ -419,6 +421,16 @@ func TestFeed_SearchFeeds_Page(t *testing.T) {
 				Unstructured: true,
 			},
 		},
+		{
+			name:  "page whose declared feed is broken",
+			query: "http://broken.example.com/",
+			want: feedValue{
+				URL:          "http://broken.example.com/",
+				SiteURL:      "http://broken.example.com/",
+				Title:        "Broken Feed Blog",
+				Unstructured: true,
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -434,5 +446,15 @@ func TestFeed_SearchFeeds_Page(t *testing.T) {
 				t.Errorf("returned feed mismatch:\n%s", d)
 			}
 		})
+	}
+}
+
+func TestFeed_SearchFeeds_NeitherFeedNorPage(t *testing.T) {
+	t.Cleanup(testenv.TearDown)
+	testenv.StubHTTP("api.example.com", "/config.xml", "./testdata/feed/not_a_feed.xml")
+
+	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	if got, err := s.SearchFeeds(t.Context(), "http://api.example.com/config.xml"); err == nil {
+		t.Errorf("got %v, want an error", got)
 	}
 }

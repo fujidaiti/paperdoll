@@ -106,7 +106,8 @@ removes, and a _preview_ of the posts as the feed will store them.
 A temporary editing session on the server, in which one user builds the
 extraction rules of one unstructured feed. When it opens, it fetches the page
 and keeps a snapshot of the simplified page, so that the node IDs stay valid
-while the user edits. It holds the marks and the rules generated from them.
+while the user edits. It holds the marks and the rules generated from them. A
+user has at most one editor: opening one closes the previous one.
 
 - **Update.** On each change, the app sends all marks, and the server generates
   the rules again and returns what they find. The app never runs selectors

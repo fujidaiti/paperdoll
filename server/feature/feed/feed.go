@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"net/url"
 	"slices"
@@ -15,6 +16,7 @@ import (
 	"github.com/fujidaiti/paperdoll/server/feature/user"
 	"github.com/mmcdole/gofeed"
 	"golang.org/x/net/html"
+	"golang.org/x/net/html/charset"
 )
 
 type Feed struct {
@@ -126,16 +128,20 @@ func (s *Service) SearchFeeds(ctx context.Context, query string) ([]FeedAttrs, e
 // the feed is the first RSS, Atom or JSON feed that the page links as an
 // alternate in its head, or else the first feed that the page links from its
 // body at one of rootFeedPaths, or else the page itself as an unstructured feed,
-// which has no items.
+// which has no items. It fails when u is neither a feed nor an HTML page.
 func (s *Service) discover(ctx context.Context, u url.URL) (FeedAttrs, []*gofeed.Item, error) {
-	raw, pageURL, err := s.fetch(ctx, u)
+	raw, pageURL, contentType, err := s.fetch(ctx, u)
 	if err != nil {
 		return FeedAttrs{}, nil, err
 	}
 	if f, err := gofeed.NewParser().Parse(bytes.NewReader(raw)); err == nil {
 		return feedAttrs(u, f), f.Items, nil
 	}
-	root, err := html.Parse(bytes.NewReader(raw))
+	page, err := decodeHTML(raw, contentType)
+	if err != nil {
+		return FeedAttrs{}, nil, err
+	}
+	root, err := html.Parse(bytes.NewReader(page))
 	if err != nil {
 		return FeedAttrs{}, nil, err
 	}
@@ -172,16 +178,14 @@ func (s *Service) discover(ctx context.Context, u url.URL) (FeedAttrs, []*gofeed
 			}
 		}
 	}
+	// A declared feed can be broken, such as one that the site turned off, so
+	// the steps below are tried after it fails.
 	if alternate != nil {
-		raw, _, err := s.fetch(ctx, *alternate)
-		if err != nil {
-			return FeedAttrs{}, nil, err
+		if raw, _, _, err := s.fetch(ctx, *alternate); err == nil {
+			if f, err := gofeed.NewParser().Parse(bytes.NewReader(raw)); err == nil {
+				return feedAttrs(*alternate, f), f.Items, nil
+			}
 		}
-		f, err := gofeed.NewParser().Parse(bytes.NewReader(raw))
-		if err != nil {
-			return FeedAttrs{}, nil, err
-		}
-		return feedAttrs(*alternate, f), f.Items, nil
 	}
 	// Some pages link their feed only from the body, such as a feed icon in
 	// the footer. Only a link to one of the usual feed paths at the root of
@@ -193,13 +197,17 @@ func (s *Service) discover(ctx context.Context, u url.URL) (FeedAttrs, []*gofeed
 			continue
 		}
 		h, err := pageURL.Parse(attr(n, "href"))
-		if err != nil || h.Host != pageURL.Host ||
-			!slices.Contains(rootFeedPaths, strings.TrimSuffix(h.Path, "/")) ||
-			seen[h.String()] {
+		if err != nil || h.Host != pageURL.Host {
 			continue
 		}
-		seen[h.String()] = true
-		raw, _, err := s.fetch(ctx, *h)
+		// Keyed by the path alone, so that at most one fetch per feed path is
+		// made, whatever queries the links have.
+		path := strings.TrimSuffix(h.Path, "/")
+		if !slices.Contains(rootFeedPaths, path) || seen[path] {
+			continue
+		}
+		seen[path] = true
+		raw, _, _, err := s.fetch(ctx, *h)
 		if err != nil {
 			continue
 		}
@@ -220,11 +228,15 @@ var rootFeedPaths = []string{
 	"/feed", "/rss", "/atom", "/feed.xml", "/rss.xml", "/atom.xml", "/index.xml",
 }
 
-// fetch returns the body of the resource at u and its URL after redirects.
-func (s *Service) fetch(ctx context.Context, u url.URL) ([]byte, *url.URL, error) {
+// fetch returns the body of the resource at u, its URL after redirects, and
+// its Content-Type header.
+func (s *Service) fetch(ctx context.Context, u url.URL) ([]byte, *url.URL, string, error) {
+	// TODO(#1): Reject internal addresses. The body of a page that is not a
+	//      feed reaches the user through the selector editor, so an internal
+	//      URL would expose its response.
 	res, err := s.scraper.Fetch(ctx, u)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, "", err
 	}
 	defer func() {
 		if err := res.Body.Close(); err != nil {
@@ -232,14 +244,34 @@ func (s *Service) fetch(ctx context.Context, u url.URL) ([]byte, *url.URL, error
 		}
 	}()
 	if res.StatusCode != http.StatusOK {
-		return nil, nil, fmt.Errorf("failed to fetch %s: %s", u.String(), res.Status)
+		return nil, nil, "", fmt.Errorf("failed to fetch %s: %s", u.String(), res.Status)
 	}
 	// TODO(#113): Limit body size
 	raw, err := io.ReadAll(res.Body)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, "", err
 	}
-	return raw, res.Request.URL, nil
+	return raw, res.Request.URL, res.Header.Get("Content-Type"), nil
+}
+
+// decodeHTML returns raw, which was served with contentType, in UTF-8. The
+// encoding comes from contentType, or else from the page itself. It fails
+// when raw is not an HTML page.
+func decodeHTML(raw []byte, contentType string) ([]byte, error) {
+	mediaType := contentType
+	if mediaType == "" {
+		mediaType = http.DetectContentType(raw)
+	}
+	mediaType, _, err := mime.ParseMediaType(mediaType)
+	if err != nil {
+		return nil, err
+	}
+	if mediaType != "text/html" && mediaType != "application/xhtml+xml" {
+		return nil, fmt.Errorf("not an HTML page: %s", mediaType)
+	}
+	// The sniffed type always says UTF-8, so only the served one is passed.
+	e, _, _ := charset.DetermineEncoding(raw, contentType)
+	return e.NewDecoder().Bytes(raw)
 }
 
 func feedAttrs(u url.URL, raw *gofeed.Feed) FeedAttrs {

@@ -287,8 +287,9 @@ func (t *pageIndex) idsOf(posts []markedPost) []MarkedPostIDs {
 // feed find (see marksFor), since the saved rules do not keep the marks of the
 // user. The excluded links start as the excluded links of the saved rules,
 // and the excluded nodes as the nodes that their paths select on the new page.
-// A path that selects no node is dropped. It fails with ErrPageNotFetched when
-// the page cannot be fetched.
+// A path that selects no node is dropped. The other editors of the user are
+// deleted, so that a user has at most one. It fails with ErrPageNotFetched
+// when the page cannot be fetched or is not an HTML page.
 func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedID int) (SelectorEditor, error) {
 	var fu string
 	var saved sql.NullString
@@ -314,11 +315,15 @@ func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedI
 	if err != nil {
 		return SelectorEditor{}, err
 	}
-	raw, _, err := s.fetch(ctx, *u)
+	raw, pageURL, contentType, err := s.fetch(ctx, *u)
 	if err != nil {
 		return SelectorEditor{}, fmt.Errorf("%w: %w", ErrPageNotFetched, err)
 	}
-	page, err := SimplifyPage(raw, fu)
+	raw, err = decodeHTML(raw, contentType)
+	if err != nil {
+		return SelectorEditor{}, fmt.Errorf("%w: %w", ErrPageNotFetched, err)
+	}
+	page, err := SimplifyPage(raw, pageURL.String())
 	if err != nil {
 		return SelectorEditor{}, err
 	}
@@ -348,6 +353,9 @@ func (s *Service) OpenSelectorEditor(ctx context.Context, uid user.UserID, feedI
 		return SelectorEditor{}, err
 	}
 	e.EditorState = t.editorState(generated)
+	if _, err := s.DB.ExecContext(ctx, `DELETE FROM selector_editors WHERE user_id = $1;`, uid); err != nil {
+		return SelectorEditor{}, err
+	}
 	err = s.DB.QueryRowContext(ctx, `
 		INSERT INTO selector_editors (user_id, feed_id, simplified_page, extraction_rules, expires_at)
 		VALUES ($1, $2, $3, $4, now() + interval '48 hours')
@@ -469,8 +477,9 @@ func (s *Service) CommitSelectorEditor(ctx context.Context, uid user.UserID, id 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM selector_editors WHERE id = $1;`, id); err != nil {
 		return err
 	}
-	// The entries are stored before the commit, so that a failure keeps the
-	// editor for another try. Storing them again changes nothing.
+	// The entries are stored outside the transaction but before it commits,
+	// so that a failure keeps the editor for another try. Storing them again
+	// changes nothing.
 	posts := ExtractPosts(doc, r)
 	items := make([]*gofeed.Item, 0, len(posts))
 	for _, p := range posts {
@@ -485,6 +494,10 @@ func (s *Service) CommitSelectorEditor(ctx context.Context, uid user.UserID, id 
 // itemOfPost returns the feed item of a post that selectors extracted from a
 // web page. A post has no GUID, so its link identifies the entry. A pub date
 // is always in RFC 3339 (see SimplifyPage).
+//
+// TODO(#247): A post that another feed stored first is not stored for this
+//
+//	feed, since dedup keys are unique across feeds.
 func itemOfPost(post ExtractedPost) *gofeed.Item {
 	item := &gofeed.Item{
 		Link:        post[PostLink],

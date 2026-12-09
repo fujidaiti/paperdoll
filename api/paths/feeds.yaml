@@ -278,8 +278,9 @@ selectorEditors:
     summary: Open a new selector editor
     description:
       Opens a selector editor of an unstructured feed for the caller, on the
-      current page of the feed. Fails with 409 if the feed is not an
-      unstructured feed, and with 502 if the page cannot be fetched.
+      current page of the feed, and closes the other editors of the caller.
+      Fails with 409 if the feed is not an unstructured feed, and with 502 if
+      the page cannot be fetched or is not an HTML page.
     operationId: openSelectorEditor
     tags: [Feeds]
     parameters:

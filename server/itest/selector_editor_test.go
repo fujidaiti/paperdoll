@@ -182,17 +182,19 @@ func TestSelectorEditor_Open(t *testing.T) {
 		}
 	})
 
-	t.Run("second open of the same feed", func(t *testing.T) {
+	t.Run("second open by the same user", func(t *testing.T) {
+		other, _ := provisionTestAccount(t, "other@example.com", "test#password$1234", "Pixel9a/Android", time.Now())
 		first := must(s.OpenSelectorEditor(t.Context(), uid, page.ID))
+		others := must(s.OpenSelectorEditor(t.Context(), other, page.ID))
 		second, err := s.OpenSelectorEditor(t.Context(), uid, page.ID)
 		if err != nil {
 			t.Fatalf("OpenSelectorEditor: %v", err)
 		}
-		if second.ID == first.ID {
-			t.Errorf("both editors have the ID %d", first.ID)
+		if editorRowExists(t, first.ID) {
+			t.Error("the first editor is kept, want it deleted")
 		}
-		if !editorRowExists(t, first.ID) || !editorRowExists(t, second.ID) {
-			t.Error("want both editors in the database")
+		if !editorRowExists(t, second.ID) || !editorRowExists(t, others.ID) {
+			t.Error("want the second editor and the editor of the other user in the database")
 		}
 	})
 }
@@ -384,9 +386,10 @@ func TestSelectorEditor_DeleteExpired(t *testing.T) {
 	testenv.StubHTTP("blog.example.com", "/", "./testdata/feed/page_without_feed.html")
 	uid := provisionDefaultTestAccount(t, time.Now())
 	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	other, _ := provisionTestAccount(t, "other@example.com", "test#password$1234", "Pixel9a/Android", time.Now())
 	page := must(s.Subscribe(t.Context(), uid, *must(url.Parse("http://blog.example.com/"))))
 	expired := must(s.OpenSelectorEditor(t.Context(), uid, page.ID))
-	valid := must(s.OpenSelectorEditor(t.Context(), uid, page.ID))
+	valid := must(s.OpenSelectorEditor(t.Context(), other, page.ID))
 	expireEditor(t, expired.ID)
 
 	n, err := feed.DeleteExpiredSelectorEditors(t.Context(), testenv.DB())
