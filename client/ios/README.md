@@ -17,14 +17,8 @@ through a MethodChannel.
 
 ## Flavors
 
-Each Flutter flavor maps to an Xcode scheme of the same name and to build
-configurations named `<mode>-<flavor>`:
-
-| Flavor | Scheme | Build configurations                      |
-| ------ | ------ | ----------------------------------------- |
-| `stg`  | `stg`  | `Debug-stg`, `Release-stg`, `Profile-stg` |
-| `dev`  | `dev`  | `Debug-dev`, `Release-dev`, `Profile-dev` |
-| `e2e`  | `e2e`  | `Debug-e2e`, `Release-e2e`, `Profile-e2e` |
+Each Flutter flavor maps to an Xcode scheme of the same name and to the build
+configurations `Debug-<flavor>`, `Release-<flavor>` and `Profile-<flavor>`.
 
 The `ShareExtension` scheme, used to debug the extension on its own, builds the
 `dev` configurations. The Xcode Cloud workflow uses the `stg` scheme.

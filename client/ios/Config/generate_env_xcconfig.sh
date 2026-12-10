@@ -1,8 +1,8 @@
 #!/bin/sh
 #
 # Generates Config/Env.xcconfig from client/.env.<flavor>.json. Each key KEY
-# becomes the build setting APP_KEY. Runs as a build pre-action of the flavor
-# schemes (stg, dev, e2e) and the ShareExtension scheme.
+# becomes the build setting APP_KEY. Runs as a build pre-action of every flavor
+# scheme and the ShareExtension scheme.
 
 set -eu
 
