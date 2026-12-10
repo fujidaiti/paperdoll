@@ -117,8 +117,6 @@ func patrolArgs() []string {
 // runTests drives the Patrol test suite via the `patrol test` CLI.
 // extraArgs, if non-empty, is appended after the default arguments below.
 func runTests(ctx context.Context, extraArgs []string) error {
-	// Both the Dart and native sides of the e2e flavor read their build-time
-	// variables from this file, so it must exist before the app is built.
 	env, err := json.MarshalIndent(map[string]string{
 		// TODO(#159): make the API base URL configurable, e.g. for iOS simulators,
 		// which reach the host via localhost instead of 10.0.2.2.
