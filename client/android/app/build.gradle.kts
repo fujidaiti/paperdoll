@@ -110,7 +110,6 @@ android {
 androidComponents {
     onVariants { variant ->
         val envFile = rootProject.file("../.env.${variant.flavorName}.json")
-        // Read the file lazily, so that only builds of this flavor require it.
         val apiBaseUrl = provider {
             if (!envFile.exists()) {
                 throw GradleException("${envFile.name} not found.")

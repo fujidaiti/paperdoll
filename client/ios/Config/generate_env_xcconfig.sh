@@ -11,8 +11,7 @@ OUT="$IOS_DIR/Config/Env.xcconfig"
 # Delete the output first so that builds fail instead of using stale values.
 rm -f "$OUT"
 
-# Build configurations are named <mode>-<flavor>, e.g. Debug-dev, which is
-# also how Flutter derives the flavor of an Xcode build.
+# Each Flutter flavor maps to build configurations named <mode>-<flavor> (e.g., Debug-dev).
 case "$CONFIGURATION" in
   *-*) FLAVOR=${CONFIGURATION#*-} ;;
   *)
