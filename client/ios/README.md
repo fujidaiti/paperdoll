@@ -20,9 +20,6 @@ through a MethodChannel.
 Each Flutter flavor maps to an Xcode scheme of the same name and to the build
 configurations `Debug-<flavor>`, `Release-<flavor>` and `Profile-<flavor>`.
 
-The `ShareExtension` scheme, used to debug the extension on its own, builds the
-`dev` configurations. The Xcode Cloud workflow uses the `stg` scheme.
-
 Before each build, a scheme pre-action runs [generate_env_xcconfig.sh], which
 takes the flavor from the configuration name and converts
 `client/.env.<flavor>.json` into `Config/Env.xcconfig`.
