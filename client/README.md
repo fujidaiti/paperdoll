@@ -35,10 +35,9 @@ Find the target device's ID using `fvm flutter devices`, then:
 
 ```sh
 make dev D=[device-id]          # dev flavor
-make dev D=[device-id] F=stg    # another flavor
 ```
 
-Always pass `--flavor <flavor>` together with
+To run another flavor, always pass `--flavor <flavor>` together with
 `--dart-define-from-file=.env.<flavor>.json` of the same flavor. Otherwise the
 Dart side and the native side read different files.
 
