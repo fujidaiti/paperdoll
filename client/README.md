@@ -14,8 +14,9 @@ fvm dart run build_runner build          # generate *.freezed.dart / *.g.dart
 
 The app has three flavors: `stg` (the staging server), `dev` (local development)
 and `e2e` (the E2E tests). Each flavor reads its configuration from
-`.env.<flavor>.json`, on both the Dart and native sides. The `.env.e2e.json` is
-auto-generated. For the others, copy the template and adjust if needed:
+`.env.<flavor>.json`, on both the Dart and native sides. The E2E runner
+generates `.env.e2e.json`. For the others, copy the template and adjust if
+needed:
 
 ```sh
 cp .env.example.json .env.dev.json
