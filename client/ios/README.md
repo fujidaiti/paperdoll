@@ -15,6 +15,17 @@ through a MethodChannel.
 
 [SecureStorage.swift]: Shared/Sources/Shared/SecureStorage.swift
 
+## Flavors
+
+Each Flutter flavor maps to an Xcode scheme of the same name and to the build
+configurations `Debug-<flavor>`, `Release-<flavor>` and `Profile-<flavor>`.
+
+Before each build, a scheme pre-action runs [generate_env_xcconfig.sh], which
+takes the flavor from the configuration name and converts
+`client/.env.<flavor>.json` into `Config/Env.xcconfig`.
+
+[generate_env_xcconfig.sh]: Config/generate_env_xcconfig.sh
+
 ## Versioning
 
 App Store requires the share extension's version matches the Flutter app's

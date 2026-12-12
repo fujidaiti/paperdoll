@@ -117,6 +117,19 @@ func patrolArgs() []string {
 // runTests drives the Patrol test suite via the `patrol test` CLI.
 // extraArgs, if non-empty, is appended after the default arguments below.
 func runTests(ctx context.Context, extraArgs []string) error {
+	env, err := json.MarshalIndent(map[string]string{
+		// TODO(#159): make the API base URL configurable, e.g. for iOS simulators,
+		// which reach the host via localhost instead of 10.0.2.2.
+		"API_BASE_URL": "http://10.0.2.2:8080",
+	}, "", "  ")
+	if err != nil {
+		return err
+	}
+	// The runner lives in client/e2e/, so the client package root is one level up.
+	if err := os.WriteFile("../.env.e2e.json", append(env, '\n'), 0o644); err != nil {
+		return fmt.Errorf("failed to write .env.e2e.json: %w", err)
+	}
+
 	args := []string{
 		"test",
 		"--flutter-command",
@@ -125,13 +138,12 @@ func runTests(ctx context.Context, extraArgs []string) error {
 		"-d",
 		// TODO(#159): make the target device configurable
 		"emulator-5554",
-		// TODO(#159): make the API base URL configurable.
-		"--dart-define",
-		"API_BASE_URL=http://10.0.2.2:8080",
+		"--flavor",
+		"e2e",
+		"--dart-define-from-file=.env.e2e.json",
 	}
 	args = append(args, extraArgs...)
 	cmd := exec.CommandContext(ctx, "patrol", args...)
-	// The runner lives in client/e2e/, so the client package root is one level up.
 	cmd.Dir = ".."
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
