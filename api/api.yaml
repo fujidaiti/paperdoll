@@ -3,6 +3,10 @@ info:
   title: Paperdoll API
   version: "unreleased"
 
+servers:
+  - url: http://localhost:8080
+    description: Local development
+
 tags:
   - name: Authentication
     description: Signing up, verifying the email address, and managing sessions.
@@ -20,6 +24,8 @@ paths:
     $ref: "./paths/health.yaml"
   /newspapers/today:
     $ref: "./paths/newspapers.yaml#/today"
+  /newspapers/today/summary:
+    $ref: "./paths/newspapers.yaml#/todaySummary"
   /feeds:
     $ref: "./paths/feeds.yaml#/collection"
   /feeds/search:

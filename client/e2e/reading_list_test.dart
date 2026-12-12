@@ -109,7 +109,7 @@ void main() {
     await $(AppDebugKey.feedsScreen).waitUntilVisible();
     await $(AppDebugKey.feedRow('BBC News')).tap();
     await $(AppDebugKey.feedDetailScreen).waitUntilVisible();
-    await $(AppDebugKey.feedEntryRow(title)).tap();
+    await $(AppDebugKey.feedEntryRow(title)).scrollTo().tap();
     await $(AppDebugKey.feedEntryReaderScreen).waitUntilVisible();
     await $(AppDebugKey.feedEntryReaderBookmarkButton).tap();
     await $(AppDebugKey.saveToReadingListSuccessSnackBar).waitUntilVisible();

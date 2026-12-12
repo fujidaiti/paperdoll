@@ -39,6 +39,16 @@ class const NewspaperRepositoryImpl(final Dio _dio)
     });
   }
 
+  @override
+  Future<int> getTodayId() {
+    return runRequest(() async {
+      final res = await _dio.get<Map<String, dynamic>>(
+        '/newspapers/today/summary',
+      );
+      return api.GetTodaysNewspaperSummary200Response.fromJson(res.data)!.id;
+    });
+  }
+
   StoryKind _toKind(api.StoryKindEnum kind) => switch (kind) {
     api.StoryKindEnum.webClip => StoryKind.webClip,
     api.StoryKindEnum.feedEntry => StoryKind.feedEntry,

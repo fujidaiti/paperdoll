@@ -71,6 +71,7 @@ abstract final class AppDebugKey {
   static const verifyEmailGoToSignInButton = Key('verifyEmailGoToSignInButton');
   static const todayNavDestination = Key('todayNavDestination');
   static const todayScreen = Key('todayScreen');
+  static const newerIssueBanner = Key('newerIssueBanner');
 
   static Key feedCandidateTile(String title) => Key('feedCandidate:$title');
   static Key feedEntryRow(String title) => Key('feedEntry:$title');

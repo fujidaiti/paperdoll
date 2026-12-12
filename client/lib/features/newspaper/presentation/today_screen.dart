@@ -18,6 +18,7 @@ import 'package:paperdoll/core/util/date_format.dart';
 import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/newspaper/domain/story.dart';
 import 'package:paperdoll/features/newspaper/presentation/providers/newspaper_providers.dart';
+import 'package:paperdoll/features/newspaper/presentation/widgets/newer_issue_banner.dart';
 import 'package:paperdoll/features/newspaper/presentation/widgets/story_card.dart';
 
 /// Today (Newspaper) home: the latest issue and its stories.
@@ -27,14 +28,46 @@ import 'package:paperdoll/features/newspaper/presentation/widgets/story_card.dar
 /// reachable (e.g. to sign out) even while the newspaper is loading or failed
 /// to load — mirroring how Feeds/Reading List keep settings in a persistent
 /// Scaffold.appBar.
-class const TodayScreen({super.key}) extends ConsumerWidget {
+///
+/// Returning to the app doesn't replace the issue on screen: it only checks
+/// for a newer one, which a [NewerIssueBanner] then offers to show.
+class const TodayScreen({super.key}) extends ConsumerStatefulWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodayScreen> createState() => _TodayScreenState();
+}
+
+class _TodayScreenState extends ConsumerState<TodayScreen> {
+  final _refreshIndicatorKey = GlobalKey<RefreshIndicatorState>();
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () => unawaited(
+        ref.read(todayNewspaperProvider.notifier).checkForNewerIssue(),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final newspaperAsync = ref.watch(todayNewspaperProvider);
     void loadMore() => ref.read(todayNewspaperProvider.notifier).loadMore();
+    // Goes through the indicator so the banner shows the same progress as a
+    // pull-to-refresh.
+    void showNewerIssue() =>
+        unawaited(_refreshIndicatorKey.currentState?.show());
     return Scaffold(
       key: AppDebugKey.todayScreen,
       body: RefreshIndicator(
+        key: _refreshIndicatorKey,
         onRefresh: () => ref.refresh(todayNewspaperProvider.future),
         child: InfiniteScrollList(
           onEndReached: loadMore,
@@ -43,7 +76,8 @@ class const TodayScreen({super.key}) extends ConsumerWidget {
             slivers: [
               _TodayAppBar(publishedAt: newspaperAsync.value?.publishedAt),
               ...newspaperAsync.when(
-                data: (newspaper) => _storySlivers(newspaper, loadMore),
+                data: (newspaper) =>
+                    _storySlivers(newspaper, loadMore, showNewerIssue),
                 loading: () => const [
                   SliverFillRemaining(
                     hasScrollBody: false,
@@ -102,11 +136,22 @@ class const _TodayAppBar({required final DateTime? publishedAt})
   }
 }
 
-List<Widget> _storySlivers(TodayState newspaper, VoidCallback onLoadMore) {
+List<Widget> _storySlivers(
+  TodayState newspaper,
+  VoidCallback onLoadMore,
+  VoidCallback onShowNewerIssue,
+) {
   final page = newspaper.stories;
   final stories = page.items;
   final showFooter = page.isLoadingMore || page.loadMoreError != null;
   return [
+    if (newspaper.newerIssueAvailable)
+      SliverToBoxAdapter(
+        child: NewerIssueBanner(
+          key: AppDebugKey.newerIssueBanner,
+          onTap: onShowNewerIssue,
+        ),
+      ),
     if (stories.isEmpty)
       const SliverFillRemaining(
         hasScrollBody: false,
