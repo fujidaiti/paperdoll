@@ -26,16 +26,21 @@ $ReadingListItemCopyWith<ReadingListItem> get copyWith => _$ReadingListItemCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReadingListItem&&(identical(other.id, id) || other.id == id)&&(identical(other.resourceId, resourceId) || other.resourceId == resourceId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.description, description) || other.description == description));
+  final _this = this as ReadingListItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReadingListItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.resourceId, _this.resourceId) || other.resourceId == _this.resourceId)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.savedAt, _this.savedAt) || other.savedAt == _this.savedAt)&&(identical(other.description, _this.description) || other.description == _this.description));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,resourceId,kind,title,savedAt,description);
+int get hashCode {
+  final _this = this as ReadingListItem;
+  return Object.hash(runtimeType,_this.id,_this.resourceId,_this.kind,_this.title,_this.savedAt,_this.description);
+}
 
 @override
 String toString() {
-  return 'ReadingListItem(id: $id, resourceId: $resourceId, kind: $kind, title: $title, savedAt: $savedAt, description: $description)';
+  final _this = this as ReadingListItem;
+  return 'ReadingListItem(id: ${_this.id}, resourceId: ${_this.resourceId}, kind: ${_this.kind}, title: ${_this.title}, savedAt: ${_this.savedAt}, description: ${_this.description})';
 }
 
 
@@ -232,16 +237,18 @@ _$ReadingListItemCopyWith<_ReadingListItem> get copyWith => __$ReadingListItemCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReadingListItem&&(identical(other.id, id) || other.id == id)&&(identical(other.resourceId, resourceId) || other.resourceId == resourceId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.description, description) || other.description == description));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReadingListItem&&(identical(other.id, id) || other.id == id)&&(identical(other.resourceId, resourceId) || other.resourceId == resourceId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.description, description) || other.description == description));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,resourceId,kind,title,savedAt,description);
+int get hashCode {
+    return Object.hash(runtimeType,id,resourceId,kind,title,savedAt,description);
+}
 
 @override
 String toString() {
-  return 'ReadingListItem(id: $id, resourceId: $resourceId, kind: $kind, title: $title, savedAt: $savedAt, description: $description)';
+    return 'ReadingListItem(id: $id, resourceId: $resourceId, kind: $kind, title: $title, savedAt: $savedAt, description: $description)';
 }
 
 
