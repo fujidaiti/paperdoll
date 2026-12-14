@@ -14,13 +14,10 @@ fvm dart run build_runner build          # generate *.freezed.dart / *.g.dart
 
 The app has three flavors: `stg` (the staging server), `dev` (local development)
 and `e2e` (the E2E tests). Each flavor reads its configuration from
-`.env.<flavor>.json`, on both the Dart and native sides. The E2E runner
-generates `.env.e2e.json`. For the others, copy the template and adjust if
-needed:
-
-```sh
-cp .env.example.json .env.dev.json
-```
+`.env.<flavor>.json`, on both the Dart and native sides. `.env.dev.json` is
+checked in, and the E2E runner generates `.env.e2e.json`. To build the `stg`
+flavor, create `.env.stg.json` with the same keys as `.env.dev.json` and the
+staging server's values.
 
 Release builds are signed with a keystore described by
 `android/signing.properties`. Debug builds don't need it; a release build fails
