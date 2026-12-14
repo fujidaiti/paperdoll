@@ -1,8 +1,9 @@
 #!/bin/sh
 #
-# Generates Config/Env.xcconfig from client/.env.<flavor>.json. Each key KEY
-# becomes the build setting APP_KEY. Runs as a build pre-action of every flavor
-# scheme and the ShareExtension scheme.
+# Generates Config/Env.xcconfig from client/.env.<flavor>.json. Each JSON key
+# becomes the build setting with the suffix APP_ (e.g., APP_API_BASE_URL).
+# Make sure to configure the project to run this script as a build pre-action
+# of every flavor scheme and the ShareExtension scheme.
 
 set -eu
 
@@ -11,7 +12,8 @@ OUT="$IOS_DIR/Config/Env.xcconfig"
 # Delete the output first so that builds fail instead of using stale values.
 rm -f "$OUT"
 
-# Each Flutter flavor maps to build configurations named <mode>-<flavor> (e.g., Debug-dev).
+# The configuration's name is a combination of the Flutter's build mode and flavor:
+# <mode>-<flavor> (e.g., Debug-dev).
 case "$CONFIGURATION" in
   *-*) FLAVOR=${CONFIGURATION#*-} ;;
   *)
@@ -31,6 +33,7 @@ if ! {
     | "APP_\(.key) = \(.value | gsub("//"; "/$()/"))"
   ' "$ENV_JSON"
 } > "$OUT"; then
+  # Delete the output so that builds fail instead of using stale values.
   rm -f "$OUT"
   exit 1
 fi
