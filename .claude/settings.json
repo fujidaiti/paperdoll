@@ -1,29 +1,9 @@
 {
   "permissions": {
     "deny": [
-      "Read(**/.env)",
-      "Read(**/.env.stg.json)",
-      "Read(**/*.env)",
       "Read(**/signing.properties)",
       "Read(**/*.keystore)",
       "Read(**/*.jks)",
-
-      "Bash(cat *.env*)",
-      "Bash(head *.env*)",
-      "Bash(tail *.env*)",
-      "Bash(less *.env*)",
-      "Bash(more *.env*)",
-      "Bash(grep *.env*)",
-      "Bash(sed *.env*)",
-      "Bash(awk *.env*)",
-      "Bash(jq *.env*)",
-      "Bash(vim *.env*)",
-      "Bash(nano *.env*)",
-      "Bash(bat *.env*)",
-      "Bash(xxd *.env*)",
-      "Bash(od *.env*)",
-      "Bash(strings *.env*)",
-
       "Bash(cat *signing.properties*)",
       "Bash(head *signing.properties*)",
       "Bash(tail *signing.properties*)",
