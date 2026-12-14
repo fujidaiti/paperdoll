@@ -58,17 +58,20 @@ String _$newspaperRepositoryHash() =>
     r'f3f71c19d3c1de50acd534e650d868296ee40aed';
 
 /// Today's newspaper, with its stories paginated. [build] loads the first page;
-/// [loadMore] appends the next page of stories while keeping the header.
+/// [loadMore] appends the next page of stories while keeping the header;
+/// [checkForNewerIssue] flags a newer issue without replacing this one.
 
 @ProviderFor(TodayNewspaper)
 final todayNewspaperProvider = TodayNewspaperProvider._();
 
 /// Today's newspaper, with its stories paginated. [build] loads the first page;
-/// [loadMore] appends the next page of stories while keeping the header.
+/// [loadMore] appends the next page of stories while keeping the header;
+/// [checkForNewerIssue] flags a newer issue without replacing this one.
 final class TodayNewspaperProvider
     extends $AsyncNotifierProvider<TodayNewspaper, TodayState> {
   /// Today's newspaper, with its stories paginated. [build] loads the first page;
-  /// [loadMore] appends the next page of stories while keeping the header.
+  /// [loadMore] appends the next page of stories while keeping the header;
+  /// [checkForNewerIssue] flags a newer issue without replacing this one.
   TodayNewspaperProvider._()
     : super(
         from: null,
@@ -88,10 +91,11 @@ final class TodayNewspaperProvider
   TodayNewspaper create() => TodayNewspaper();
 }
 
-String _$todayNewspaperHash() => r'9f81e01c665633055989a6403e78e95c41df171d';
+String _$todayNewspaperHash() => r'd4f4266f422dd753a8da2633b2e489e3bbcd6d9d';
 
 /// Today's newspaper, with its stories paginated. [build] loads the first page;
-/// [loadMore] appends the next page of stories while keeping the header.
+/// [loadMore] appends the next page of stories while keeping the header;
+/// [checkForNewerIssue] flags a newer issue without replacing this one.
 
 abstract class _$TodayNewspaper extends $AsyncNotifier<TodayState> {
   FutureOr<TodayState> build();

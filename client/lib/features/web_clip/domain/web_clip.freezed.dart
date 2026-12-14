@@ -26,16 +26,21 @@ $WebClipCopyWith<WebClip> get copyWith => _$WebClipCopyWithImpl<WebClip>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebClip&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.content, content) || other.content == content)&&(identical(other.readingListItemId, readingListItemId) || other.readingListItemId == readingListItemId)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.saved, saved) || other.saved == saved));
+  final _this = this as WebClip;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WebClip&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.readingListItemId, _this.readingListItemId) || other.readingListItemId == _this.readingListItemId)&&(identical(other.archived, _this.archived) || other.archived == _this.archived)&&(identical(other.saved, _this.saved) || other.saved == _this.saved));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,url,title,description,content,readingListItemId,archived,saved);
+int get hashCode {
+  final _this = this as WebClip;
+  return Object.hash(runtimeType,_this.url,_this.title,_this.description,_this.content,_this.readingListItemId,_this.archived,_this.saved);
+}
 
 @override
 String toString() {
-  return 'WebClip(url: $url, title: $title, description: $description, content: $content, readingListItemId: $readingListItemId, archived: $archived, saved: $saved)';
+  final _this = this as WebClip;
+  return 'WebClip(url: ${_this.url}, title: ${_this.title}, description: ${_this.description}, content: ${_this.content}, readingListItemId: ${_this.readingListItemId}, archived: ${_this.archived}, saved: ${_this.saved})';
 }
 
 
@@ -234,16 +239,18 @@ _$WebClipCopyWith<_WebClip> get copyWith => __$WebClipCopyWithImpl<_WebClip>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WebClip&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.content, content) || other.content == content)&&(identical(other.readingListItemId, readingListItemId) || other.readingListItemId == readingListItemId)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.saved, saved) || other.saved == saved));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WebClip&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.content, content) || other.content == content)&&(identical(other.readingListItemId, readingListItemId) || other.readingListItemId == readingListItemId)&&(identical(other.archived, archived) || other.archived == archived)&&(identical(other.saved, saved) || other.saved == saved));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,url,title,description,content,readingListItemId,archived,saved);
+int get hashCode {
+    return Object.hash(runtimeType,url,title,description,content,readingListItemId,archived,saved);
+}
 
 @override
 String toString() {
-  return 'WebClip(url: $url, title: $title, description: $description, content: $content, readingListItemId: $readingListItemId, archived: $archived, saved: $saved)';
+    return 'WebClip(url: $url, title: $title, description: $description, content: $content, readingListItemId: $readingListItemId, archived: $archived, saved: $saved)';
 }
 
 

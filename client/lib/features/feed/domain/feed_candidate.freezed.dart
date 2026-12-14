@@ -26,16 +26,21 @@ $FeedCandidateCopyWith<FeedCandidate> get copyWith => _$FeedCandidateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FeedCandidate&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.siteUrl, siteUrl) || other.siteUrl == siteUrl)&&(identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl)&&(identical(other.description, description) || other.description == description));
+  final _this = this as FeedCandidate;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FeedCandidate&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.siteUrl, _this.siteUrl) || other.siteUrl == _this.siteUrl)&&(identical(other.iconUrl, _this.iconUrl) || other.iconUrl == _this.iconUrl)&&(identical(other.description, _this.description) || other.description == _this.description));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,url,title,siteUrl,iconUrl,description);
+int get hashCode {
+  final _this = this as FeedCandidate;
+  return Object.hash(runtimeType,_this.url,_this.title,_this.siteUrl,_this.iconUrl,_this.description);
+}
 
 @override
 String toString() {
-  return 'FeedCandidate(url: $url, title: $title, siteUrl: $siteUrl, iconUrl: $iconUrl, description: $description)';
+  final _this = this as FeedCandidate;
+  return 'FeedCandidate(url: ${_this.url}, title: ${_this.title}, siteUrl: ${_this.siteUrl}, iconUrl: ${_this.iconUrl}, description: ${_this.description})';
 }
 
 
@@ -230,16 +235,18 @@ _$FeedCandidateCopyWith<_FeedCandidate> get copyWith => __$FeedCandidateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FeedCandidate&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.siteUrl, siteUrl) || other.siteUrl == siteUrl)&&(identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl)&&(identical(other.description, description) || other.description == description));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FeedCandidate&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.siteUrl, siteUrl) || other.siteUrl == siteUrl)&&(identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl)&&(identical(other.description, description) || other.description == description));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,url,title,siteUrl,iconUrl,description);
+int get hashCode {
+    return Object.hash(runtimeType,url,title,siteUrl,iconUrl,description);
+}
 
 @override
 String toString() {
-  return 'FeedCandidate(url: $url, title: $title, siteUrl: $siteUrl, iconUrl: $iconUrl, description: $description)';
+    return 'FeedCandidate(url: $url, title: $title, siteUrl: $siteUrl, iconUrl: $iconUrl, description: $description)';
 }
 
 

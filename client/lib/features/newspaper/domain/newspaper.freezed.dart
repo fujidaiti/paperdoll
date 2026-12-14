@@ -26,16 +26,21 @@ $NewspaperCopyWith<Newspaper> get copyWith => _$NewspaperCopyWithImpl<Newspaper>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Newspaper&&(identical(other.id, id) || other.id == id)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other.stories, stories)&&(identical(other.nextCursor, nextCursor) || other.nextCursor == nextCursor));
+  final _this = this as Newspaper;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Newspaper&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.publishedAt, _this.publishedAt) || other.publishedAt == _this.publishedAt)&&const DeepCollectionEquality().equals(other.stories, _this.stories)&&(identical(other.nextCursor, _this.nextCursor) || other.nextCursor == _this.nextCursor));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,publishedAt,const DeepCollectionEquality().hash(stories),nextCursor);
+int get hashCode {
+  final _this = this as Newspaper;
+  return Object.hash(runtimeType,_this.id,_this.publishedAt,const DeepCollectionEquality().hash(_this.stories),_this.nextCursor);
+}
 
 @override
 String toString() {
-  return 'Newspaper(id: $id, publishedAt: $publishedAt, stories: $stories, nextCursor: $nextCursor)';
+  final _this = this as Newspaper;
+  return 'Newspaper(id: ${_this.id}, publishedAt: ${_this.publishedAt}, stories: ${_this.stories}, nextCursor: ${_this.nextCursor})';
 }
 
 
@@ -234,16 +239,18 @@ _$NewspaperCopyWith<_Newspaper> get copyWith => __$NewspaperCopyWithImpl<_Newspa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Newspaper&&(identical(other.id, id) || other.id == id)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other._stories, _stories)&&(identical(other.nextCursor, nextCursor) || other.nextCursor == nextCursor));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Newspaper&&(identical(other.id, id) || other.id == id)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other.stories, _stories)&&(identical(other.nextCursor, nextCursor) || other.nextCursor == nextCursor));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,publishedAt,const DeepCollectionEquality().hash(_stories),nextCursor);
+int get hashCode {
+    return Object.hash(runtimeType,id,publishedAt,const DeepCollectionEquality().hash(_stories),nextCursor);
+}
 
 @override
 String toString() {
-  return 'Newspaper(id: $id, publishedAt: $publishedAt, stories: $stories, nextCursor: $nextCursor)';
+    return 'Newspaper(id: $id, publishedAt: $publishedAt, stories: $stories, nextCursor: $nextCursor)';
 }
 
 

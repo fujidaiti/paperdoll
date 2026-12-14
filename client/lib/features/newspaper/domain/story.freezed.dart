@@ -26,16 +26,21 @@ $StoryCopyWith<Story> get copyWith => _$StoryCopyWithImpl<Story>(this as Story, 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Story&&(identical(other.id, id) || other.id == id)&&(identical(other.resourceId, resourceId) || other.resourceId == resourceId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.source, source) || other.source == source)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.readingListItemId, readingListItemId) || other.readingListItemId == readingListItemId)&&(identical(other.archived, archived) || other.archived == archived));
+  final _this = this as Story;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Story&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.resourceId, _this.resourceId) || other.resourceId == _this.resourceId)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.publishedAt, _this.publishedAt) || other.publishedAt == _this.publishedAt)&&(identical(other.readingListItemId, _this.readingListItemId) || other.readingListItemId == _this.readingListItemId)&&(identical(other.archived, _this.archived) || other.archived == _this.archived));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,resourceId,kind,title,description,source,publishedAt,readingListItemId,archived);
+int get hashCode {
+  final _this = this as Story;
+  return Object.hash(runtimeType,_this.id,_this.resourceId,_this.kind,_this.title,_this.description,_this.source,_this.publishedAt,_this.readingListItemId,_this.archived);
+}
 
 @override
 String toString() {
-  return 'Story(id: $id, resourceId: $resourceId, kind: $kind, title: $title, description: $description, source: $source, publishedAt: $publishedAt, readingListItemId: $readingListItemId, archived: $archived)';
+  final _this = this as Story;
+  return 'Story(id: ${_this.id}, resourceId: ${_this.resourceId}, kind: ${_this.kind}, title: ${_this.title}, description: ${_this.description}, source: ${_this.source}, publishedAt: ${_this.publishedAt}, readingListItemId: ${_this.readingListItemId}, archived: ${_this.archived})';
 }
 
 
@@ -238,16 +243,18 @@ _$StoryCopyWith<_Story> get copyWith => __$StoryCopyWithImpl<_Story>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Story&&(identical(other.id, id) || other.id == id)&&(identical(other.resourceId, resourceId) || other.resourceId == resourceId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.source, source) || other.source == source)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.readingListItemId, readingListItemId) || other.readingListItemId == readingListItemId)&&(identical(other.archived, archived) || other.archived == archived));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Story&&(identical(other.id, id) || other.id == id)&&(identical(other.resourceId, resourceId) || other.resourceId == resourceId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.source, source) || other.source == source)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.readingListItemId, readingListItemId) || other.readingListItemId == readingListItemId)&&(identical(other.archived, archived) || other.archived == archived));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,resourceId,kind,title,description,source,publishedAt,readingListItemId,archived);
+int get hashCode {
+    return Object.hash(runtimeType,id,resourceId,kind,title,description,source,publishedAt,readingListItemId,archived);
+}
 
 @override
 String toString() {
-  return 'Story(id: $id, resourceId: $resourceId, kind: $kind, title: $title, description: $description, source: $source, publishedAt: $publishedAt, readingListItemId: $readingListItemId, archived: $archived)';
+    return 'Story(id: $id, resourceId: $resourceId, kind: $kind, title: $title, description: $description, source: $source, publishedAt: $publishedAt, readingListItemId: $readingListItemId, archived: $archived)';
 }
 
 

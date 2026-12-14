@@ -50,6 +50,7 @@ class const ErrorInterceptor() extends Interceptor {
       case DioExceptionType.badResponse:
       case DioExceptionType.cancel:
       case DioExceptionType.badCertificate:
+      case DioExceptionType.transformTimeout:
       case DioExceptionType.unknown:
         return UnknownError(message);
     }

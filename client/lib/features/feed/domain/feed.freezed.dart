@@ -26,16 +26,21 @@ $FeedCopyWith<Feed> get copyWith => _$FeedCopyWithImpl<Feed>(this as Feed, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Feed&&(identical(other.id, id) || other.id == id)&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.subscribed, subscribed) || other.subscribed == subscribed)&&(identical(other.siteUrl, siteUrl) || other.siteUrl == siteUrl)&&(identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl)&&(identical(other.description, description) || other.description == description));
+  final _this = this as Feed;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Feed&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subscribed, _this.subscribed) || other.subscribed == _this.subscribed)&&(identical(other.siteUrl, _this.siteUrl) || other.siteUrl == _this.siteUrl)&&(identical(other.iconUrl, _this.iconUrl) || other.iconUrl == _this.iconUrl)&&(identical(other.description, _this.description) || other.description == _this.description));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,url,title,subscribed,siteUrl,iconUrl,description);
+int get hashCode {
+  final _this = this as Feed;
+  return Object.hash(runtimeType,_this.id,_this.url,_this.title,_this.subscribed,_this.siteUrl,_this.iconUrl,_this.description);
+}
 
 @override
 String toString() {
-  return 'Feed(id: $id, url: $url, title: $title, subscribed: $subscribed, siteUrl: $siteUrl, iconUrl: $iconUrl, description: $description)';
+  final _this = this as Feed;
+  return 'Feed(id: ${_this.id}, url: ${_this.url}, title: ${_this.title}, subscribed: ${_this.subscribed}, siteUrl: ${_this.siteUrl}, iconUrl: ${_this.iconUrl}, description: ${_this.description})';
 }
 
 
@@ -234,16 +239,18 @@ _$FeedCopyWith<_Feed> get copyWith => __$FeedCopyWithImpl<_Feed>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Feed&&(identical(other.id, id) || other.id == id)&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.subscribed, subscribed) || other.subscribed == subscribed)&&(identical(other.siteUrl, siteUrl) || other.siteUrl == siteUrl)&&(identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl)&&(identical(other.description, description) || other.description == description));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Feed&&(identical(other.id, id) || other.id == id)&&(identical(other.url, url) || other.url == url)&&(identical(other.title, title) || other.title == title)&&(identical(other.subscribed, subscribed) || other.subscribed == subscribed)&&(identical(other.siteUrl, siteUrl) || other.siteUrl == siteUrl)&&(identical(other.iconUrl, iconUrl) || other.iconUrl == iconUrl)&&(identical(other.description, description) || other.description == description));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,url,title,subscribed,siteUrl,iconUrl,description);
+int get hashCode {
+    return Object.hash(runtimeType,id,url,title,subscribed,siteUrl,iconUrl,description);
+}
 
 @override
 String toString() {
-  return 'Feed(id: $id, url: $url, title: $title, subscribed: $subscribed, siteUrl: $siteUrl, iconUrl: $iconUrl, description: $description)';
+    return 'Feed(id: $id, url: $url, title: $title, subscribed: $subscribed, siteUrl: $siteUrl, iconUrl: $iconUrl, description: $description)';
 }
 
 
