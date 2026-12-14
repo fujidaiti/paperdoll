@@ -19,7 +19,7 @@ There is no strict rule. Choose by what you need to observe and what it costs.
 ## Run code on a simulator
 
 - Find the simulator with `xcrun simctl list devices booted`, and pass its UDID everywhere; several simulators can share a name. If none is booted, ask the user.
-- Launch with `flutter run -d <udid> -t <target>` in the background, with its output redirected to a log file. The Dart MCP's own launch and log tools return unfiltered logs (daemon JSON, iOS system messages, `pub get` output), so they cost more tokens.
+- Launch with `flutter run --flavor dev --dart-define-from-file=.env.dev.json -d <udid> -t <target>` in the background, with its output redirected to a log file. The Dart MCP's own launch and log tools return unfiltered logs (daemon JSON, iOS system messages, `pub get` output), so they cost more tokens.
 - Stop any earlier `flutter run` for the same device first (`pkill -f "run -d <udid>"`); two apps on one simulator conflict.
 - The app is ready when the log contains "Flutter run key commands". Wait for that line or for the `flutter run` process to exit, whichever comes first. A wait that only looks for the ready line never ends when the build fails.
 - Then connect the Dart MCP to the new app (`dtd`: `listDtdUris`, then `connect`). Every launch creates a new DTD URI.

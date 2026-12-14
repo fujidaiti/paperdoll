@@ -6,7 +6,16 @@
       "type": "dart",
       "flutterMode": "debug",
       "program": "lib/main.dart",
-      "args": ["--dart-define-from-file=.env.json"],
+      "args": ["--flavor", "dev", "--dart-define-from-file=.env.dev.json"],
+      "cwd": "./client"
+    },
+    {
+      "name": "Client - Staging",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "lib/main.dart",
+      "args": ["--flavor", "stg", "--dart-define-from-file=.env.stg.json"],
       "cwd": "./client"
     }
   ]

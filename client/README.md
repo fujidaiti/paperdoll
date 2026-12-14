@@ -12,12 +12,12 @@ fvm flutter pub get
 fvm dart run build_runner build          # generate *.freezed.dart / *.g.dart
 ```
 
-Configuration is read from `.env.json` by both the Dart and native sides. Copy
-the template and adjust if needed:
-
-```sh
-cp .env.example.json .env.json
-```
+The app has three flavors: `stg` (the staging server), `dev` (local development)
+and `e2e` (the E2E tests). Each flavor reads its configuration from
+`.env.<flavor>.json`, on both the Dart and native sides. `.env.dev.json` is
+checked in, and the E2E runner generates `.env.e2e.json`. To build the `stg`
+flavor, create `.env.stg.json` with the same keys as `.env.dev.json` and the
+staging server's values.
 
 Release builds are signed with a keystore described by
 `android/signing.properties`. Debug builds don't need it; a release build fails
@@ -32,8 +32,12 @@ cp android/signing.properties.example android/signing.properties
 Find the target device's ID using `fvm flutter devices`, then:
 
 ```sh
-fvm flutter run -d [device-id] --dart-define-from-file=.env.json
+make dev D=[device-id]          # dev flavor
 ```
+
+To run another flavor, always pass `--flavor <flavor>` together with
+`--dart-define-from-file=.env.<flavor>.json` of the same flavor. Otherwise the
+Dart side and the native side read different files.
 
 ## Sharing to the reading list (Android)
 

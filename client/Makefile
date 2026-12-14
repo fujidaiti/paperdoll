@@ -7,4 +7,4 @@ test:
 # Run the app in debug mode on the target specified by D=<device-id>.
 .PHONY: dev
 dev:
-	fvm flutter run --dart-define-from-file=.env.json -d $(D)
+	fvm flutter run --flavor dev --dart-define-from-file=.env.dev.json -d $(D)

@@ -30,7 +30,7 @@ plist_value() {
 # Check if the app and extention point the same API server.
 
 # ci_post_clone.sh creates this file.
-ENV_JSON="$CI_PRIMARY_REPOSITORY_PATH/client/.env.json"
+ENV_JSON="$CI_PRIMARY_REPOSITORY_PATH/client/.env.stg.json"
 
 if ! API_BASE_URL=$(jq -er '.API_BASE_URL' "$ENV_JSON"); then
   echo "Could not read API_BASE_URL out of $ENV_JSON." >&2
