@@ -57,9 +57,11 @@ private let secureStorageChannel = "dev.norelease.paperdoll/secure_storage"
 
   #if E2E
     /// Lets e2e/main.dart read the launch arguments a Maestro flow passes to
-    /// `launchApp`. Maestro passes them as process arguments (`-key value`),
-    /// which UserDefaults parses into its arguments domain. Compiled only in
-    /// the e2e build configurations, which set the E2E condition.
+    /// `launchApp`. Maestro passes them as process arguments (`-key value`).
+    /// They are parsed here rather than read from UserDefaults' arguments
+    /// domain, because that domain drops a value starting with "-", and an
+    /// auth token can start with "-". Compiled only in the e2e build
+    /// configurations, which set the E2E condition.
     private func registerLaunchArgumentsChannel(
       messenger: FlutterBinaryMessenger
     ) {
@@ -69,10 +71,18 @@ private let secureStorageChannel = "dev.norelease.paperdoll/secure_storage"
       ).setMethodCallHandler { call, result in
         switch call.method {
         case "read":
-          let arguments = UserDefaults.standard.volatileDomain(
-            forName: UserDefaults.argumentDomain
-          )
-          result(arguments.mapValues { "\($0)" })
+          var arguments: [String: String] = [:]
+          let process = ProcessInfo.processInfo.arguments
+          var i = 1  // process[0] is the executable path.
+          while i < process.count - 1 {
+            if process[i].hasPrefix("-") {
+              arguments[String(process[i].dropFirst())] = process[i + 1]
+              i += 2
+            } else {
+              i += 1
+            }
+          }
+          result(arguments)
         default:
           result(FlutterMethodNotImplemented)
         }

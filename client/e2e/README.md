@@ -30,6 +30,9 @@ Before running, check that:
   uses, so the development mail server can stay up.
 - On Android, Chrome has been opened once on the emulator, so it shows no
   first-run screens (needed by `reading_list/save_from_browser`).
+- On iOS, the simulator is an iPhone 18 Pro (402x874 pt):
+  `reading_list/save_from_browser` taps the share sheet at a fixed point. Pass
+  its UDID with `--device` (`xcrun simctl list devices booted`).
 
 ## Running
 
@@ -88,11 +91,10 @@ stops with an error if `SEEDER` or `STATE` is missing or unknown.
   key) and flows (by `id:`) use the same name. To match an id together with
   state, such as `{id: ..., enabled: true}`, wrap it in `MergeSemantics` too.
   `id` and `text` are regular expressions.
-- **Waiting.** `assertVisible` retries for about 7 seconds. Use
-  `extendedWaitUntil` for anything slower, such as the first screen after
-  launch. Check the result of an action where it lands (a list after a refresh,
-  a screen, an email), not a snackbar: snackbars can show before the request has
-  finished.
+- **Waiting.** Use `extendedWaitUntil` with an explicit `timeout` for slow
+  steps, such as the first screen after launch. Check the result of an action
+  where it lands (a list after a refresh, a screen, an email), not a snackbar:
+  snackbars can show before the request has finished.
 - **Emails.** `common/scripts/verification_code.js` reads the verification code
   from the newest email sent to `ADDRESS`, after `COUNT` emails (default 1) have
   arrived there.
