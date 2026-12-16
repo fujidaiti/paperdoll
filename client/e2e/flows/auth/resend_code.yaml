@@ -1,7 +1,7 @@
 appId: dev.norelease.paperdoll
 name: Send another verification code
 env:
-  SEEDER: auth_no_users
+  SEEDER: none
   STATE: fresh
 ---
 - runFlow: ../common/start.yaml

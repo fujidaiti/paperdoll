@@ -1,7 +1,7 @@
 appId: dev.norelease.paperdoll
 name: Sign up for a new account
 env:
-  SEEDER: auth_no_users
+  SEEDER: none
   STATE: fresh
 ---
 - runFlow: ../common/start.yaml

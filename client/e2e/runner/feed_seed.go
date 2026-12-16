@@ -25,18 +25,7 @@ var stubServerAddr = must(url.Parse("http://127.0.0.1:8081"))
 // store it after scraping the article. Without content, the reader shows the
 // live article page in a WebView, which depends on the internet and can open
 // a browser tab over the app when the page navigates by itself.
-func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, _ string) error {
-	if _, err := provisionTestAccount(ctx, db); err != nil {
-		return err
-	}
-
-	var uid int
-	if err := db.QueryRowContext(ctx, `
-		SELECT id FROM users WHERE email = $1
-	`, testAccountEmail).Scan(&uid); err != nil {
-		return err
-	}
-
+func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, uid int, _ string) error {
 	stubHTTP("feeds.bbci.co.uk", "/news/rss.xml", "testdata/bbc_news_rss.xml")
 
 	svc := feed.NewService(db, scraper.NewService(stubServerAddr))
@@ -64,14 +53,10 @@ func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, _ string) error {
 	return nil
 }
 
-// seedFeedSuit_NasaCandidate only provisions the test account and stubs the
-// NASA feed document; the actual subscribe happens through the live UI-driven
+// seedFeedSuit_NasaCandidate only stubs the NASA feed document; the actual subscribe happens through the live UI-driven
 // search-and-subscribe flow during the test, via the session's own API
 // server (wired to the same stub server as its outbound HTTP proxy).
-func seedFeedSuit_NasaCandidate(ctx context.Context, db *sql.DB, _ string) error {
-	if _, err := provisionTestAccount(ctx, db); err != nil {
-		return err
-	}
+func seedFeedSuit_NasaCandidate(context.Context, *sql.DB, int, string) error {
 	stubHTTP("www.nasa.gov", "/news-release/feed/", "testdata/nasa_news_release.xml")
 	return nil
 }

@@ -3,27 +3,14 @@ package main
 import (
 	"context"
 	"database/sql"
-	"time"
 
 	"github.com/fujidaiti/paperdoll/server/feature/readinglist"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
-	"github.com/fujidaiti/paperdoll/server/feature/user"
 )
 
-func seedReadingListSuit_Item(ctx context.Context, db *sql.DB, _ string) error {
-	token, err := provisionTestAccount(ctx, db)
-	if err != nil {
-		return err
-	}
-
-	svc := &user.Service{DB: db, Now: time.Now}
-	uid, err := svc.VerifyAuthToken(ctx, token.Encode())
-	if err != nil {
-		return err
-	}
-
+func seedReadingListSuit_Item(ctx context.Context, db *sql.DB, uid int, _ string) error {
 	var feedID int
-	err = db.QueryRowContext(ctx, `
+	err := db.QueryRowContext(ctx, `
 		INSERT INTO feeds (url, site_url, icon_url, title, description)
 		VALUES ($1, $2, $3, $4, $5)
 		ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
@@ -64,18 +51,7 @@ func seedReadingListSuit_Item(ctx context.Context, db *sql.DB, _ string) error {
 // goroutine, so seeding through it would have to poll for the fetch to finish.
 // The list item itself goes through the real service, which copies the clip's
 // title and description onto it.
-func seedReadingListSuit_WebClip(ctx context.Context, db *sql.DB, _ string) error {
-	token, err := provisionTestAccount(ctx, db)
-	if err != nil {
-		return err
-	}
-
-	svc := &user.Service{DB: db, Now: time.Now}
-	uid, err := svc.VerifyAuthToken(ctx, token.Encode())
-	if err != nil {
-		return err
-	}
-
+func seedReadingListSuit_WebClip(ctx context.Context, db *sql.DB, uid int, _ string) error {
 	clipID, err := insertWebClip(ctx, db)
 	if err != nil {
 		return err
@@ -88,20 +64,9 @@ func seedReadingListSuit_WebClip(ctx context.Context, db *sql.DB, _ string) erro
 
 // seedReadingListSuit_Archived archives one item of each kind, so the reading
 // list is empty and the archived list holds both a feed entry and a web clip.
-func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, _ string) error {
-	token, err := provisionTestAccount(ctx, db)
-	if err != nil {
-		return err
-	}
-
-	svc := &user.Service{DB: db, Now: time.Now}
-	uid, err := svc.VerifyAuthToken(ctx, token.Encode())
-	if err != nil {
-		return err
-	}
-
+func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int, _ string) error {
 	var feedID int
-	err = db.QueryRowContext(ctx, `
+	err := db.QueryRowContext(ctx, `
 		INSERT INTO feeds (url, site_url, icon_url, title, description)
 		VALUES ($1, $2, $3, $4, $5)
 		ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
@@ -152,10 +117,7 @@ func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, _ string) err
 // because the page is fetched twice over that same URL — once by the browser as
 // an ordinary origin request, and once by the API server through the
 // stub-as-proxy when it clips the shared URL.
-func seedReadingListSuit_ShareSheet(ctx context.Context, db *sql.DB, deviceStubHost string) error {
-	if _, err := provisionTestAccount(ctx, db); err != nil {
-		return err
-	}
+func seedReadingListSuit_ShareSheet(_ context.Context, _ *sql.DB, _ int, deviceStubHost string) error {
 	stubHTTP(deviceStubHost, "/clips/shared", "testdata/shared_article.html")
 	return nil
 }

@@ -11,16 +11,16 @@ import (
 	"github.com/fujidaiti/paperdoll/server/itest/testenv"
 )
 
-// seeder fills the DB for a flow and registers the stub rules it needs.
-// deviceStubHost is the stub server's host:port as the device reaches it, for
-// seeders that stub a page the device itself loads.
-type seeder = func(ctx context.Context, db *sql.DB, deviceStubHost string) error
+// seeder fills the DB for a flow and registers the stub rules it needs. The
+// runner creates the test account before every seeder runs, and uid is its
+// user ID. deviceStubHost is the stub server's host:port as the device reaches
+// it, for seeders that stub a page the device itself loads.
+type seeder = func(ctx context.Context, db *sql.DB, uid int, deviceStubHost string) error
 
 var seeders = map[string]seeder{
 	"newspaper_today":          seedNewspaperSuit_Today,
-	"auth_no_users":            seedAuthSuit_NoUsers,
+	"none":                     seedNone,
 	"auth_existing_user":       seedAuthSuit_ExistingUser,
-	"auth_signed_in":           seedAuthSuit_SignedIn,
 	"feed_bbc_news":            seedFeedSuit_BbcNews,
 	"feed_nasa_candidate":      seedFeedSuit_NasaCandidate,
 	"reading_list_item":        seedReadingListSuit_Item,
@@ -34,8 +34,16 @@ const (
 	testAccountPassword = "Police-Repurpose-Atypical-Gravel"
 )
 
-func provisionTestAccount(ctx context.Context, db *sql.DB) (user.Token, error) {
-	return provisionAccount(ctx, db, testAccountEmail, testAccountPassword)
+// provisionTestAccount creates the test account and returns its user ID and
+// an auth token for it.
+func provisionTestAccount(ctx context.Context, db *sql.DB) (int, user.Token, error) {
+	token, err := provisionAccount(ctx, db, testAccountEmail, testAccountPassword)
+	if err != nil {
+		return 0, user.Token{}, err
+	}
+	svc := &user.Service{DB: db, Now: time.Now}
+	uid, err := svc.VerifyAuthToken(ctx, token.Encode())
+	return uid, token, err
 }
 
 func provisionAccount(

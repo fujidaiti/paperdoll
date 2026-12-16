@@ -25,7 +25,6 @@ import (
 	"time"
 
 	"github.com/fujidaiti/paperdoll/server/api"
-	"github.com/fujidaiti/paperdoll/server/feature/user"
 	"github.com/fujidaiti/paperdoll/server/infra"
 	"github.com/fujidaiti/paperdoll/server/itest/testenv"
 	"go.yaml.in/yaml/v3"
@@ -35,10 +34,11 @@ import (
 // a stub HTTP server, see [testenv]), builds and installs the app, and runs
 // each Maestro flow in its own session:
 //
-//  1. seeds the DB with the flow's SEEDER and starts a fresh API server;
-//  2. signs in the test account if the flow's STATE is signedIn;
-//  3. runs `maestro test` on the flow, passing the token as E2E_AUTH_TOKEN;
-//  4. stops the API server and clears the DB, the mailbox and the stub rules.
+//  1. creates the test account, seeds the DB with the flow's SEEDER, and
+//     starts a fresh API server;
+//  2. runs `maestro test` on the flow, passing the test account's token as
+//     E2E_AUTH_TOKEN if the flow's STATE is signedIn;
+//  3. stops the API server and clears the DB, the mailbox and the stub rules.
 //
 // Flows never call the runner. They read emails straight from the mail
 // server's HTTP API, which testenv binds to a fixed port (mailServerAPIPort).
@@ -463,7 +463,11 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	defer func() { _ = apiLog.Close() }()
 
 	defer testenv.TearDown()
-	if err := seeders[f.seeder](ctx, testenv.DB(), opt.profile.deviceStubHost); err != nil {
+	uid, token, err := provisionTestAccount(ctx, testenv.DB())
+	if err != nil {
+		return fmt.Errorf("failed to create the test account: %w", err)
+	}
+	if err := seeders[f.seeder](ctx, testenv.DB(), uid, opt.profile.deviceStubHost); err != nil {
 		return fmt.Errorf("failed to seed the DB with %s: %w", f.seeder, err)
 	}
 
@@ -502,14 +506,10 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 		}
 	}()
 
-	var token string
+	// The app starts signed in as the test account only if it gets the token.
+	var authToken string
 	if f.state == stateSignedIn {
-		svc := &user.Service{DB: testenv.DB(), Now: time.Now}
-		t, err := svc.SignIn(ctx, must(user.ParseEmail(testAccountEmail)), testAccountPassword, "TestDevice/1.0")
-		if err != nil {
-			return fmt.Errorf("failed to sign in the test account (does %s provision it?): %w", f.seeder, err)
-		}
-		token = t.Encode()
+		authToken = token.Encode()
 	}
 
 	maestroLog, err := os.Create(filepath.Join(opt.outDir, "maestro.log"))
@@ -522,7 +522,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 		"--device", opt.device,
 		"--no-ansi",
 		"--test-output-dir", filepath.Join(opt.outDir, "maestro"),
-		"-e", "E2E_AUTH_TOKEN=" + token,
+		"-e", "E2E_AUTH_TOKEN=" + authToken,
 		"-e", "DEVICE_HOST=" + opt.profile.deviceStubHost,
 	}
 	if !opt.reinstallDriver {

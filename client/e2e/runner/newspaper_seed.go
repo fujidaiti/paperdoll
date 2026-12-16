@@ -3,25 +3,11 @@ package main
 import (
 	"context"
 	"database/sql"
-	"time"
-
-	"github.com/fujidaiti/paperdoll/server/feature/user"
 )
 
-func seedNewspaperSuit_Today(ctx context.Context, db *sql.DB, _ string) error {
-	token, err := provisionTestAccount(ctx, db)
-	if err != nil {
-		return err
-	}
-
-	svc := &user.Service{DB: db, Now: time.Now}
-	uid, err := svc.VerifyAuthToken(ctx, token.Encode())
-	if err != nil {
-		return err
-	}
-
+func seedNewspaperSuit_Today(ctx context.Context, db *sql.DB, uid int, _ string) error {
 	var feedID int
-	err = db.QueryRowContext(ctx, `
+	err := db.QueryRowContext(ctx, `
 		INSERT INTO feeds (url, site_url, icon_url, title, description)
 		VALUES ($1, $2, $3, $4, $5)
 		ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
