@@ -1,0 +1,41 @@
+# Opens the stubbed page in Safari and shares it with the app's share
+# extension. Part of reading_list/save_from_browser.yaml.
+#
+# Selects Safari's controls by resource id, because their labels follow the
+# simulator's language.
+appId: dev.norelease.paperdoll
+---
+- openLink:
+    link: http://${DEVICE_HOST}/clips/shared
+    browser: true
+- extendedWaitUntil:
+    visible:
+      id: TabDocument\?.*IsPageLoaded=true.*
+    timeout: 20000
+# Share is in the page menu. A tap on the menu button can be ignored while
+# Safari is still updating its toolbar after the page loads, so tap until the
+# menu opens.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: MoreMenuButton.*
+      - extendedWaitUntil:
+          visible:
+            id: ShareButton
+          timeout: 2000
+- tapOn:
+    id: ShareButton
+# The share sheet runs in another process, and Maestro reports the bounds of
+# its cells relative to the sheet rather than the screen, so a tap on the cell
+# by selector lands above the sheet and closes it. Check that the extension is
+# listed, then tap where its cell is: the fourth app in the first row, on a
+# 402x874 pt screen (iPhone 18 Pro).
+- assertVisible:
+    id: shareCell
+    text: Paperdoll
+- tapOn:
+    point: 82%, 77%
+- extendedWaitUntil:
+    visible: Added to Reading List
+    timeout: 20000

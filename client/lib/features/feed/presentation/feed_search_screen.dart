@@ -65,44 +65,53 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final results = ref.watch(feedSearchControllerProvider);
-    return Scaffold(
-      key: AppDebugKey.feedSearchScreen,
-      appBar: AppBar(title: const Text('Add feed')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(spacingMd),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: AppDebugKey.feedSearchTextField,
-                    controller: _queryController,
-                    keyboardType: TextInputType.url,
-                    decoration: const InputDecoration(
-                      labelText: 'Feed URL',
-                      border: OutlineInputBorder(),
+    return Semantics(
+      identifier: AppDebugKey.feedSearchScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.feedSearchScreen,
+        appBar: AppBar(title: const Text('Add feed')),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(spacingMd),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      identifier: AppDebugKey.feedSearchTextField.value,
+                      child: TextField(
+                        key: AppDebugKey.feedSearchTextField,
+                        controller: _queryController,
+                        keyboardType: TextInputType.url,
+                        decoration: const InputDecoration(
+                          labelText: 'Feed URL',
+                          border: OutlineInputBorder(),
+                        ),
+                        onSubmitted: (_) => unawaited(_search()),
+                      ),
                     ),
-                    onSubmitted: (_) => unawaited(_search()),
                   ),
-                ),
-                const Gap(spacingSm),
-                FilledButton(
-                  key: AppDebugKey.feedSearchButton,
-                  onPressed: () => unawaited(_search()),
-                  child: const Text('Search'),
-                ),
-              ],
+                  const Gap(spacingSm),
+                  Semantics(
+                    identifier: AppDebugKey.feedSearchButton.value,
+                    child: FilledButton(
+                      key: AppDebugKey.feedSearchButton,
+                      onPressed: () => unawaited(_search()),
+                      child: const Text('Search'),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const AppDivider(),
-          Expanded(
-            child: AsyncValueView<List<FeedCandidate>>(
-              value: results,
-              data: _buildResults,
+            const AppDivider(),
+            Expanded(
+              child: AsyncValueView<List<FeedCandidate>>(
+                value: results,
+                data: _buildResults,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -116,11 +125,14 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
       separatorBuilder: (context, index) => const AppDivider(),
       itemBuilder: (context, index) {
         final candidate = candidates[index];
-        return FeedCandidateTile(
-          key: AppDebugKey.feedCandidateTile(candidate.title),
-          candidate: candidate,
-          isSubscribing: _subscribingIndex == index,
-          onSubscribe: () => unawaited(_subscribe(candidate, index)),
+        return Semantics(
+          identifier: AppDebugKey.feedCandidateTile(candidate.title).value,
+          child: FeedCandidateTile(
+            key: AppDebugKey.feedCandidateTile(candidate.title),
+            candidate: candidate,
+            isSubscribing: _subscribingIndex == index,
+            onSubscribe: () => unawaited(_subscribe(candidate, index)),
+          ),
         );
       },
     );

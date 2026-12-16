@@ -9,8 +9,10 @@
         android:name="${applicationName}"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher">
+        <!-- MainActivity, or in the e2e flavor its subclass E2EMainActivity
+             (see build.gradle.kts). -->
         <activity
-            android:name=".MainActivity"
+            android:name="${mainActivity}"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

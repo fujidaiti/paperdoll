@@ -52,48 +52,63 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: AppDebugKey.signInScreen,
-      appBar: AppBar(title: const Text('Sign in')),
-      body: Padding(
-        padding: const EdgeInsets.all(spacingMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TextField(
-              key: AppDebugKey.signInEmailField,
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
+    return Semantics(
+      identifier: AppDebugKey.signInScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.signInScreen,
+        appBar: AppBar(title: const Text('Sign in')),
+        body: Padding(
+          padding: const EdgeInsets.all(spacingMd),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Semantics(
+                identifier: AppDebugKey.signInEmailField.value,
+                child: TextField(
+                  key: AppDebugKey.signInEmailField,
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
               ),
-            ),
-            const Gap(spacingSm),
-            TextField(
-              key: AppDebugKey.signInPasswordField,
-              controller: _passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Password',
-                border: OutlineInputBorder(),
+              const Gap(spacingSm),
+              Semantics(
+                identifier: AppDebugKey.signInPasswordField.value,
+                child: TextField(
+                  key: AppDebugKey.signInPasswordField,
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    border: OutlineInputBorder(),
+                  ),
+                  onSubmitted: (_) => unawaited(_submit()),
+                ),
               ),
-              onSubmitted: (_) => unawaited(_submit()),
-            ),
-            const Gap(spacingMd),
-            FilledButton(
-              key: AppDebugKey.signInSubmitButton,
-              onPressed: _submitting ? null : () => unawaited(_submit()),
-              child: const Text('Sign in'),
-            ),
-            const Gap(spacingSm),
-            TextButton(
-              key: AppDebugKey.signInGoToSignUpButton,
-              onPressed: () => context.goNamed(routeSignUpName),
-              child: const Text("Don't have an account? Sign up"),
-            ),
-          ],
+              const Gap(spacingMd),
+              Semantics(
+                identifier: AppDebugKey.signInSubmitButton.value,
+                child: FilledButton(
+                  key: AppDebugKey.signInSubmitButton,
+                  onPressed: _submitting ? null : () => unawaited(_submit()),
+                  child: const Text('Sign in'),
+                ),
+              ),
+              const Gap(spacingSm),
+              Semantics(
+                identifier: AppDebugKey.signInGoToSignUpButton.value,
+                child: TextButton(
+                  key: AppDebugKey.signInGoToSignUpButton,
+                  onPressed: () => context.goNamed(routeSignUpName),
+                  child: const Text("Don't have an account? Sign up"),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

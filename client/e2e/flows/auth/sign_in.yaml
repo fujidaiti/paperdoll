@@ -1,0 +1,14 @@
+appId: dev.norelease.paperdoll
+name: Sign in to an existing account
+env:
+  SEEDER: auth_existing_user
+  STATE: fresh
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: signInScreen }, timeout: 20000 }
+- tapOn: { id: signInEmailField }
+- inputText: alice@example.com
+- tapOn: { id: signInPasswordField }
+- inputText: Police-Repurpose-Atypical-Gravel
+- tapOn: { id: signInSubmitButton }
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }

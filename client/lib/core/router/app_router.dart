@@ -216,23 +216,29 @@ class const _ScaffoldWithNavBar({
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: navigationShell.goBranch,
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             key: AppDebugKey.todayNavDestination,
             icon: Icon(Icons.article_outlined),
             selectedIcon: Icon(Icons.article),
             label: 'Today',
           ),
-          NavigationDestination(
-            key: AppDebugKey.readingListNavDestination,
-            icon: Icon(Icons.bookmark_outline),
-            selectedIcon: Icon(Icons.bookmark),
-            label: 'Reading list',
+          Semantics(
+            identifier: AppDebugKey.readingListNavDestination.value,
+            child: const NavigationDestination(
+              key: AppDebugKey.readingListNavDestination,
+              icon: Icon(Icons.bookmark_outline),
+              selectedIcon: Icon(Icons.bookmark),
+              label: 'Reading list',
+            ),
           ),
-          NavigationDestination(
-            key: AppDebugKey.feedsNavDestination,
-            icon: Icon(Icons.rss_feed),
-            label: 'Feeds',
+          Semantics(
+            identifier: AppDebugKey.feedsNavDestination.value,
+            child: const NavigationDestination(
+              key: AppDebugKey.feedsNavDestination,
+              icon: Icon(Icons.rss_feed),
+              label: 'Feeds',
+            ),
           ),
         ],
       ),

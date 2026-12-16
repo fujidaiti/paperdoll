@@ -1,0 +1,37 @@
+# Opens the stubbed page in Chrome and shares it with the app's share screen
+# (SaveWebClipActivity). Part of reading_list/save_from_browser.yaml.
+appId: dev.norelease.paperdoll
+---
+- openLink:
+    link: http://${DEVICE_HOST}/clips/shared
+    browser: true
+# Wait on the URL bar rather than the page text: Chrome builds the
+# accessibility tree for web contents lazily. Match only the start of its text:
+# for a plain-HTTP page, newer Chrome versions append a security note.
+- extendedWaitUntil:
+    visible:
+      id: com.android.chrome:id/url_bar
+      text: ${DEVICE_HOST}/clips/shared.*
+    timeout: 20000
+# For about a second after Chrome comes to the front, it ignores taps on the
+# menu button, and no view state shows when that period ends. Therefore, tap
+# again while the menu has not opened.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          id: com.android.chrome:id/menu_button
+      - extendedWaitUntil:
+          visible:
+            text: Share.*
+          timeout: 2000
+# The menu item's label ends with an ellipsis ("Share…").
+- tapOn: Share.*
+# The Sharesheet opens collapsed, showing only its top row. Drag it up so that
+# the full app list is shown.
+- swipe:
+    start: 50%, 55%
+    end: 50%, 15%
+# SaveWebClipActivity's android:label, not the app name.
+- tapOn: Save to Reading List
+- assertVisible: Added to Reading List

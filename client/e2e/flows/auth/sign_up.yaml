@@ -1,0 +1,23 @@
+appId: dev.norelease.paperdoll
+name: Sign up for a new account
+env:
+  SEEDER: auth_no_users
+  STATE: fresh
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: signInScreen }, timeout: 20000 }
+- tapOn: { id: signInGoToSignUpButton }
+- tapOn: { id: signUpEmailField }
+- inputText: newuser@example.com
+- tapOn: { id: signUpPasswordField }
+- inputText: New-User-Account-Password
+- tapOn: { id: signUpSubmitButton }
+- assertVisible: { id: verifyEmailScreen }
+- runScript:
+    file: ../common/scripts/verification_code.js
+    env:
+      ADDRESS: newuser@example.com
+- tapOn: { id: verifyEmailCodeField }
+- inputText: ${output.code}
+- tapOn: { id: verifyEmailSubmitButton }
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }

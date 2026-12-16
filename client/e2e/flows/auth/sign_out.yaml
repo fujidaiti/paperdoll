@@ -1,0 +1,12 @@
+appId: dev.norelease.paperdoll
+name: Sign out ends the session
+env:
+  SEEDER: auth_signed_in
+  STATE: signedIn
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: settingsButton }
+- assertVisible: { id: settingsScreen }
+- tapOn: { id: signOutButton }
+- assertVisible: { id: signInScreen }

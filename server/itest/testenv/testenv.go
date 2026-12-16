@@ -3,7 +3,6 @@ package testenv
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -11,7 +10,6 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
-	"net/url"
 	"os"
 	"path/filepath"
 	"time"
@@ -38,6 +36,11 @@ type LaunchOption struct {
 	// The host port the SMTP listener is bound to.
 	// Required when [LaunchOption.EnableMailServer] is true.
 	MailServerSMTPPort string
+
+	// The host port the mail server's HTTP API is bound to. If empty, Docker
+	// picks a free port. Set it when a client outside this process, such as
+	// an E2E test script, needs a fixed address to read emails from.
+	MailServerAPIPort string
 }
 
 // SetUp initializes a test container and migrate the database.
@@ -50,7 +53,7 @@ func SetUp(ctx context.Context, stubAddr string, opt LaunchOption) error {
 		return err
 	}
 	if opt.EnableMailServer {
-		if err := startMailServer(ctx, opt.MailServerHost, opt.MailServerSMTPPort); err != nil {
+		if err := startMailServer(ctx, opt.MailServerHost, opt.MailServerSMTPPort, opt.MailServerAPIPort); err != nil {
 			return err
 		}
 	}
@@ -156,8 +159,9 @@ type mailServerInstance struct {
 
 var mailServer *mailServerInstance
 
-// startMailServer launches a Mailpit server container and binds its SMTP listener to host:port.
-func startMailServer(ctx context.Context, host netip.Addr, port string) error {
+// startMailServer launches a Mailpit server container and binds its SMTP listener
+// to host:smtpPort, and its HTTP API to host:apiPort (any free port if apiPort is empty).
+func startMailServer(ctx context.Context, host netip.Addr, smtpPort, apiPort string) error {
 	if mailServer != nil {
 		return fmt.Errorf("mail server is already running")
 	}
@@ -165,7 +169,7 @@ func startMailServer(ctx context.Context, host netip.Addr, port string) error {
 	if !host.IsValid() {
 		return errors.New("LaunchOption.SMTPServerHost is required to start the mail server")
 	}
-	if port == "" {
+	if smtpPort == "" {
 		return errors.New("LaunchOption.SMTPServerPort is required to start the mail server")
 	}
 
@@ -173,7 +177,8 @@ func startMailServer(ctx context.Context, host netip.Addr, port string) error {
 		testcontainers.WithExposedPorts("1025/tcp", "8025/tcp"),
 		testcontainers.WithHostConfigModifier(func(hc *container.HostConfig) {
 			hc.PortBindings = network.PortMap{
-				network.MustParsePort("1025/tcp"): {{HostIP: host, HostPort: port}},
+				network.MustParsePort("1025/tcp"): {{HostIP: host, HostPort: smtpPort}},
+				network.MustParsePort("8025/tcp"): {{HostIP: host, HostPort: apiPort}},
 			}
 		}),
 		testcontainers.WithWaitStrategy(
@@ -191,67 +196,6 @@ func startMailServer(ctx context.Context, host netip.Addr, port string) error {
 
 	mailServer = &mailServerInstance{ctn, apiURL}
 	return nil
-}
-
-// FindLastEmailTo returns the body of the most recent email the mail server has received for addr.
-func FindLastEmailTo(ctx context.Context, addr string) (string, error) {
-	if mailServer == nil {
-		return "", errors.New("the mail server is not running")
-	}
-
-	// Search results are sorted by received date, newest first.
-	query := url.QueryEscape(fmt.Sprintf(`to:"%s"`, addr))
-	var found struct {
-		Messages []struct{ ID string } `json:"messages"`
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet,
-		fmt.Sprintf("%s/api/v1/search?limit=1&query=%s", mailServer.apiURL, query), nil)
-	if err != nil {
-		return "", fmt.Errorf("failed to search the mailbox: %w", err)
-	}
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("failed to search the mailbox: %w", err)
-	}
-	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(res.Body)
-		return "", fmt.Errorf("failed to search the mailbox: unexpected status %d: %s", res.StatusCode, body)
-	}
-	if err := json.NewDecoder(res.Body).Decode(&found); err != nil {
-		return "", fmt.Errorf("failed to search the mailbox: %w", err)
-	}
-	if len(found.Messages) == 0 {
-		return "", fmt.Errorf("no email found for %s", addr)
-	}
-
-	id := found.Messages[0].ID
-	var email struct {
-		HTML string
-		Text string
-	}
-	req, err = http.NewRequestWithContext(ctx, http.MethodGet,
-		fmt.Sprintf("%s/api/v1/message/%s", mailServer.apiURL, url.PathEscape(id)), nil)
-	if err != nil {
-		return "", fmt.Errorf("failed to read the email %s: %w", id, err)
-	}
-	res, err = http.DefaultClient.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("failed to read the email %s: %w", id, err)
-	}
-	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(res.Body)
-		return "", fmt.Errorf("failed to read the email %s: unexpected status %d: %s", id, res.StatusCode, body)
-	}
-	if err := json.NewDecoder(res.Body).Decode(&email); err != nil {
-		return "", fmt.Errorf("failed to read the email %s: %w", id, err)
-	}
-	// Emails sent as text/html leave Text empty, and vice versa.
-	if email.HTML != "" {
-		return email.HTML, nil
-	}
-	return email.Text, nil
 }
 
 // clearMailbox deletes every email the mail server has stored.

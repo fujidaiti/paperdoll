@@ -33,9 +33,6 @@ fun resolveSigningProperty(key: String): String {
 }
 
 dependencies {
-    // Patrol: https://patrol.leancode.co/documentation
-    androidTestUtil("androidx.test:orchestrator:1.5.1")
-
     // Jetpack Compose (share sheet activity UI). BOM pins all androidx.compose.* versions.
     val composeBom = platform("androidx.compose:compose-bom:2026.06.00")
     implementation(composeBom)
@@ -70,9 +67,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // Patrol: https://patrol.leancode.co/documentation
-        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
-        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        // The launcher activity's class. See the e2e flavor.
+        manifestPlaceholders["mainActivity"] = ".MainActivity"
     }
 
     // Each flavor reads its build-time variables from ../.env.<flavor>.json.
@@ -80,12 +76,12 @@ android {
     productFlavors {
         create("stg") { dimension = "env" }
         create("dev") { dimension = "env" }
-        create("e2e") { dimension = "env" }
-    }
-
-    // Patrol: https://patrol.leancode.co/documentation
-    testOptions {
-        execution = "ANDROIDX_TEST_ORCHESTRATOR"
+        create("e2e") {
+            dimension = "env"
+            // A subclass of MainActivity in src/e2e/ that passes the e2e tests'
+            // launch arguments to the app, so that other flavors don't contain it.
+            manifestPlaceholders["mainActivity"] = ".E2EMainActivity"
+        }
     }
 
     signingConfigs {
