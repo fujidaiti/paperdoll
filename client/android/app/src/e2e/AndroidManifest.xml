@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Permit cleartext HTTP to the e2e runner's API server, in every build
+         type: the share activity reaches it over plain HTTP, and the runner
+         builds the app in profile mode by default. -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

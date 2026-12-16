@@ -1,0 +1,27 @@
+appId: dev.norelease.paperdoll
+name: Archive a reading list item from the reader
+env:
+  SEEDER: reading_list_item
+  STATE: signedIn
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: readingListNavDestination }
+- assertVisible: { id: readingListScreen }
+- tapOn: { id: "readingList:Hello there" }
+- assertVisible: { id: feedEntryReaderScreen }
+- tapOn: { id: feedEntryReaderArchiveButton }
+- assertVisible: { id: feedEntryReaderArchivedBanner }
+# The banner shows before the request finishes. The button is enabled again
+# once it has.
+- extendedWaitUntil:
+    visible: { id: feedEntryReaderArchiveButton, enabled: true }
+    timeout: 20000
+- runFlow: ../common/go_back.yaml
+- assertVisible: { id: readingListScreen }
+# Refresh the list and check that the item disappears from it.
+- swipe: { from: { id: readingListScreen }, direction: DOWN }
+- assertVisible: Your reading list is empty.
+- tapOn: { id: archivedButton }
+- assertVisible: { id: archivedReadingListScreen }
+- assertVisible: { id: "readingList:Hello there" }

@@ -1,0 +1,10 @@
+# Resets the device and launches the app with the test arguments. Every flow
+# runs this first. This is the only place that resets the device.
+appId: dev.norelease.paperdoll
+---
+- launchApp:
+    clearState: true # Android: pm clear. iOS: reinstalls the app.
+    clearKeychain: true # iOS only. The auth token lives in the Keychain.
+    arguments:
+      # From the runner: a bearer token if the flow's STATE is signedIn, else ''.
+      e2eAuthToken: ${E2E_AUTH_TOKEN}

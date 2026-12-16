@@ -1,0 +1,11 @@
+appId: dev.norelease.paperdoll
+name: Check today's issue and read a story
+env:
+  SEEDER: newspaper_today
+  STATE: signedIn
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: "story:Hello there" }
+- assertVisible: { id: feedEntryReaderScreen }
+- assertVisible: { id: "readerTitle:Hello there" }
