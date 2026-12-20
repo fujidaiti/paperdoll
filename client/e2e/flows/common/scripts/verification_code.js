@@ -3,12 +3,11 @@
 //
 // It reads the emails from the mail server's HTTP API, which the runner binds
 // to localhost:8026, and empties after each flow.
-const api = 'http://localhost:8026/api/v1';
-const expected = typeof COUNT === 'undefined' ? 1 : Number(COUNT);
+const api = "http://localhost:8026/api/v1";
+const expected = typeof COUNT === "undefined" ? 1 : Number(COUNT);
 const query = encodeURIComponent(`to:"${ADDRESS}"`);
 
-// Maestro's JavaScript has no sleep, so poll until the email arrives. Each
-// request is local and takes a few milliseconds.
+// Maestro's JavaScript has no sleep, so poll until the email arrives.
 const deadline = Date.now() + 30000;
 let messages;
 while (true) {
@@ -38,6 +37,8 @@ const body = email.HTML || email.Text;
 // fails here instead of yielding a wrong code.
 const codes = body.match(/\b\d{6}\b/g) || [];
 if (codes.length !== 1) {
-  throw new Error(`expected one 6-digit number in the email, found ${codes.length}: ${body}`);
+  throw new Error(
+    `expected one 6-digit number in the email, found ${codes.length}: ${body}`,
+  );
 }
 output.code = codes[0];

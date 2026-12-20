@@ -20,8 +20,7 @@ class E2EMainActivity : MainActivity() {
             when (call.method) {
                 "read" -> {
                     val extras = intent.extras
-                    @Suppress("DEPRECATION") // Bundle.get: the extras' types are not known in advance.
-                    val arguments = extras?.keySet()?.associateWith { extras.get(it)?.toString() ?: "" }
+                    val arguments = extras?.keySet()?.associateWith { extras.getString(it) ?: "" }
                     result.success(arguments ?: emptyMap<String, String>())
                 }
 

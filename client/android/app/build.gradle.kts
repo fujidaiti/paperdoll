@@ -67,19 +67,16 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // The launcher activity's class. See the e2e flavor.
+        // The launcher activity's class.
         manifestPlaceholders["mainActivity"] = ".MainActivity"
     }
 
-    // Each flavor reads its build-time variables from ../.env.<flavor>.json.
     flavorDimensions += "env"
     productFlavors {
         create("stg") { dimension = "env" }
         create("dev") { dimension = "env" }
         create("e2e") {
             dimension = "env"
-            // A subclass of MainActivity in src/e2e/ that passes the e2e tests'
-            // launch arguments to the app, so that other flavors don't contain it.
             manifestPlaceholders["mainActivity"] = ".E2EMainActivity"
         }
     }
