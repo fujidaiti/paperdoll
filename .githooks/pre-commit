@@ -21,8 +21,8 @@ if [ -n "$dart_files" ]; then
   git add -- $dart_files
 fi
 
-# Format staged JSON, YAML, and Markdown files with prettier and include the results in this commit.
-prettier_files=$(git diff --cached --name-only --diff-filter=ACM -- '*.json' '*.yaml' '*.yml' '*.md')
+# Format staged JavaScript, JSON, YAML, and Markdown files with prettier and include the results in this commit.
+prettier_files=$(git diff --cached --name-only --diff-filter=ACM -- '*.js' '*.json' '*.yaml' '*.yml' '*.md')
 
 if [ -n "$prettier_files" ]; then
   npx prettier -w $prettier_files
