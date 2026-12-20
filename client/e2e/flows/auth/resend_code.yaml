@@ -23,7 +23,7 @@ env:
     file: ../common/scripts/verification_code.js
     env:
       ADDRESS: newuser@example.com
-      COUNT: 2
+      NTH: 2
 - tapOn: { id: verifyEmailCodeField }
 - inputText: ${output.code}
 - tapOn: { id: verifyEmailSubmitButton }

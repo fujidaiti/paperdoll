@@ -1,10 +1,10 @@
-// Outputs, as output.code, the 6-digit verification code in the newest email
-// sent to ADDRESS, after waiting until COUNT emails (default 1) have arrived.
+// Outputs, as output.code, the 6-digit verification code in the NTH email
+// (default 1) sent to ADDRESS, waiting until it arrives.
 //
 // It reads the emails from the mail server's HTTP API, which the runner binds
 // to localhost:8026, and empties after each flow.
 const api = "http://localhost:8026/api/v1";
-const expected = typeof COUNT === "undefined" ? 1 : Number(COUNT);
+const nth = typeof NTH === "undefined" ? 1 : Number(NTH);
 const query = encodeURIComponent(`to:"${ADDRESS}"`);
 
 // Maestro's JavaScript has no sleep, so poll until the email arrives.
@@ -17,17 +17,17 @@ while (true) {
   }
   // Newest first.
   messages = json(res.body).messages;
-  if (messages.length >= expected) {
+  if (messages.length >= nth) {
     break;
   }
   if (Date.now() > deadline) {
     throw new Error(
-      `expected ${expected} emails to ${ADDRESS} within 30 s, got ${messages.length}`,
+      `expected ${nth} emails to ${ADDRESS} within 30 s, got ${messages.length}`,
     );
   }
 }
 
-const res = http.get(`${api}/message/${messages[0].ID}`);
+const res = http.get(`${api}/message/${messages[messages.length - nth].ID}`);
 if (!res.ok) {
   throw new Error(`failed to read the email (${res.status}): ${res.body}`);
 }
