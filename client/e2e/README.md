@@ -8,8 +8,8 @@ the widget tests in `client/test/`, nothing is stubbed inside the app.
   mail server and the stub HTTP server, builds and installs the app, and runs
   each flow in a fresh session (see the doc comment in `runner/main.go`).
 - `flows/` holds the Maestro flows. `flows/common/` holds subflows that flows
-  share, and is never run on its own. `flows/scripts/` holds the JavaScript that
-  flows run with `runScript`.
+  share, and is never run on its own. JavaScript that flows run with `runScript`
+  is in a `scripts/` directory next to them.
 - `main.dart` is the app's entry point in the e2e build. It writes the auth
   token a flow passes as a launch argument, then starts the app as
   `lib/main.dart` does.
@@ -97,7 +97,7 @@ stops with an error if `SEEDER` or `STATE` is missing or unknown.
   steps, such as the first screen after launch. Check the result of an action
   where it lands (a list after a refresh, a screen, an email), not a snackbar:
   snackbars can show before the request has finished.
-- **Emails.** `scripts/read_mail_otp.js` reads the verification code from the
-  `NTH` email (default 1) sent to `ADDRESS`, waiting until it arrives.
+- **Emails.** `auth/scripts/read_mail_otp.js` reads the verification code from
+  the `NTH` email (default 1) sent to `ADDRESS`, waiting until it arrives.
 - **Going back.** Use `runFlow: ../common/go_back.yaml`, which taps the app
   bar's back button. Maestro's `back` works only on Android.
