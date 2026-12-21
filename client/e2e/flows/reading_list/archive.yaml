@@ -17,7 +17,7 @@ env:
 - extendedWaitUntil:
     visible: { id: feedEntryReaderArchiveButton, enabled: true }
     timeout: 20000
-- runFlow: ../common/go_back.yaml
+- tapOn: Back
 - assertVisible: { id: readingListScreen }
 # Refresh the list and check that the item disappears from it.
 - swipe: { from: { id: readingListScreen }, direction: DOWN }

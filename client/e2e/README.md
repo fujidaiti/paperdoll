@@ -99,5 +99,5 @@ stops with an error if `SEEDER` or `STATE` is missing or unknown.
   snackbars can show before the request has finished.
 - **Emails.** `auth/scripts/read_mail_otp.js` reads the verification code from
   the `NTH` email (default 1) sent to `ADDRESS`, waiting until it arrives.
-- **Going back.** Use `runFlow: ../common/go_back.yaml`, which taps the app
-  bar's back button. Maestro's `back` works only on Android.
+- **Going back.** Use `tapOn: Back`, which taps the app bar's back button.
+  Maestro's `back` works only on Android.

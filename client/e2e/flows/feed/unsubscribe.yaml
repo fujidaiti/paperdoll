@@ -16,7 +16,7 @@ env:
     centerElement: true
 - tapOn: { id: feedDetailMenuButton }
 - tapOn: { id: unsubscribeMenuItem }
-- runFlow: ../common/go_back.yaml
+- tapOn: Back
 - assertVisible: { id: feedsScreen }
 # Refresh until the feed disappears from the list. The unsubscribe request may
 # still be in flight at the first refresh.

@@ -23,7 +23,7 @@ env:
     timeout: 20000
 # The reader covers the nav bar (it's pushed on the root navigator), so leave
 # it first.
-- runFlow: ../common/go_back.yaml
+- tapOn: Back
 - tapOn: { id: readingListNavDestination }
 - assertVisible: { id: readingListScreen }
 # Refresh the list and check that the entry is in it.
