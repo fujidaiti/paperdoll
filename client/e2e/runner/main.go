@@ -252,8 +252,9 @@ const (
 // selectFlows returns the flows that patterns select, in path order, with
 // their headers read and validated. Each pattern is a flow file, a directory,
 // or a glob in which "**" matches any number of directories. Directories and
-// globs leave out flows/common, which holds subflows. Without patterns, every
-// flow is selected.
+// globs leave out subflows: flows/common, which holds subflows that several
+// flows share, and every subflows directory, which holds subflows of the flows
+// next to it. Without patterns, every flow is selected.
 //
 // It fails, before anything is started, if a selected flow's header lacks
 // SEEDER or STATE or names a value the runner doesn't know.
@@ -281,7 +282,8 @@ func selectFlows(patterns []string) ([]flow, error) {
 				return nil, err
 			}
 			matches = slices.DeleteFunc(matches, func(m string) bool {
-				return strings.HasPrefix(m, commonDir)
+				return strings.HasPrefix(m, commonDir) ||
+					slices.Contains(strings.Split(filepath.Dir(m), string(filepath.Separator)), "subflows")
 			})
 		}
 		if len(matches) == 0 {

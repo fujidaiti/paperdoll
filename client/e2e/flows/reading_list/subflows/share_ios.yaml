@@ -1,5 +1,5 @@
 # Opens the stubbed page in Safari and shares it with the app's share
-# extension. Part of reading_list/save_from_browser.yaml.
+# extension.
 #
 # Selects Safari's controls by resource id, because their labels follow the
 # simulator's language.
@@ -28,14 +28,15 @@ appId: dev.norelease.paperdoll
     id: ShareButton
 # The share sheet runs in another process, and Maestro reports the bounds of
 # its cells relative to the sheet rather than the screen, so a tap on the cell
-# by selector lands above the sheet and closes it. Check that the extension is
-# listed, then tap where its cell is: the fourth app in the first row, on a
-# 402x874 pt screen (iPhone 18 Pro).
+# by selector lands above the sheet and closes it. The sheet's own bounds are
+# correct, so check that the extension is listed, then tap its cell at a point
+# relative to the sheet: the fourth app in the first row.
 - assertVisible:
     id: shareCell
     text: Paperdoll
 - tapOn:
-    point: 82%, 77%
+    id: ShareSheet.RemoteContainerView
+    point: 84%, 49%
 - extendedWaitUntil:
     visible: Added to Reading List
     timeout: 20000

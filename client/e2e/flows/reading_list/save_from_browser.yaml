@@ -8,10 +8,10 @@ env:
 - extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
 - runFlow:
     when: { platform: Android }
-    file: ../common/share_android.yaml
+    file: subflows/share_android.yaml
 - runFlow:
     when: { platform: iOS }
-    file: ../common/share_ios.yaml
+    file: subflows/share_ios.yaml
 # Bring the app back to the front. Without stopApp, launchApp would restart it.
 - launchApp: { stopApp: false }
 - tapOn: { id: readingListNavDestination }

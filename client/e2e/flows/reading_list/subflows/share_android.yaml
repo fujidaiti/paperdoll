@@ -1,5 +1,4 @@
-# Opens the stubbed page in Chrome and shares it with the app's share screen
-# (SaveWebClipActivity). Part of reading_list/save_from_browser.yaml.
+# Opens the stubbed page in Chrome and shares it with the app.
 appId: dev.norelease.paperdoll
 ---
 - openLink:
@@ -32,6 +31,6 @@ appId: dev.norelease.paperdoll
 - swipe:
     start: 50%, 55%
     end: 50%, 15%
-# SaveWebClipActivity's android:label, not the app name.
+# The app's share target is listed under this label, not the app name.
 - tapOn: Save to Reading List
 - assertVisible: Added to Reading List

@@ -7,9 +7,10 @@ the widget tests in `client/test/`, nothing is stubbed inside the app.
 - `runner/` is the Go runner, the suite's entry point. It owns the test DB, the
   mail server and the stub HTTP server, builds and installs the app, and runs
   each flow in a fresh session (see the doc comment in `runner/main.go`).
-- `flows/` holds the Maestro flows. `flows/common/` holds subflows that other
-  flows run, and is never run on its own. JavaScript that flows run with
-  `runScript` is in a `scripts/` directory next to them.
+- `flows/` holds the Maestro flows. `flows/common/` holds subflows that several
+  flows run. A subflow that only one flow runs is in a `subflows/` directory
+  next to that flow. Subflows are never run on their own. JavaScript that flows
+  run with `runScript` is in a `scripts/` directory next to them.
 - `main.dart` is the app's entry point in the e2e build. It writes the auth
   token a flow passes as a launch argument, then starts the app as
   `lib/main.dart` does.
@@ -31,9 +32,10 @@ Before running, check that:
   uses, so the development mail server can stay up.
 - On Android, Chrome has been opened once on the emulator, so it shows no
   first-run screens (needed by `reading_list/save_from_browser`).
-- On iOS, the simulator is an iPhone 18 Pro (402x874 pt):
-  `reading_list/save_from_browser` taps the share sheet at a fixed point. Pass
-  its UDID with `--device` (`xcrun simctl list devices booted`).
+- On iOS, pass the simulator's UDID with `--device`
+  (`xcrun simctl list devices booted`). `reading_list/save_from_browser` taps
+  the app's cell at a fixed point in the share sheet, which is tested on an
+  iPhone 18 Pro and an iPhone SE (3rd generation).
 
 ## Running
 
