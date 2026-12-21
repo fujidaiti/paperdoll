@@ -1,16 +1,4 @@
 <!DOCTYPE html>
-<!--
-  The page the share-sheet E2E test opens in Chrome and shares with
-  SaveWebClipActivity. It is fetched twice: once by Chrome as an ordinary page,
-  and once by the API server through the stub-as-proxy when it clips the URL.
-
-  The <title> is deliberately the same value in both roles. Chrome passes it as
-  EXTRA_SUBJECT, which the activity sends as the placeholder title, and the
-  server's readability pass later overwrites that placeholder with the title it
-  extracts from this same markup. Keeping them identical means the reading list
-  row reads the same before and after the background fetch lands, so the test
-  can assert on it without racing.
--->
 <html>
   <head>
     <title>Shared from the browser</title>

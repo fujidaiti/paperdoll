@@ -19,23 +19,22 @@ the widget tests in `client/test/`, nothing is stubbed inside the app.
 
 Before running, check that:
 
-- A device is running: `fvm flutter devices`. On Android, the runner uses
-  `emulator-5554` unless `--device` says otherwise.
+- A device is running: `fvm flutter devices`.
 - Docker is running (the test DB and a mail server run in containers via
   testcontainers): `docker info > /dev/null 2>&1 && echo "docker is running"`
 - Maestro is installed: `maestro --version`. The runner is tested with Maestro
-  **2.13.0**. It relies on `maestro test --no-reinstall-driver`, which isn't in
-  Maestro's CLI reference, so check that option after upgrading.
+  **2.13.0**. It relies on `maestro test --no-reinstall-driver`, which is listed
+  only in `maestro test --help`, so check that option after upgrading.
 - Nothing else is bound to these host ports: 1026 (mail server, SMTP), 8026
   (mail server, HTTP API, read by flow scripts), 8080 (API server) and 8081
   (stub HTTP server). 1026 and 8026 are one above the ports `docker-compose.yml`
   uses, so the development mail server can stay up.
 - On Android, Chrome has been opened once on the emulator, so it shows no
   first-run screens (needed by `reading_list/save_from_browser`).
-- On iOS, pass the simulator's UDID with `--device`
-  (`xcrun simctl list devices booted`). `reading_list/save_from_browser` taps
-  the app's cell at a fixed point in the share sheet, which is tested on an
-  iPhone 18 Pro and an iPhone SE (3rd generation).
+- On iOS, `reading_list/save_from_browser` taps the app's cell at a fixed point
+  in the share sheet, which is tested on an iPhone 18 Pro and an iPhone SE (3rd
+  generation). Find the simulator's UDID for `--device` with
+  `xcrun simctl list devices booted`.
 
 ## Running
 
@@ -60,12 +59,12 @@ A flow can't be run with `maestro test` directly: the runner seeds the DB,
 starts the API server, and passes `E2E_AUTH_TOKEN` and `DEVICE_HOST` to the
 flow.
 
-The runner prints one line per flow (pass or fail, duration) and exits non-zero
-if any flow failed. A failed flow doesn't stop the run. Each flow's Maestro
-output (`maestro.log`, plus screenshots of failures under `maestro/`) and the
-API server's request log (`api.log`) are kept in `build/results/<flow>/` (for
-example, `build/results/auth/sign_out/` for `flows/auth/sign_out.yaml`), which
-the next run replaces.
+At the end, the runner prints a summary with one line per flow (pass or fail,
+duration), and exits non-zero if any flow failed. A failed flow doesn't stop the
+run. Each flow's Maestro output (`maestro.log`, plus screenshots of failures
+under `maestro/`) and the API server's request log (`api.log`) are kept in
+`build/results/<flow>/` (for example, `build/results/auth/sign_out/` for
+`flows/auth/sign_out.yaml`), which the next run replaces.
 
 ## Writing a flow
 
@@ -96,7 +95,8 @@ stops with an error if `SEEDER` or `STATE` is missing or unknown.
   in `Semantics(identifier: AppDebugKey.<name>.value, ...)`, so widget tests (by
   key) and flows (by `id:`) use the same name. To match an id together with
   state, such as `{id: ..., enabled: true}`, wrap it in `MergeSemantics` too.
-  `id` and `text` are regular expressions.
+  Escape regular expression characters in titles used in ids, such as
+  `readingList:<title>`.
 - **Waiting.** Use `extendedWaitUntil` with an explicit `timeout` for slow
   steps, such as the first screen after launch. Check the result of an action
   where it lands (a list after a refresh, a screen, an email), not a snackbar:

@@ -13,8 +13,6 @@ import (
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
 )
 
-var stubServerAddr = must(url.Parse("http://127.0.0.1:8081"))
-
 // seedFeedSuit_BbcNews subscribes the test account to BBC News through the
 // real [feed.Service.Subscribe] (fetching the fixture via the stub HTTP
 // server, same as the API server does) rather than inserting feeds/

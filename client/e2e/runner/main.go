@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -92,6 +93,8 @@ const (
 	// without updating flows/auth/scripts/read_mail_otp.js.
 	mailServerAPIPort = "8026"
 )
+
+var stubServerAddr = must(url.Parse("http://" + stubServerHostAddr))
 
 // Directories of the runner itself, of client/e2e and of client. They are
 // derived from this source file's path, so the runner finds its files (test
@@ -311,7 +314,7 @@ func selectFlows(patterns []string) ([]flow, error) {
 		var header struct {
 			Env map[string]string `yaml:"env"`
 		}
-		if err := yaml.NewDecoder(strings.NewReader(string(data))).Decode(&header); err != nil {
+		if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&header); err != nil {
 			errs = append(errs, fmt.Errorf("%s: failed to read the header: %w", f.name, err))
 			continue
 		}
@@ -345,8 +348,9 @@ func selectFlows(patterns []string) ([]flow, error) {
 // matches any number of directories and other segments follow [path.Match].
 func glob(pattern string) ([]string, error) {
 	segments := strings.Split(filepath.ToSlash(pattern), "/")
-	// Walk from the longest leading part without wildcards.
-	root := "/"
+	// Walk from the longest leading part without wildcards, or from the whole
+	// pattern if it has none, so a path that does not exist matches nothing.
+	root := filepath.ToSlash(pattern)
 	for i, s := range segments {
 		if strings.ContainsAny(s, `*?[\`) {
 			root = "/" + path.Join(segments[:i]...)
@@ -476,7 +480,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 
 	srv := api.NewServer(
 		testenv.DB(),
-		must(url.Parse("http://"+stubServerHostAddr)),
+		stubServerAddr,
 		&infra.DebugSMTPClient{
 			From: "e2e-runner@paperdoll.test",
 			Host: mailServerHost,
