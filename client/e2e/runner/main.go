@@ -89,7 +89,7 @@ const (
 	mailServerHost     = "127.0.0.1"
 	mailServerSMTPPort = "1026"
 	// Flow scripts read emails from http://localhost:8026, so this must not change
-	// without updating flows/common/scripts/verification_code.js.
+	// without updating flows/common/scripts/read_mail_otp.js.
 	mailServerAPIPort = "8026"
 )
 

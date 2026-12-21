@@ -96,7 +96,7 @@ stops with an error if `SEEDER` or `STATE` is missing or unknown.
   steps, such as the first screen after launch. Check the result of an action
   where it lands (a list after a refresh, a screen, an email), not a snackbar:
   snackbars can show before the request has finished.
-- **Emails.** `common/scripts/verification_code.js` reads the verification code
-  from the `NTH` email (default 1) sent to `ADDRESS`, waiting until it arrives.
+- **Emails.** `common/scripts/read_mail_otp.js` reads the verification code from
+  the `NTH` email (default 1) sent to `ADDRESS`, waiting until it arrives.
 - **Going back.** Use `runFlow: ../common/go_back.yaml`, which taps the app
   bar's back button. Maestro's `back` works only on Android.

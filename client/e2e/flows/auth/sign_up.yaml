@@ -14,7 +14,7 @@ env:
 - tapOn: { id: signUpSubmitButton }
 - assertVisible: { id: verifyEmailScreen }
 - runScript:
-    file: ../common/scripts/verification_code.js
+    file: ../common/scripts/read_mail_otp.js
     env:
       ADDRESS: newuser@example.com
 - tapOn: { id: verifyEmailCodeField }
