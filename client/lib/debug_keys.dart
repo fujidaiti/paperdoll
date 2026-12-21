@@ -2,9 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// Names of the widgets that tests target.
 ///
-/// Widget tests find a widget by its key. Maestro flows can't see keys, so a
-/// widget that a flow targets is also wrapped in `Semantics(identifier: ...)`
-/// with the key's string as the identifier: `AppDebugKey.signInScreen.value`.
+/// See client/e2e/README.md for how Maestro flows target them.
 // Intentional namespace class — Dart has no dedicated namespace syntax.
 // ignore: avoid_classes_with_only_static_members
 abstract final class AppDebugKey {

@@ -7,9 +7,9 @@ the widget tests in `client/test/`, nothing is stubbed inside the app.
 - `runner/` is the Go runner, the suite's entry point. It owns the test DB, the
   mail server and the stub HTTP server, builds and installs the app, and runs
   each flow in a fresh session (see the doc comment in `runner/main.go`).
-- `flows/` holds the Maestro flows. `flows/common/` holds subflows that flows
-  share, and is never run on its own. JavaScript that flows run with `runScript`
-  is in a `scripts/` directory next to them.
+- `flows/` holds the Maestro flows. `flows/common/` holds subflows that other
+  flows run, and is never run on its own. JavaScript that flows run with
+  `runScript` is in a `scripts/` directory next to them.
 - `main.dart` is the app's entry point in the e2e build. It writes the auth
   token a flow passes as a launch argument, then starts the app as
   `lib/main.dart` does.
@@ -54,14 +54,16 @@ Options go between `test` and `--`:
 | `--device <id>`               | `emulator-5554` on Android; required on iOS | Device to install on and run flows on.                                                                                        |
 | `--build-mode debug\|profile` | `profile` on Android, `debug` on iOS        | Flutter build mode of the app. The iOS simulator runs only debug builds. Use `debug` on Android for assertions or a debugger. |
 
-A flow can't be run with `maestro test` directly: the runner seeds the server
-and passes the session to it.
+A flow can't be run with `maestro test` directly: the runner seeds the DB,
+starts the API server, and passes `E2E_AUTH_TOKEN` and `DEVICE_HOST` to the
+flow.
 
 The runner prints one line per flow (pass or fail, duration) and exits non-zero
 if any flow failed. A failed flow doesn't stop the run. Each flow's Maestro
 output (`maestro.log`, plus screenshots of failures under `maestro/`) and the
-API server's request log (`api.log`) are kept in `build/results/<flow path>/`,
-which the next run replaces.
+API server's request log (`api.log`) are kept in `build/results/<flow>/` (for
+example, `build/results/auth/sign_out/` for `flows/auth/sign_out.yaml`), which
+the next run replaces.
 
 ## Writing a flow
 
@@ -97,7 +99,7 @@ stops with an error if `SEEDER` or `STATE` is missing or unknown.
   steps, such as the first screen after launch. Check the result of an action
   where it lands (a list after a refresh, a screen, an email), not a snackbar:
   snackbars can show before the request has finished.
-- **Emails.** `auth/scripts/read_mail_otp.js` reads the verification code from
-  the `NTH` email (default 1) sent to `ADDRESS`, waiting until it arrives.
+- **Emails.** Read a verification code with
+  `flows/auth/scripts/read_mail_otp.js` (see its header for the inputs).
 - **Going back.** Use `tapOn: Back`, which taps the app bar's back button.
   Maestro's `back` works only on Android.

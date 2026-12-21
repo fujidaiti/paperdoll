@@ -9,8 +9,8 @@ storage, device info) are replaced with in-memory stand-ins.
 make test        # or: fvm flutter test  (run from the project root)
 ```
 
-The real-backend E2E suite lives separately in `client/e2e/` (Maestro flows on a
-real device, driven by the Go runner in `client/e2e/runner`).
+The real-backend E2E suite lives separately in `client/e2e/` (Maestro flows on
+an emulator or simulator, driven by the Go runner in `client/e2e/runner`).
 
 ## File organisation
 

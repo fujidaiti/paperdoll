@@ -448,10 +448,11 @@ type flowOptions struct {
 	reinstallDriver bool
 }
 
-// runFlow runs one flow in a fresh session: it seeds the DB, starts an API
-// server, signs in if the flow starts signed in, and runs Maestro on the flow.
-// Whatever happens, it stops the API server and clears the DB, the mailbox and
-// the stub rules before returning.
+// runFlow runs one flow in a fresh session: it creates the test account, seeds
+// the DB, starts an API server, and runs Maestro on the flow, passing the
+// account's token if the flow starts signed in. Whatever happens, it stops the
+// API server and clears the DB, the mailbox and the stub rules before
+// returning.
 func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	if err := os.MkdirAll(opt.outDir, 0o755); err != nil {
 		return err
@@ -530,8 +531,8 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	}
 	args = append(args, f.path)
 	cmd := exec.CommandContext(ctx, "maestro", args...)
-	// The runner is tested with a pinned Maestro version (see README.md), so
-	// the update notice only adds noise to every flow's output.
+	// The runner is tested with one Maestro version (see client/e2e/README.md),
+	// so the update notice only adds noise to every flow's output.
 	cmd.Env = append(os.Environ(),
 		"MAESTRO_DISABLE_UPDATE_CHECK=true",
 		// Installing the iOS driver on the first flow can take longer than

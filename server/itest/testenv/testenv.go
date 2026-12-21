@@ -167,10 +167,10 @@ func startMailServer(ctx context.Context, host netip.Addr, smtpPort, apiPort str
 	}
 
 	if !host.IsValid() {
-		return errors.New("LaunchOption.SMTPServerHost is required to start the mail server")
+		return errors.New("LaunchOption.MailServerHost is required to start the mail server")
 	}
 	if smtpPort == "" {
-		return errors.New("LaunchOption.SMTPServerPort is required to start the mail server")
+		return errors.New("LaunchOption.MailServerSMTPPort is required to start the mail server")
 	}
 
 	ctn, err := testcontainers.Run(ctx, "axllent/mailpit:latest",

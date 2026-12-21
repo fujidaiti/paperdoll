@@ -53,9 +53,8 @@ func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, uid int, _ string) er
 	return nil
 }
 
-// seedFeedSuit_NasaCandidate only stubs the NASA feed document; the actual subscribe happens through the live UI-driven
-// search-and-subscribe flow during the test, via the session's own API
-// server (wired to the same stub server as its outbound HTTP proxy).
+// seedFeedSuit_NasaCandidate only stubs the NASA feed document. The flow
+// subscribes to it through the app.
 func seedFeedSuit_NasaCandidate(context.Context, *sql.DB, int, string) error {
 	stubHTTP("www.nasa.gov", "/news-release/feed/", "testdata/nasa_news_release.xml")
 	return nil

@@ -11,8 +11,8 @@ func seedNone(context.Context, *sql.DB, int, string) error {
 	return nil
 }
 
-// seedAuthSuit_ExistingUser inserts a single account so sign-in and
-// taken-email scenarios have something to authenticate against.
+// seedAuthSuit_ExistingUser adds a second account, alice@example.com, for the
+// sign-in flow to sign in with.
 func seedAuthSuit_ExistingUser(ctx context.Context, db *sql.DB, _ int, _ string) error {
 	_, err := provisionAccount(ctx, db, "alice@example.com", "Police-Repurpose-Atypical-Gravel")
 	return err

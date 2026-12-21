@@ -1,5 +1,6 @@
 // Outputs, as output.code, the 6-digit verification code in the NTH email
-// (default 1) sent to ADDRESS, waiting until it arrives.
+// sent to ADDRESS (1 = the first one sent, the default), waiting until it
+// arrives.
 //
 // It reads the emails from the mail server's HTTP API, which the runner binds
 // to localhost:8026, and empties after each flow.
