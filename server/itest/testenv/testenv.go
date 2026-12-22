@@ -37,9 +37,8 @@ type LaunchOption struct {
 	// Required when [LaunchOption.EnableMailServer] is true.
 	MailServerSMTPPort string
 
-	// The host port the mail server's HTTP API is bound to. If empty, Docker
-	// picks a free port. Set it when a client outside this process, such as
-	// an E2E test script, needs a fixed address to read emails from.
+	// The host port the mail server's HTTP API is bound to.
+	// If empty, Docker picks a free port.
 	MailServerAPIPort string
 }
 
@@ -53,7 +52,7 @@ func SetUp(ctx context.Context, stubAddr string, opt LaunchOption) error {
 		return err
 	}
 	if opt.EnableMailServer {
-		if err := startMailServer(ctx, opt.MailServerHost, opt.MailServerSMTPPort, opt.MailServerAPIPort); err != nil {
+		if err := startMailServer(ctx, opt); err != nil {
 			return err
 		}
 	}
@@ -159,20 +158,17 @@ type mailServerInstance struct {
 
 var mailServer *mailServerInstance
 
-// startMailServer launches a Mailpit server container and binds its SMTP listener
-// to host:smtpPort, and its HTTP API to host:apiPort (any free port if apiPort is empty).
-func startMailServer(ctx context.Context, host netip.Addr, smtpPort, apiPort string) error {
+func startMailServer(ctx context.Context, opt LaunchOption) error {
 	if mailServer != nil {
 		return fmt.Errorf("mail server is already running")
 	}
-
+	host, smtpPort, apiPort := opt.MailServerHost, opt.MailServerSMTPPort, opt.MailServerAPIPort
 	if !host.IsValid() {
 		return errors.New("LaunchOption.MailServerHost is required to start the mail server")
 	}
 	if smtpPort == "" {
 		return errors.New("LaunchOption.MailServerSMTPPort is required to start the mail server")
 	}
-
 	ctn, err := testcontainers.Run(ctx, "axllent/mailpit:latest",
 		testcontainers.WithExposedPorts("1025/tcp", "8025/tcp"),
 		testcontainers.WithHostConfigModifier(func(hc *container.HostConfig) {
