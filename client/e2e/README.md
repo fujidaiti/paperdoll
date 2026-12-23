@@ -41,13 +41,13 @@ Before running, check that:
 From `client/e2e`:
 
 ```sh
-go run ./runner test --device <id>                                   # every flow
-go run ./runner test --device <id> -- flows/auth/sign_out.yaml       # one flow
-go run ./runner test --device <id> -- flows/reading_list             # every flow in a directory
-go run ./runner test --device <id> -- 'flows/**/read_*.yaml'         # a glob; ** matches any number of directories
+go run ./runner --device <id>                                # every flow
+go run ./runner --device <id> flows/auth/sign_out.yaml       # one flow
+go run ./runner --device <id> flows/reading_list             # every flow in a directory
+go run ./runner --device <id> 'flows/**/read_*.yaml'         # a glob; ** matches any number of directories
 ```
 
-Options go between `test` and `--`:
+Options go before the flow paths:
 
 | Option          | Default  | Meaning                                                                                                               |
 | --------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |

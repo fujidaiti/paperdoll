@@ -46,7 +46,7 @@ import (
 //
 // Usage, from client/e2e:
 //
-//	go run ./runner test --device <id> [--profile] [-- <flow paths or globs>]
+//	go run ./runner --device <id> [--profile] [<flow paths or globs>]
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -92,10 +92,7 @@ var (
 var errFlowsFailed = errors.New("some flows failed")
 
 func run(args []string) error {
-	if len(args) == 0 || args[0] != "test" {
-		return errors.New("usage: go run ./runner test --device <id> [options] [-- <flow paths or globs>]")
-	}
-	fset := flag.NewFlagSet("test", flag.ContinueOnError)
+	fset := flag.NewFlagSet("runner", flag.ContinueOnError)
 	device := fset.String(
 		"device",
 		"",
@@ -106,12 +103,14 @@ func run(args []string) error {
 		false,
 		"build the app in profile mode instead of debug mode (Android only)",
 	)
-	if err := fset.Parse(args[1:]); err != nil {
+	if err := fset.Parse(args); err != nil {
 		return err
 	}
 
 	if *device == "" {
-		return errors.New("--device is required")
+		return errors.New(
+			"--device is required\nusage: go run ./runner --device <id> [--profile] [<flow paths or globs>]",
+		)
 	}
 
 	flows, err := selectFlows(fset.Args())
