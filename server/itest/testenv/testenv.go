@@ -42,9 +42,10 @@ type LaunchOption struct {
 	MailServerAPIPort string
 }
 
-// SetUp initializes a test container and migrate the database.
+// SetUp initializes a test container and migrate the database, and starts the
+// stub HTTP server on stubHost:stubPort.
 // Make sure to always call [ShutDown] even if this returns a non-nil error.
-func SetUp(ctx context.Context, stubAddr string, opt LaunchOption) error {
+func SetUp(ctx context.Context, stubHost netip.Addr, stubPort string, opt LaunchOption) error {
 	if dbServer != nil || db != nil {
 		panic("do not call SetUp twice")
 	}
@@ -56,7 +57,7 @@ func SetUp(ctx context.Context, stubAddr string, opt LaunchOption) error {
 			return err
 		}
 	}
-	ln, err := net.Listen("tcp", stubAddr)
+	ln, err := net.Listen("tcp", net.JoinHostPort(stubHost.String(), stubPort))
 	if err != nil {
 		return fmt.Errorf("failed to open a socket for stub HTTP server: %w", err)
 	}

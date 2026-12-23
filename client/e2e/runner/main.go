@@ -58,12 +58,10 @@ const (
 	// The API server's port, which is the one api.NewServer listens on.
 	apiServerPort = "8080"
 
-	// Flows open pages at http://blog.localhost:8081, so this must not change without
-	// updating flows/reading_list/subflows.
+	stubServerHost = "127.0.0.1"
+	// Flows open pages at http://blog.localhost:8081, so this must not change
+	// without updating flows/reading_list/subflows.
 	stubServerPort = "8081"
-	// The stub HTTP server's address on the host. The API server uses it as its
-	// outbound HTTP proxy.
-	stubServerHostAddr = "127.0.0.1:" + stubServerPort
 
 	mailServerHost     = "127.0.0.1"
 	mailServerSMTPPort = "1026"
@@ -72,7 +70,9 @@ const (
 	mailServerAPIPort = "8026"
 )
 
-var stubServerAddr = must(url.Parse("http://" + stubServerHostAddr))
+// The stub HTTP server's URL on the host. The API server uses it as its
+// outbound HTTP proxy.
+var stubServerAddr = must(url.Parse("http://" + net.JoinHostPort(stubServerHost, stubServerPort)))
 
 // Directories of the runner itself, of client/e2e and of client. They are
 // derived from this source file's path, so the runner finds its files (test
@@ -148,7 +148,7 @@ func run(args []string) error {
 			fmt.Fprintln(os.Stderr, err)
 		}
 	}()
-	err = testenv.SetUp(ctx, stubServerHostAddr, testenv.LaunchOption{
+	err = testenv.SetUp(ctx, netip.MustParseAddr(stubServerHost), stubServerPort, testenv.LaunchOption{
 		EnableMailServer:   true,
 		MailServerHost:     netip.MustParseAddr(mailServerHost),
 		MailServerSMTPPort: mailServerSMTPPort,
