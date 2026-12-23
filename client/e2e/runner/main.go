@@ -47,6 +47,20 @@ import (
 // Usage, from client/e2e:
 //
 //	go run ./runner --device <id> [--profile] [<flow paths or globs>]
+//
+// Examples:
+//
+//	# Run every flow on an Android emulator.
+//	go run ./runner --device emulator-5554
+//
+//	# Run one flow, with the app built in profile mode.
+//	go run ./runner --device emulator-5554 --profile flows/auth/sign_out.yaml
+//
+//	# Run every flow in a directory on an iOS simulator.
+//	go run ./runner --device 030FFDCF-5961-4EC8-A8E7-EF8079F635BF flows/reading_list
+//
+//	# Run the flows that match a glob. Quote it so that the shell doesn't expand it.
+//	go run ./runner --device emulator-5554 'flows/**/read_*.yaml'
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -101,16 +115,14 @@ func run(args []string) error {
 	profileMode := fset.Bool(
 		"profile",
 		false,
-		"build the app in profile mode instead of debug mode (Android only)",
+		"build the app in profile mode (Android only)",
 	)
 	if err := fset.Parse(args); err != nil {
 		return err
 	}
 
 	if *device == "" {
-		return errors.New(
-			"--device is required\nusage: go run ./runner --device <id> [--profile] [<flow paths or globs>]",
-		)
+		return errors.New("--device is required")
 	}
 
 	flows, err := selectFlows(fset.Args())
@@ -130,12 +142,12 @@ func run(args []string) error {
 		buildMode = "profile"
 	}
 	if platform == "ios" && *profileMode {
-		return errors.New("--profile is not supported on iOS: the iOS simulator only runs debug builds")
+		return errors.New("--profile is not supported on iOS")
 	}
 
 	if platform == "android" {
-		defer removePortForwarding(*device)
-		if err := forwardPorts(ctx, *device); err != nil {
+		defer removeADBPortForwarding(*device)
+		if err := forwardADBPorts(ctx, *device); err != nil {
 			return err
 		}
 	}
@@ -257,15 +269,13 @@ func detectPlatform(ctx context.Context, device string) (string, error) {
 	return "", fmt.Errorf("device %q is not found", device)
 }
 
-// forwardedPorts are the ports the device reaches the host's servers at. An
-// Android emulator has its own localhost, so the runner forwards them to the
-// host. An iOS simulator shares the host's network and needs no forwarding.
-var forwardedPorts = []string{apiServerPort, stubServerPort}
+// forwardedADBPorts are the ports an android device reaches the host's servers at.
+var forwardedADBPorts = []string{apiServerPort, stubServerPort}
 
-// forwardPorts makes localhost:<port> on an Android device reach the same port
+// forwardADBPorts makes localhost:<port> on an Android device reach the same port
 // on the host, for each of forwardedPorts.
-func forwardPorts(ctx context.Context, device string) error {
-	for _, port := range forwardedPorts {
+func forwardADBPorts(ctx context.Context, device string) error {
+	for _, port := range forwardedADBPorts {
 		out, err := exec.CommandContext(
 			ctx, "adb", "-s", device, "reverse", "tcp:"+port, "tcp:"+port,
 		).CombinedOutput()
@@ -276,12 +286,12 @@ func forwardPorts(ctx context.Context, device string) error {
 	return nil
 }
 
-// removePortForwarding undoes forwardPorts. It takes no context, so that it
+// removeADBPortForwarding undoes forwardPorts. It takes no context, so that it
 // also runs after an interruption.
-func removePortForwarding(device string) {
+func removeADBPortForwarding(device string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	for _, port := range forwardedPorts {
+	for _, port := range forwardedADBPorts {
 		out, err := exec.CommandContext(
 			ctx, "adb", "-s", device, "reverse", "--remove", "tcp:"+port,
 		).CombinedOutput()
