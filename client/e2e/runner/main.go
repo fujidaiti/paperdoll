@@ -59,18 +59,18 @@ type profile struct {
 	// The API base URL as the app reaches it, written into .env.e2e.json.
 	apiBaseURL string
 	// The stub server's host:port as the device reaches it. Passed to flows as
-	// DEVICE_HOST, and to seeders that stub a page the device loads.
-	deviceStubHost string
+	// STUB_SERVER_HOST, and to seeders that stub a page the device loads.
+	stubServerHostFromDevice string
 }
 
 var profiles = map[string]profile{
 	"android": {
-		apiBaseURL:     "http://10.0.2.2:8080",
-		deviceStubHost: "10.0.2.2:8081",
+		apiBaseURL:               "http://10.0.2.2:8080",
+		stubServerHostFromDevice: "10.0.2.2:8081",
 	},
 	"ios": {
-		apiBaseURL:     "http://localhost:8080",
-		deviceStubHost: "localhost:8081",
+		apiBaseURL:               "http://localhost:8080",
+		stubServerHostFromDevice: "localhost:8081",
 	},
 }
 
@@ -503,7 +503,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	if err != nil {
 		return fmt.Errorf("failed to create the test account: %w", err)
 	}
-	if err := seeders[f.seeder](ctx, testenv.DB(), uid, opt.profile.deviceStubHost); err != nil {
+	if err := seeders[f.seeder](ctx, testenv.DB(), uid, opt.profile.stubServerHostFromDevice); err != nil {
 		return fmt.Errorf("failed to seed the DB with %s: %w", f.seeder, err)
 	}
 
@@ -559,7 +559,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 		"--no-ansi",
 		"--test-output-dir", filepath.Join(opt.outDir, "maestro"),
 		"-e", "E2E_AUTH_TOKEN=" + authToken,
-		"-e", "DEVICE_HOST=" + opt.profile.deviceStubHost,
+		"-e", "STUB_SERVER_HOST=" + opt.profile.stubServerHostFromDevice,
 	}
 	if !opt.reinstallDriver {
 		args = append(args, "--no-reinstall-driver")

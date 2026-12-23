@@ -55,7 +55,7 @@ Options go between `test` and `--`:
 | `--profile`     | Off      | Builds the app in profile mode instead of debug mode. Android only, because the iOS simulator runs only debug builds. |
 
 A flow can't be run with `maestro test` directly: the runner seeds the DB,
-starts the API server, and passes `E2E_AUTH_TOKEN` and `DEVICE_HOST` to the
+starts the API server, and passes `E2E_AUTH_TOKEN` and `STUB_SERVER_HOST` to the
 flow.
 
 At the end, the runner prints a summary with one line per flow (pass or fail,

@@ -117,8 +117,8 @@ func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int, _ st
 // because the page is fetched twice over that same URL — once by the browser as
 // an ordinary origin request, and once by the API server through the
 // stub-as-proxy when it clips the shared URL.
-func seedReadingListSuit_ShareSheet(_ context.Context, _ *sql.DB, _ int, deviceStubHost string) error {
-	stubHTTP(deviceStubHost, "/clips/shared", "testdata/shared_article.html")
+func seedReadingListSuit_ShareSheet(_ context.Context, _ *sql.DB, _ int, stubServerHostFromDevice string) error {
+	stubHTTP(stubServerHostFromDevice, "/clips/shared", "testdata/shared_article.html")
 	return nil
 }
 

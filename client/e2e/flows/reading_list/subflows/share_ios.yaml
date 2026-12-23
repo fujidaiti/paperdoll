@@ -6,7 +6,7 @@
 appId: dev.norelease.paperdoll
 ---
 - openLink:
-    link: http://${DEVICE_HOST}/clips/shared
+    link: http://${STUB_SERVER_HOST}/clips/shared
     browser: true
 - extendedWaitUntil:
     visible:
