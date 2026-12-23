@@ -19,7 +19,8 @@ the widget tests in `client/test/`, nothing is stubbed inside the app.
 
 Before running, check that:
 
-- A device is running: `fvm flutter devices`.
+- An Android emulator or an iOS simulator is running. `fvm flutter devices`
+  lists the IDs to pass to `--device`.
 - Docker is running (the test DB and a mail server run in containers via
   testcontainers): `docker info > /dev/null 2>&1 && echo "docker is running"`
 - Maestro is installed: `maestro --version`. The runner is tested with Maestro
@@ -33,27 +34,25 @@ Before running, check that:
   first-run screens (needed by `reading_list/save_from_browser`).
 - On iOS, `reading_list/save_from_browser` taps the app's cell at a fixed point
   in the share sheet, which is tested on an iPhone 18 Pro and an iPhone SE (3rd
-  generation). Find the simulator's UDID for `--device` with
-  `xcrun simctl list devices booted`.
+  generation).
 
 ## Running
 
 From `client/e2e`:
 
 ```sh
-go run ./runner test                                   # every flow
-go run ./runner test -- flows/auth/sign_out.yaml       # one flow
-go run ./runner test -- flows/reading_list             # every flow in a directory
-go run ./runner test -- 'flows/**/read_*.yaml'         # a glob; ** matches any number of directories
+go run ./runner test --device <id>                                   # every flow
+go run ./runner test --device <id> -- flows/auth/sign_out.yaml       # one flow
+go run ./runner test --device <id> -- flows/reading_list             # every flow in a directory
+go run ./runner test --device <id> -- 'flows/**/read_*.yaml'         # a glob; ** matches any number of directories
 ```
 
 Options go between `test` and `--`:
 
-| Option                        | Default                                     | Meaning                                                                                                                       |
-| ----------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `--platform android\|ios`     | `android`                                   | Chooses the platform's host addresses and defaults.                                                                           |
-| `--device <id>`               | `emulator-5554` on Android; required on iOS | Device to install on and run flows on.                                                                                        |
-| `--build-mode debug\|profile` | `profile` on Android, `debug` on iOS        | Flutter build mode of the app. The iOS simulator runs only debug builds. Use `debug` on Android for assertions or a debugger. |
+| Option                        | Default                              | Meaning                                                                                                                       |
+| ----------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `--device <id>`               | Required                             | Android emulator or iOS simulator to install on and run flows on. The runner detects the platform from it.                    |
+| `--build-mode debug\|profile` | `profile` on Android, `debug` on iOS | Flutter build mode of the app. The iOS simulator runs only debug builds. Use `debug` on Android for assertions or a debugger. |
 
 A flow can't be run with `maestro test` directly: the runner seeds the DB,
 starts the API server, and passes `E2E_AUTH_TOKEN` and `DEVICE_HOST` to the

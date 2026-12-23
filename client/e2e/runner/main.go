@@ -46,7 +46,7 @@ import (
 //
 // Usage, from client/e2e:
 //
-//	go run ./runner test [--platform android|ios] [--device <id>] [--build-mode debug|profile] [-- <flow paths or globs>]
+//	go run ./runner test --device <id> [--build-mode debug|profile] [-- <flow paths or globs>]
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -61,7 +61,6 @@ type profile struct {
 	// The stub server's host:port as the device reaches it. Passed to flows as
 	// DEVICE_HOST, and to seeders that stub a page the device loads.
 	deviceStubHost   string
-	defaultDevice    string
 	defaultBuildMode string
 }
 
@@ -69,14 +68,11 @@ var profiles = map[string]profile{
 	"android": {
 		apiBaseURL:       "http://10.0.2.2:8080",
 		deviceStubHost:   "10.0.2.2:8081",
-		defaultDevice:    "emulator-5554",
 		defaultBuildMode: "profile",
 	},
 	"ios": {
 		apiBaseURL:     "http://localhost:8080",
 		deviceStubHost: "localhost:8081",
-		// The simulator UDID has no sensible default, so --device is required.
-		defaultDevice: "",
 		// The iOS simulator only runs debug builds.
 		defaultBuildMode: "debug",
 	},
@@ -115,14 +111,13 @@ var errFlowsFailed = errors.New("some flows failed")
 
 func run(args []string) error {
 	if len(args) == 0 || args[0] != "test" {
-		return errors.New("usage: go run ./runner test [options] [-- <flow paths or globs>]")
+		return errors.New("usage: go run ./runner test --device <id> [options] [-- <flow paths or globs>]")
 	}
 	fset := flag.NewFlagSet("test", flag.ContinueOnError)
-	platform := fset.String("platform", "android", "android or ios")
 	device := fset.String(
 		"device",
 		"",
-		"device to install on and run flows on (default: emulator-5554 on Android, required on iOS)",
+		"ID of the Android emulator or iOS simulator to install on and run flows on (required)",
 	)
 	buildMode := fset.String(
 		"build-mode",
@@ -133,24 +128,11 @@ func run(args []string) error {
 		return err
 	}
 
-	prof, ok := profiles[*platform]
-	if !ok {
-		return fmt.Errorf("unknown platform %q: use android or ios", *platform)
-	}
 	if *device == "" {
-		*device = prof.defaultDevice
+		return errors.New("--device is required")
 	}
-	if *device == "" {
-		return fmt.Errorf("--device is required on %s", *platform)
-	}
-	if *buildMode == "" {
-		*buildMode = prof.defaultBuildMode
-	}
-	switch {
-	case *buildMode != "debug" && *buildMode != "profile":
+	if *buildMode != "" && *buildMode != "debug" && *buildMode != "profile" {
 		return fmt.Errorf("unknown build mode %q: use debug or profile", *buildMode)
-	case *platform == "ios" && *buildMode == "profile":
-		return errors.New("--build-mode profile is not supported on iOS: the iOS simulator only runs debug builds")
 	}
 
 	flows, err := selectFlows(fset.Args())
@@ -160,6 +142,18 @@ func run(args []string) error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
+
+	platform, err := detectPlatform(ctx, *device)
+	if err != nil {
+		return err
+	}
+	prof := profiles[platform]
+	if *buildMode == "" {
+		*buildMode = prof.defaultBuildMode
+	}
+	if platform == "ios" && *buildMode == "profile" {
+		return errors.New("--build-mode profile is not supported on iOS: the iOS simulator only runs debug builds")
+	}
 
 	defer func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
@@ -178,7 +172,7 @@ func run(args []string) error {
 		return err
 	}
 
-	if err := buildAndInstall(ctx, *platform, prof, *device, *buildMode); err != nil {
+	if err := buildAndInstall(ctx, platform, prof, *device, *buildMode); err != nil {
 		return err
 	}
 
@@ -236,6 +230,47 @@ func run(args []string) error {
 		return errFlowsFailed
 	}
 	return nil
+}
+
+// detectPlatform returns the platform of the device with the given ID, which is
+// a key of profiles. It fails if the device is not attached, or is not an
+// Android emulator or an iOS simulator.
+func detectPlatform(ctx context.Context, device string) (string, error) {
+	cmd := exec.CommandContext(
+		ctx, "fvm", "flutter", "devices", "--device-connection", "attached", "--machine",
+	)
+	cmd.Dir = clientDir
+	cmd.Stderr = os.Stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return "", fmt.Errorf("failed to list devices: %w", err)
+	}
+	var devices []struct {
+		ID string `json:"id"`
+		// Includes the CPU architecture on Android, such as android-arm64.
+		TargetPlatform string `json:"targetPlatform"`
+		// Also true for iOS simulators.
+		Emulator bool `json:"emulator"`
+	}
+	if err := json.Unmarshal(out, &devices); err != nil {
+		return "", fmt.Errorf("failed to parse the device list: %w", err)
+	}
+
+	for _, d := range devices {
+		if d.ID != device {
+			continue
+		}
+		switch {
+		case d.Emulator && strings.HasPrefix(d.TargetPlatform, "android"):
+			return "android", nil
+		case d.Emulator && d.TargetPlatform == "ios":
+			return "ios", nil
+		}
+		return "", fmt.Errorf(
+			"device %q (%s) is not supported: use an Android emulator or an iOS simulator", device, d.TargetPlatform,
+		)
+	}
+	return "", fmt.Errorf("device %q is not found", device)
 }
 
 // flow is a Maestro flow file and the starting state its header declares.
