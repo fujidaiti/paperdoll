@@ -265,14 +265,7 @@ func StubHTTP(host, path, fp string) {
 }
 
 func handleHTTPRequest(w http.ResponseWriter, r *http.Request) {
-	// Proxied requests carry an absolute URI, so the host is in r.URL.
-	// Direct ones like "http://localhost:8081/clips/shared" leave it empty
-	// and put the host in r.Host instead.
-	host := r.URL.Host
-	if host == "" {
-		host = r.Host
-	}
-	key := host + r.URL.Path
+	key := r.Host + r.URL.Path
 	fp, ok := stubHTTPRules[key]
 	if !ok {
 		http.Error(w, fmt.Sprintf("no stub rule found for %q", key), http.StatusNotFound)
