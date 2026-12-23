@@ -23,7 +23,7 @@ import (
 // store it after scraping the article. Without content, the reader shows the
 // live article page in a WebView, which depends on the internet and can open
 // a browser tab over the app when the page navigates by itself.
-func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, uid int, _ string) error {
+func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, uid int) error {
 	stubHTTP("feeds.bbci.co.uk", "/news/rss.xml", "testdata/bbc_news_rss.xml")
 
 	svc := feed.NewService(db, scraper.NewService(stubServerAddr))
@@ -53,7 +53,7 @@ func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, uid int, _ string) er
 
 // seedFeedSuit_NasaCandidate only stubs the NASA feed document. The flow
 // subscribes to it through the app.
-func seedFeedSuit_NasaCandidate(context.Context, *sql.DB, int, string) error {
+func seedFeedSuit_NasaCandidate(context.Context, *sql.DB, int) error {
 	stubHTTP("www.nasa.gov", "/news-release/feed/", "testdata/nasa_news_release.xml")
 	return nil
 }

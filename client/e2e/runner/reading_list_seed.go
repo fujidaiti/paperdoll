@@ -8,7 +8,7 @@ import (
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
 )
 
-func seedReadingListSuit_Item(ctx context.Context, db *sql.DB, uid int, _ string) error {
+func seedReadingListSuit_Item(ctx context.Context, db *sql.DB, uid int) error {
 	var feedID int
 	err := db.QueryRowContext(ctx, `
 		INSERT INTO feeds (url, site_url, icon_url, title, description)
@@ -51,7 +51,7 @@ func seedReadingListSuit_Item(ctx context.Context, db *sql.DB, uid int, _ string
 // goroutine, so seeding through it would have to poll for the fetch to finish.
 // The list item itself goes through the real service, which copies the clip's
 // title and description onto it.
-func seedReadingListSuit_WebClip(ctx context.Context, db *sql.DB, uid int, _ string) error {
+func seedReadingListSuit_WebClip(ctx context.Context, db *sql.DB, uid int) error {
 	clipID, err := insertWebClip(ctx, db)
 	if err != nil {
 		return err
@@ -64,7 +64,7 @@ func seedReadingListSuit_WebClip(ctx context.Context, db *sql.DB, uid int, _ str
 
 // seedReadingListSuit_Archived archives one item of each kind, so the reading
 // list is empty and the archived list holds both a feed entry and a web clip.
-func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int, _ string) error {
+func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int) error {
 	var feedID int
 	err := db.QueryRowContext(ctx, `
 		INSERT INTO feeds (url, site_url, icon_url, title, description)
@@ -113,12 +113,13 @@ func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int, _ st
 // creates the only item, by opening the stubbed page in the browser and sharing
 // it with the app's share screen (Android) or share extension (iOS).
 //
-// The rule is registered under the address the device reaches the host at,
-// because the page is fetched twice over that same URL — once by the browser as
-// an ordinary origin request, and once by the API server through the
-// stub-as-proxy when it clips the shared URL.
-func seedReadingListSuit_ShareSheet(_ context.Context, _ *sql.DB, _ int, stubServerHostFromDevice string) error {
-	stubHTTP(stubServerHostFromDevice, "/clips/shared", "testdata/shared_article.html")
+// The rule is registered under the address the browser opens, because the page
+// is fetched twice over that same URL — once by the browser as an ordinary
+// origin request, and once by the API server through the stub-as-proxy when it
+// clips the shared URL. The host is blog.localhost rather than localhost because
+// the Android share screen ignores a URL whose host has no dot.
+func seedReadingListSuit_ShareSheet(_ context.Context, _ *sql.DB, _ int) error {
+	stubHTTP("blog.localhost:"+stubServerPort, "/clips/shared", "testdata/shared_article.html")
 	return nil
 }
 

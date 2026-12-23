@@ -54,30 +54,16 @@ func main() {
 	}
 }
 
-// profile holds the settings that differ between platforms.
-type profile struct {
-	// The API base URL as the app reaches it, written into .env.e2e.json.
-	apiBaseURL string
-	// The stub server's host:port as the device reaches it. Passed to flows as
-	// STUB_SERVER_HOST, and to seeders that stub a page the device loads.
-	stubServerHostFromDevice string
-}
-
-var profiles = map[string]profile{
-	"android": {
-		apiBaseURL:               "http://10.0.2.2:8080",
-		stubServerHostFromDevice: "10.0.2.2:8081",
-	},
-	"ios": {
-		apiBaseURL:               "http://localhost:8080",
-		stubServerHostFromDevice: "localhost:8081",
-	},
-}
-
 const (
+	// The API server's port, which is the one api.NewServer listens on.
+	apiServerPort = "8080"
+
+	// Flows open pages at http://blog.localhost:8081, so this must not change without
+	// updating flows/reading_list/subflows.
+	stubServerPort = "8081"
 	// The stub HTTP server's address on the host. The API server uses it as its
 	// outbound HTTP proxy.
-	stubServerHostAddr = "127.0.0.1:8081"
+	stubServerHostAddr = "127.0.0.1:" + stubServerPort
 
 	mailServerHost     = "127.0.0.1"
 	mailServerSMTPPort = "1026"
@@ -140,13 +126,19 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	prof := profiles[platform]
 	buildMode := "debug"
 	if *profileMode {
 		buildMode = "profile"
 	}
 	if platform == "ios" && *profileMode {
 		return errors.New("--profile is not supported on iOS: the iOS simulator only runs debug builds")
+	}
+
+	if platform == "android" {
+		defer removePortForwarding(*device)
+		if err := forwardPorts(ctx, *device); err != nil {
+			return err
+		}
 	}
 
 	defer func() {
@@ -166,7 +158,7 @@ func run(args []string) error {
 		return err
 	}
 
-	if err := buildAndInstall(ctx, platform, prof, *device, buildMode); err != nil {
+	if err := buildAndInstall(ctx, platform, *device, buildMode); err != nil {
 		return err
 	}
 
@@ -189,7 +181,6 @@ func run(args []string) error {
 		start := time.Now()
 		outDir := filepath.Join(resultsDir, strings.TrimSuffix(strings.TrimPrefix(f.name, "flows/"), ".yaml"))
 		err := runFlow(ctx, f, flowOptions{
-			profile:         prof,
 			device:          *device,
 			outDir:          outDir,
 			reinstallDriver: i == 0,
@@ -226,8 +217,8 @@ func run(args []string) error {
 	return nil
 }
 
-// detectPlatform returns the platform of the device with the given ID, which is
-// a key of profiles. It fails if the device is not attached, or is not an
+// detectPlatform returns the platform of the device with the given ID, either
+// "android" or "ios". It fails if the device is not attached, or is not an
 // Android emulator or an iOS simulator.
 func detectPlatform(ctx context.Context, device string) (string, error) {
 	cmd := exec.CommandContext(
@@ -265,6 +256,40 @@ func detectPlatform(ctx context.Context, device string) (string, error) {
 		)
 	}
 	return "", fmt.Errorf("device %q is not found", device)
+}
+
+// forwardedPorts are the ports the device reaches the host's servers at. An
+// Android emulator has its own localhost, so the runner forwards them to the
+// host. An iOS simulator shares the host's network and needs no forwarding.
+var forwardedPorts = []string{apiServerPort, stubServerPort}
+
+// forwardPorts makes localhost:<port> on an Android device reach the same port
+// on the host, for each of forwardedPorts.
+func forwardPorts(ctx context.Context, device string) error {
+	for _, port := range forwardedPorts {
+		out, err := exec.CommandContext(
+			ctx, "adb", "-s", device, "reverse", "tcp:"+port, "tcp:"+port,
+		).CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("failed to forward port %s: %w: %s", port, err, out)
+		}
+	}
+	return nil
+}
+
+// removePortForwarding undoes forwardPorts. It takes no context, so that it
+// also runs after an interruption.
+func removePortForwarding(device string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	for _, port := range forwardedPorts {
+		out, err := exec.CommandContext(
+			ctx, "adb", "-s", device, "reverse", "--remove", "tcp:"+port,
+		).CombinedOutput()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "failed to stop forwarding port %s: %v: %s\n", port, err, out)
+		}
+	}
 }
 
 // flow is a Maestro flow file and the starting state its header declares.
@@ -423,10 +448,10 @@ func glob(pattern string) ([]string, error) {
 	return matches, err
 }
 
-// buildAndInstall writes client/.env.e2e.json for the platform, builds the e2e
-// flavor of the app from e2e/main.dart, and installs it on the device.
-func buildAndInstall(ctx context.Context, platform string, prof profile, device, buildMode string) error {
-	env, err := json.MarshalIndent(map[string]string{"API_BASE_URL": prof.apiBaseURL}, "", "  ")
+// buildAndInstall writes client/.env.e2e.json, builds the e2e flavor of the app
+// from e2e/main.dart, and installs it on the device.
+func buildAndInstall(ctx context.Context, platform, device, buildMode string) error {
+	env, err := json.MarshalIndent(map[string]string{"API_BASE_URL": "http://localhost:" + apiServerPort}, "", "  ")
 	if err != nil {
 		return err
 	}
@@ -474,8 +499,7 @@ func buildAndInstall(ctx context.Context, platform string, prof profile, device,
 }
 
 type flowOptions struct {
-	profile profile
-	device  string
+	device string
 	// Where Maestro's output and the API server's log go.
 	outDir string
 	// Whether Maestro reinstalls its driver on the device. Only the first flow
@@ -503,7 +527,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	if err != nil {
 		return fmt.Errorf("failed to create the test account: %w", err)
 	}
-	if err := seeders[f.seeder](ctx, testenv.DB(), uid, opt.profile.stubServerHostFromDevice); err != nil {
+	if err := seeders[f.seeder](ctx, testenv.DB(), uid); err != nil {
 		return fmt.Errorf("failed to seed the DB with %s: %w", f.seeder, err)
 	}
 
@@ -559,7 +583,6 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 		"--no-ansi",
 		"--test-output-dir", filepath.Join(opt.outDir, "maestro"),
 		"-e", "E2E_AUTH_TOKEN=" + authToken,
-		"-e", "STUB_SERVER_HOST=" + opt.profile.stubServerHostFromDevice,
 	}
 	if !opt.reinstallDriver {
 		args = append(args, "--no-reinstall-driver")

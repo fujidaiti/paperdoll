@@ -266,7 +266,7 @@ func StubHTTP(host, path, fp string) {
 
 func handleHTTPRequest(w http.ResponseWriter, r *http.Request) {
 	// Proxied requests carry an absolute URI, so the host is in r.URL.
-	// Direct ones like "http://10.0.2.2:8081/clips/shared" leave it empty
+	// Direct ones like "http://localhost:8081/clips/shared" leave it empty
 	// and put the host in r.Host instead.
 	host := r.URL.Host
 	if host == "" {

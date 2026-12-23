@@ -5,7 +5,7 @@ import (
 	"database/sql"
 )
 
-func seedNewspaperSuit_Today(ctx context.Context, db *sql.DB, uid int, _ string) error {
+func seedNewspaperSuit_Today(ctx context.Context, db *sql.DB, uid int) error {
 	var feedID int
 	err := db.QueryRowContext(ctx, `
 		INSERT INTO feeds (url, site_url, icon_url, title, description)

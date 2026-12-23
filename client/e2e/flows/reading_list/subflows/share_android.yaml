@@ -2,7 +2,7 @@
 appId: dev.norelease.paperdoll
 ---
 - openLink:
-    link: http://${STUB_SERVER_HOST}/clips/shared
+    link: http://blog.localhost:8081/clips/shared
     browser: true
 # Wait on the URL bar rather than the page text: Chrome builds the
 # accessibility tree for web contents lazily. Match only the start of its text:
@@ -10,7 +10,7 @@ appId: dev.norelease.paperdoll
 - extendedWaitUntil:
     visible:
       id: com.android.chrome:id/url_bar
-      text: ${STUB_SERVER_HOST}/clips/shared.*
+      text: blog.localhost:8081/clips/shared.*
     timeout: 20000
 # For about a second after Chrome comes to the front, it ignores taps on the
 # menu button, and no view state shows when that period ends. Therefore, tap

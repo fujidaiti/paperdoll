@@ -55,8 +55,14 @@ Options go between `test` and `--`:
 | `--profile`     | Off      | Builds the app in profile mode instead of debug mode. Android only, because the iOS simulator runs only debug builds. |
 
 A flow can't be run with `maestro test` directly: the runner seeds the DB,
-starts the API server, and passes `E2E_AUTH_TOKEN` and `STUB_SERVER_HOST` to the
-flow.
+starts the API server, and passes `E2E_AUTH_TOKEN` to the flow.
+
+On both platforms, the app and the browser reach the API server and the stub
+HTTP server at `localhost`. On Android, the runner forwards ports 8080 and 8081
+of the emulator to the host with `adb reverse`, and removes the forwarding at
+the end. Pages that a flow opens in the browser use
+`http://blog.localhost:8081`, because the Android share screen ignores a URL
+whose host has no dot.
 
 At the end, the runner prints a summary with one line per flow (pass or fail,
 duration), and exits non-zero if any flow failed. A failed flow doesn't stop the

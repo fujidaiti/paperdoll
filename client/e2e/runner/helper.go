@@ -13,9 +13,8 @@ import (
 
 // seeder fills the DB for a flow and registers the stub rules it needs. The
 // runner creates the test account before every seeder runs, and uid is its
-// user ID. stubServerHostFromDevice is the stub server's host:port as the device reaches
-// it, for seeders that stub a page the device itself loads.
-type seeder = func(ctx context.Context, db *sql.DB, uid int, stubServerHostFromDevice string) error
+// user ID.
+type seeder = func(ctx context.Context, db *sql.DB, uid int) error
 
 var seeders = map[string]seeder{
 	"newspaper_today":          seedNewspaperSuit_Today,
