@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide LoadingIndicator;
 import 'package:paperdoll/core/ui/widgets/loading_indicator.dart';
 
 /// Shown only briefly, while the router waits to learn whether a token is
