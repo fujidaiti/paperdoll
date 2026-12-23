@@ -137,15 +137,15 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	buildMode := "debug"
+	mode := buildModeDebug
 	if *profileMode {
-		buildMode = "profile"
+		mode = buildModeProfile
 	}
-	if platform == "ios" && *profileMode {
+	if platform == platformIOS && *profileMode {
 		return errors.New("--profile is not supported on iOS")
 	}
 
-	if platform == "android" {
+	if platform == platformAndroid {
 		defer removeADBPortForwarding(*device)
 		if err := forwardADBPorts(ctx, *device); err != nil {
 			return err
@@ -169,13 +169,13 @@ func run(args []string) error {
 		return err
 	}
 
-	if err := buildAndInstall(ctx, platform, *device, buildMode); err != nil {
+	if err := buildAndInstall(ctx, platform, *device, mode); err != nil {
 		return err
 	}
 
-	resultsDir := filepath.Join(e2eDir, "build", "results")
-	if err := os.RemoveAll(resultsDir); err != nil {
-		return err
+	resultsDir, err := os.MkdirTemp("", "paperdoll-e2e-")
+	if err != nil {
+		return fmt.Errorf("failed to create the results directory: %w", err)
 	}
 
 	type result struct {
@@ -228,10 +228,26 @@ func run(args []string) error {
 	return nil
 }
 
-// detectPlatform returns the platform of the device with the given ID, either
-// "android" or "ios". It fails if the device is not attached, or is not an
-// Android emulator or an iOS simulator.
-func detectPlatform(ctx context.Context, device string) (string, error) {
+type devicePlatform string
+
+const (
+	platformAndroid devicePlatform = "android"
+	platformIOS     devicePlatform = "ios"
+)
+
+// buildMode is a Flutter build mode. Its value is the name of the option that
+// selects it in `flutter build`.
+type buildMode string
+
+const (
+	buildModeDebug   buildMode = "debug"
+	buildModeProfile buildMode = "profile"
+)
+
+// detectPlatform returns the platform of the device with the given ID. It fails
+// if the device is not attached, or is not an Android emulator or an iOS
+// simulator.
+func detectPlatform(ctx context.Context, device string) (devicePlatform, error) {
 	cmd := exec.CommandContext(
 		ctx, "fvm", "flutter", "devices", "--device-connection", "attached", "--machine",
 	)
@@ -258,9 +274,9 @@ func detectPlatform(ctx context.Context, device string) (string, error) {
 		}
 		switch {
 		case d.Emulator && strings.HasPrefix(d.TargetPlatform, "android"):
-			return "android", nil
+			return platformAndroid, nil
 		case d.Emulator && d.TargetPlatform == "ios":
-			return "ios", nil
+			return platformIOS, nil
 		}
 		return "", fmt.Errorf(
 			"device %q (%s) is not supported: use an Android emulator or an iOS simulator", device, d.TargetPlatform,
@@ -307,12 +323,17 @@ type flow struct {
 	name   string
 	path   string
 	seeder string
-	state  string
+	state  startState
 }
 
+// startState is the state the app starts a flow in.
+type startState string
+
 const (
-	stateFresh    = "fresh"
-	stateSignedIn = "signedIn"
+	// The app starts signed out.
+	stateFresh startState = "fresh"
+	// The app starts signed in as the test account.
+	stateSignedIn startState = "signedIn"
 )
 
 // selectFlows returns the flows that patterns select, in path order, with
@@ -382,7 +403,7 @@ func selectFlows(patterns []string) ([]flow, error) {
 			continue
 		}
 		f.seeder = header.Env["SEEDER"]
-		f.state = header.Env["STATE"]
+		f.state = startState(header.Env["STATE"])
 		switch _, ok := seeders[f.seeder]; {
 		case f.seeder == "":
 			errs = append(errs, fmt.Errorf("%s: SEEDER is missing in the header", f.name))
@@ -459,7 +480,7 @@ func glob(pattern string) ([]string, error) {
 
 // buildAndInstall writes client/.env.e2e.json, builds the e2e flavor of the app
 // from e2e/main.dart, and installs it on the device.
-func buildAndInstall(ctx context.Context, platform, device, buildMode string) error {
+func buildAndInstall(ctx context.Context, platform devicePlatform, device string, mode buildMode) error {
 	env, err := json.MarshalIndent(map[string]string{"API_BASE_URL": "http://localhost:" + apiServerPort}, "", "  ")
 	if err != nil {
 		return err
@@ -480,19 +501,19 @@ func buildAndInstall(ctx context.Context, platform, device, buildMode string) er
 	flutterArgs := []string{
 		"--flavor", "e2e",
 		"--dart-define-from-file=.env.e2e.json",
-		"--" + buildMode,
+		"--" + string(mode),
 		"-t", "e2e/main.dart",
 	}
 	switch platform {
-	case "android":
+	case platformAndroid:
 		if err := runCmd(clientDir, "fvm", append([]string{"flutter", "build", "apk"}, flutterArgs...)...); err != nil {
 			return fmt.Errorf("failed to build the app: %w", err)
 		}
-		apk := filepath.Join(clientDir, "build", "app", "outputs", "flutter-apk", "app-e2e-"+buildMode+".apk")
+		apk := filepath.Join(clientDir, "build", "app", "outputs", "flutter-apk", "app-e2e-"+string(mode)+".apk")
 		if err := runCmd(clientDir, "adb", "-s", device, "install", "-r", apk); err != nil {
 			return fmt.Errorf("failed to install the app: %w", err)
 		}
-	case "ios":
+	case platformIOS:
 		if err := runCmd(
 			clientDir,
 			"fvm",
