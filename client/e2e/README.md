@@ -49,10 +49,10 @@ go run ./runner test --device <id> -- 'flows/**/read_*.yaml'         # a glob; *
 
 Options go between `test` and `--`:
 
-| Option                        | Default                              | Meaning                                                                                                                       |
-| ----------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `--device <id>`               | Required                             | Android emulator or iOS simulator to install on and run flows on. The runner detects the platform from it.                    |
-| `--build-mode debug\|profile` | `profile` on Android, `debug` on iOS | Flutter build mode of the app. The iOS simulator runs only debug builds. Use `debug` on Android for assertions or a debugger. |
+| Option          | Default  | Meaning                                                                                                               |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--device <id>` | Required | Android emulator or iOS simulator to install on and run flows on. The runner detects the platform from it.            |
+| `--profile`     | Off      | Builds the app in profile mode instead of debug mode. Android only, because the iOS simulator runs only debug builds. |
 
 A flow can't be run with `maestro test` directly: the runner seeds the DB,
 starts the API server, and passes `E2E_AUTH_TOKEN` and `DEVICE_HOST` to the

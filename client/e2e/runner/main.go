@@ -46,7 +46,7 @@ import (
 //
 // Usage, from client/e2e:
 //
-//	go run ./runner test --device <id> [--build-mode debug|profile] [-- <flow paths or globs>]
+//	go run ./runner test --device <id> [--profile] [-- <flow paths or globs>]
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -60,21 +60,17 @@ type profile struct {
 	apiBaseURL string
 	// The stub server's host:port as the device reaches it. Passed to flows as
 	// DEVICE_HOST, and to seeders that stub a page the device loads.
-	deviceStubHost   string
-	defaultBuildMode string
+	deviceStubHost string
 }
 
 var profiles = map[string]profile{
 	"android": {
-		apiBaseURL:       "http://10.0.2.2:8080",
-		deviceStubHost:   "10.0.2.2:8081",
-		defaultBuildMode: "profile",
+		apiBaseURL:     "http://10.0.2.2:8080",
+		deviceStubHost: "10.0.2.2:8081",
 	},
 	"ios": {
 		apiBaseURL:     "http://localhost:8080",
 		deviceStubHost: "localhost:8081",
-		// The iOS simulator only runs debug builds.
-		defaultBuildMode: "debug",
 	},
 }
 
@@ -119,10 +115,10 @@ func run(args []string) error {
 		"",
 		"ID of the Android emulator or iOS simulator to install on and run flows on (required)",
 	)
-	buildMode := fset.String(
-		"build-mode",
-		"",
-		"Flutter build mode of the app: debug or profile (default: profile on Android, debug on iOS)",
+	profileMode := fset.Bool(
+		"profile",
+		false,
+		"build the app in profile mode instead of debug mode (Android only)",
 	)
 	if err := fset.Parse(args[1:]); err != nil {
 		return err
@@ -130,9 +126,6 @@ func run(args []string) error {
 
 	if *device == "" {
 		return errors.New("--device is required")
-	}
-	if *buildMode != "" && *buildMode != "debug" && *buildMode != "profile" {
-		return fmt.Errorf("unknown build mode %q: use debug or profile", *buildMode)
 	}
 
 	flows, err := selectFlows(fset.Args())
@@ -148,11 +141,12 @@ func run(args []string) error {
 		return err
 	}
 	prof := profiles[platform]
-	if *buildMode == "" {
-		*buildMode = prof.defaultBuildMode
+	buildMode := "debug"
+	if *profileMode {
+		buildMode = "profile"
 	}
-	if platform == "ios" && *buildMode == "profile" {
-		return errors.New("--build-mode profile is not supported on iOS: the iOS simulator only runs debug builds")
+	if platform == "ios" && *profileMode {
+		return errors.New("--profile is not supported on iOS: the iOS simulator only runs debug builds")
 	}
 
 	defer func() {
@@ -172,7 +166,7 @@ func run(args []string) error {
 		return err
 	}
 
-	if err := buildAndInstall(ctx, platform, prof, *device, *buildMode); err != nil {
+	if err := buildAndInstall(ctx, platform, prof, *device, buildMode); err != nil {
 		return err
 	}
 
