@@ -1,0 +1,11 @@
+# Clears the app's state and launches it with the runner's arguments. Every
+# flow runs this first, and no other step clears the app's state.
+appId: dev.norelease.paperdoll
+---
+- launchApp:
+    clearState: true
+    # The auth token lives in the Keychain, which clearState doesn't clear on iOS.
+    clearKeychain: true
+    arguments:
+      # From the runner: a bearer token if the flow's STATE is signedIn, else ''.
+      e2eAuthToken: ${E2E_AUTH_TOKEN}

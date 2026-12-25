@@ -18,7 +18,7 @@ class const PaperdollApp({super.key}) extends ConsumerWidget {
 
 /// Builds the root [ProviderContainer] for [PaperdollApp]. Every environment
 /// that runs this app — production (`main.dart`), the widget test harness
-/// (`test/src/boilerplate.dart`), and the e2e harness (`e2e/helper.dart`) —
+/// (`test/src/boilerplate.dart`), and the e2e entry point (`e2e/main.dart`) —
 /// builds its own container (tests need one to inject overrides and seed
 /// state before the first pump), so policies that must hold everywhere live
 /// here once rather than being repeated at each call site.

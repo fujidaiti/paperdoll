@@ -1,0 +1,13 @@
+appId: dev.norelease.paperdoll
+name: Read a saved web clip
+env:
+  SEEDER: reading_list_web_clip
+  STATE: signedIn
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: readingListNavDestination }
+- assertVisible: { id: readingListScreen }
+- tapOn: { id: "readingList:Building effective agents" }
+- assertVisible: { id: webClipReaderScreen }
+- assertVisible: { id: "readerTitle:Building effective agents" }

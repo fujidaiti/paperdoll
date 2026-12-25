@@ -30,28 +30,32 @@ class const FeedDetailScreen({required final int id, super.key})
   Widget build(BuildContext context, WidgetRef ref) {
     final feedAsync = ref.watch(feedDetailControllerProvider(id: id));
     final timelineAsync = ref.watch(feedTimelineProvider(id: id));
-    return Scaffold(
-      key: AppDebugKey.feedDetailScreen,
-      body: RefreshIndicator(
-        onRefresh: () {
-          ref.invalidate(feedDetailControllerProvider(id: id));
-          return ref.refresh(feedTimelineProvider(id: id).future);
-        },
-        child: AsyncValueView<Feed>(
-          value: feedAsync,
-          onRetry: () => ref.invalidate(feedDetailControllerProvider(id: id)),
-          data: (feed) => _FeedDetailBody(
-            feed: feed,
-            timeline: timelineAsync,
-            onRetryTimeline: () => ref.invalidate(feedTimelineProvider(id: id)),
-            onLoadMore: () =>
-                ref.read(feedTimelineProvider(id: id).notifier).loadMore(),
-            onOpenEntry: (entryId) => context.pushNamed(
-              routeFeedEntryReaderName,
-              pathParameters: {
-                'id': id.toString(),
-                'feedEntryId': entryId.toString(),
-              },
+    return Semantics(
+      identifier: AppDebugKey.feedDetailScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.feedDetailScreen,
+        body: RefreshIndicator(
+          onRefresh: () {
+            ref.invalidate(feedDetailControllerProvider(id: id));
+            return ref.refresh(feedTimelineProvider(id: id).future);
+          },
+          child: AsyncValueView<Feed>(
+            value: feedAsync,
+            onRetry: () => ref.invalidate(feedDetailControllerProvider(id: id)),
+            data: (feed) => _FeedDetailBody(
+              feed: feed,
+              timeline: timelineAsync,
+              onRetryTimeline: () =>
+                  ref.invalidate(feedTimelineProvider(id: id)),
+              onLoadMore: () =>
+                  ref.read(feedTimelineProvider(id: id).notifier).loadMore(),
+              onOpenEntry: (entryId) => context.pushNamed(
+                routeFeedEntryReaderName,
+                pathParameters: {
+                  'id': id.toString(),
+                  'feedEntryId': entryId.toString(),
+                },
+              ),
             ),
           ),
         ),
@@ -121,10 +125,13 @@ class const _FeedDetailBody({
         separatorBuilder: (context, index) => const AppDivider(),
         itemBuilder: (context, index) {
           final entry = entries[index];
-          return FeedEntryRow(
-            key: AppDebugKey.feedEntryRow(entry.title),
-            entry: entry,
-            onTap: () => onOpenEntry(entry.id),
+          return Semantics(
+            identifier: AppDebugKey.feedEntryRow(entry.title).value,
+            child: FeedEntryRow(
+              key: AppDebugKey.feedEntryRow(entry.title),
+              entry: entry,
+              onTap: () => onOpenEntry(entry.id),
+            ),
           );
         },
       ),
@@ -163,19 +170,29 @@ class _SubscriptionMenuState extends ConsumerState<_SubscriptionMenu> {
   @override
   Widget build(BuildContext context) {
     final subscribed = widget.feed.subscribed;
-    return PopupMenuButton<void>(
-      key: AppDebugKey.feedDetailMenuButton,
-      icon: const Icon(Icons.more_vert),
-      itemBuilder: (context) => [
-        PopupMenuItem<void>(
-          key: subscribed
-              ? AppDebugKey.unsubscribeMenuItem
-              : AppDebugKey.subscribeMenuItem,
-          enabled: !_busy,
-          onTap: () => unawaited(subscribed ? _unsubscribe() : _subscribe()),
-          child: Text(subscribed ? 'Unsubscribe' : 'Subscribe'),
-        ),
-      ],
+    return Semantics(
+      identifier: AppDebugKey.feedDetailMenuButton.value,
+      child: PopupMenuButton<void>(
+        key: AppDebugKey.feedDetailMenuButton,
+        icon: const Icon(Icons.more_vert),
+        itemBuilder: (context) => [
+          PopupMenuItem<void>(
+            key: subscribed
+                ? AppDebugKey.unsubscribeMenuItem
+                : AppDebugKey.subscribeMenuItem,
+            enabled: !_busy,
+            onTap: () => unawaited(subscribed ? _unsubscribe() : _subscribe()),
+            child: Semantics(
+              identifier:
+                  (subscribed
+                          ? AppDebugKey.unsubscribeMenuItem
+                          : AppDebugKey.subscribeMenuItem)
+                      .value,
+              child: Text(subscribed ? 'Unsubscribe' : 'Subscribe'),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

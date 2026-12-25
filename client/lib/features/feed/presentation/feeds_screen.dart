@@ -19,32 +19,41 @@ class const FeedsScreen({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final feedsAsync = ref.watch(feedsProvider);
-    return Scaffold(
-      key: AppDebugKey.feedsScreen,
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            key: AppDebugKey.addFeedButton,
-            tooltip: 'Add feed',
-            icon: const Icon(Icons.add),
-            onPressed: () => context.pushNamed(routeFeedSearchName),
-          ),
-          IconButton(
-            key: AppDebugKey.settingsButton,
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.pushNamed(routeSettingsName),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => ref.refresh(feedsProvider.future),
-        child: AsyncValueView<PagedState<Feed>>(
-          value: feedsAsync,
-          onRetry: () => ref.invalidate(feedsProvider),
-          data: (state) => _FeedsList(
-            state: state,
-            onLoadMore: () => ref.read(feedsProvider.notifier).loadMore(),
+    return Semantics(
+      identifier: AppDebugKey.feedsScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.feedsScreen,
+        appBar: AppBar(
+          actions: [
+            Semantics(
+              identifier: AppDebugKey.addFeedButton.value,
+              child: IconButton(
+                key: AppDebugKey.addFeedButton,
+                tooltip: 'Add feed',
+                icon: const Icon(Icons.add),
+                onPressed: () => context.pushNamed(routeFeedSearchName),
+              ),
+            ),
+            Semantics(
+              identifier: AppDebugKey.settingsButton.value,
+              child: IconButton(
+                key: AppDebugKey.settingsButton,
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => context.pushNamed(routeSettingsName),
+              ),
+            ),
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: () => ref.refresh(feedsProvider.future),
+          child: AsyncValueView<PagedState<Feed>>(
+            value: feedsAsync,
+            onRetry: () => ref.invalidate(feedsProvider),
+            data: (state) => _FeedsList(
+              state: state,
+              onLoadMore: () => ref.read(feedsProvider.notifier).loadMore(),
+            ),
           ),
         ),
       ),
@@ -84,12 +93,15 @@ class const _FeedsList({
             );
           }
           final feed = feeds[index];
-          return FeedRow(
-            key: AppDebugKey.feedRow(feed.title),
-            feed: feed,
-            onTap: () => context.pushNamed(
-              routeFeedDetailName,
-              pathParameters: {'id': feed.id.toString()},
+          return Semantics(
+            identifier: AppDebugKey.feedRow(feed.title).value,
+            child: FeedRow(
+              key: AppDebugKey.feedRow(feed.title),
+              feed: feed,
+              onTap: () => context.pushNamed(
+                routeFeedDetailName,
+                pathParameters: {'id': feed.id.toString()},
+              ),
             ),
           );
         },

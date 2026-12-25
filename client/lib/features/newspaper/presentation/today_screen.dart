@@ -64,37 +64,40 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     // pull-to-refresh.
     void showNewerIssue() =>
         unawaited(_refreshIndicatorKey.currentState?.show());
-    return Scaffold(
-      key: AppDebugKey.todayScreen,
-      body: RefreshIndicator(
-        key: _refreshIndicatorKey,
-        onRefresh: () => ref.refresh(todayNewspaperProvider.future),
-        child: InfiniteScrollList(
-          onEndReached: loadMore,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              _TodayAppBar(publishedAt: newspaperAsync.value?.publishedAt),
-              ...newspaperAsync.when(
-                data: (newspaper) =>
-                    _storySlivers(newspaper, loadMore, showNewerIssue),
-                loading: () => const [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: LoadingIndicator(),
-                  ),
-                ],
-                error: (error, _) => [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: ErrorPlaceholder(
-                      message: describeError(error),
-                      onRetry: () => ref.invalidate(todayNewspaperProvider),
+    return Semantics(
+      identifier: AppDebugKey.todayScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.todayScreen,
+        body: RefreshIndicator(
+          key: _refreshIndicatorKey,
+          onRefresh: () => ref.refresh(todayNewspaperProvider.future),
+          child: InfiniteScrollList(
+            onEndReached: loadMore,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                _TodayAppBar(publishedAt: newspaperAsync.value?.publishedAt),
+                ...newspaperAsync.when(
+                  data: (newspaper) =>
+                      _storySlivers(newspaper, loadMore, showNewerIssue),
+                  loading: () => const [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: LoadingIndicator(),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                  error: (error, _) => [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: ErrorPlaceholder(
+                        message: describeError(error),
+                        onRetry: () => ref.invalidate(todayNewspaperProvider),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -110,11 +113,14 @@ class const _TodayAppBar({required final DateTime? publishedAt})
       pinned: true,
       expandedHeight: 120,
       actions: [
-        IconButton(
-          key: AppDebugKey.settingsButton,
-          tooltip: 'Settings',
-          icon: const Icon(Icons.settings_outlined),
-          onPressed: () => context.pushNamed(routeSettingsName),
+        Semantics(
+          identifier: AppDebugKey.settingsButton.value,
+          child: IconButton(
+            key: AppDebugKey.settingsButton,
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.pushNamed(routeSettingsName),
+          ),
         ),
       ],
       flexibleSpace: FlexibleSpaceBar(
@@ -163,10 +169,13 @@ List<Widget> _storySlivers(
         separatorBuilder: (context, index) => const AppDivider(),
         itemBuilder: (context, index) {
           final story = stories[index];
-          return StoryCard(
-            key: AppDebugKey.storyCard(story.title),
-            story: story,
-            onTap: () => _openStory(context, story),
+          return Semantics(
+            identifier: AppDebugKey.storyCard(story.title).value,
+            child: StoryCard(
+              key: AppDebugKey.storyCard(story.title),
+              story: story,
+              onTap: () => _openStory(context, story),
+            ),
           );
         },
       ),

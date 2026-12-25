@@ -1,0 +1,21 @@
+appId: dev.norelease.paperdoll
+name: Save a web page shared from the browser
+env:
+  SEEDER: reading_list_share_sheet
+  STATE: signedIn
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- runFlow:
+    when: { platform: Android }
+    file: subflows/share_android.yaml
+- runFlow:
+    when: { platform: iOS }
+    file: subflows/share_ios.yaml
+# Bring the app back to the front. Without stopApp, launchApp would restart it.
+- launchApp: { stopApp: false }
+- tapOn: { id: readingListNavDestination }
+- assertVisible: { id: readingListScreen }
+# The page's <title>, which is also the title the server extracts from it, so
+# the row reads the same before and after the server has fetched the page.
+- assertVisible: { id: "readingList:Shared from the browser" }

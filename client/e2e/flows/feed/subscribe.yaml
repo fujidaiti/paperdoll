@@ -1,0 +1,17 @@
+appId: dev.norelease.paperdoll
+name: Subscribe to a known web feed
+env:
+  SEEDER: feed_nasa_candidate
+  STATE: signedIn
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: feedsNavDestination }
+- assertVisible: { id: feedsScreen }
+- tapOn: { id: addFeedButton }
+- assertVisible: { id: feedSearchScreen }
+- tapOn: { id: feedSearchTextField }
+- inputText: http://www.nasa.gov/news-release/feed/
+- tapOn: { id: feedSearchButton }
+- tapOn: { id: "feedCandidate:NASA" }
+- assertVisible: { id: "feed:NASA" }

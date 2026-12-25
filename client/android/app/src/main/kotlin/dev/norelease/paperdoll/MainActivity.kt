@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 private const val SECURE_STORAGE_CHANNEL = "dev.norelease.paperdoll/secure_storage"
 
-class MainActivity : FlutterActivity() {
+open class MainActivity : FlutterActivity() {
     // Main dispatcher, because a MethodChannel result must be answered on the platform
     // thread. SecureStorage's own work (DataStore I/O, Keystore) dispatches itself off it.
     private val channelScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)

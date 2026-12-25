@@ -20,20 +20,27 @@ class const ReadingListRow({required final ReadingListItem item, super.key})
   Widget build(BuildContext context) {
     final description = item.description;
     final title = item.title.isEmpty ? 'NO TITLE' : item.title;
-    return ListTile(
-      key: AppDebugKey.readingListRow(title),
-      onTap: () => _open(context),
-      title: HeadingText(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (description != null) ...[
-            const Gap(spacingXs),
-            BodyText(description, maxLines: 2, overflow: TextOverflow.ellipsis),
+    return Semantics(
+      identifier: AppDebugKey.readingListRow(title).value,
+      child: ListTile(
+        key: AppDebugKey.readingListRow(title),
+        onTap: () => _open(context),
+        title: HeadingText(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (description != null) ...[
+              const Gap(spacingXs),
+              BodyText(
+                description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+            const Gap(spacingSm),
+            CaptionText('Saved ${formatDate(item.savedAt)}'),
           ],
-          const Gap(spacingSm),
-          CaptionText('Saved ${formatDate(item.savedAt)}'),
-        ],
+        ),
       ),
     );
   }

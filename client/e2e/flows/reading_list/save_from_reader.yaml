@@ -1,0 +1,32 @@
+appId: dev.norelease.paperdoll
+name: Save a feed entry from the reader
+env:
+  SEEDER: feed_bbc_news
+  STATE: signedIn
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: feedsNavDestination }
+- assertVisible: { id: feedsScreen }
+- tapOn: { id: "feed:BBC News" }
+- assertVisible: { id: feedDetailScreen }
+- scrollUntilVisible:
+    element:
+      { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
+    centerElement: true
+- tapOn: { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
+- assertVisible: { id: feedEntryReaderScreen }
+- tapOn: { id: feedEntryReaderBookmarkButton }
+# The button is disabled until the save request finishes.
+- extendedWaitUntil:
+    visible: { id: feedEntryReaderBookmarkButton, enabled: true }
+    timeout: 20000
+# The reader covers the nav bar (it's pushed on the root navigator), so leave
+# it first.
+- tapOn: Back
+- tapOn: { id: readingListNavDestination }
+- assertVisible: { id: readingListScreen }
+# Refresh the list and check that the entry is in it.
+- swipe: { from: { id: readingListScreen }, direction: DOWN }
+- assertVisible:
+    { id: "readingList:US signs landmark nuclear deal with Saudi Arabia" }

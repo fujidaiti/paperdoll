@@ -1,0 +1,20 @@
+appId: dev.norelease.paperdoll
+name: Check feeds and read a feed entry
+env:
+  SEEDER: feed_bbc_news
+  STATE: signedIn
+---
+- runFlow: ../common/start.yaml
+- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: feedsNavDestination }
+- assertVisible: { id: feedsScreen }
+- tapOn: { id: "feed:BBC News" }
+- assertVisible: { id: feedDetailScreen }
+- scrollUntilVisible:
+    element:
+      { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
+    centerElement: true
+- tapOn: { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
+- assertVisible: { id: feedEntryReaderScreen }
+- assertVisible:
+    { id: "readerTitle:US signs landmark nuclear deal with Saudi Arabia" }
