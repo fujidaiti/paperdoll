@@ -17,7 +17,6 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
-	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -28,6 +27,7 @@ import (
 	"github.com/fujidaiti/paperdoll/server/api"
 	"github.com/fujidaiti/paperdoll/server/infra"
 	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/gobwas/glob"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -338,7 +338,7 @@ const (
 
 // selectFlows returns the flows that patterns select, in path order, with
 // their headers read and validated. Each pattern is a flow file, a directory,
-// or a glob in which "**" matches any number of directories. Directories and
+// or a glob (see [glob.Compile]) in which "**" also matches "/". Directories and
 // globs leave out subflows: flows/common, which holds subflows that several
 // flows share, and every subflows directory, which holds subflows of the flows
 // next to it. Without patterns, every flow is selected.
@@ -347,9 +347,25 @@ const (
 // SEEDER or STATE or names a value the runner doesn't know.
 func selectFlows(patterns []string) ([]flow, error) {
 	if len(patterns) == 0 {
-		patterns = []string{filepath.Join(flowsDir, "**", "*.yaml")}
+		patterns = []string{flowsDir}
 	}
-	commonDir := filepath.Join(flowsDir, "common") + string(filepath.Separator)
+
+	// Every flow that directories and globs can select.
+	var candidates []string
+	err := filepath.WalkDir(flowsDir, func(p string, d fs.DirEntry, err error) error {
+		switch {
+		case err != nil:
+			return err
+		case d.IsDir() && (d.Name() == "subflows" || p == filepath.Join(flowsDir, "common")):
+			return filepath.SkipDir
+		case !d.IsDir() && filepath.Ext(p) == ".yaml":
+			candidates = append(candidates, p)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
 
 	var paths []string
 	for _, p := range patterns {
@@ -362,16 +378,17 @@ func selectFlows(patterns []string) ([]flow, error) {
 			matches = []string{p}
 		} else {
 			if err == nil {
-				p = filepath.Join(p, "**", "*.yaml")
+				p = glob.QuoteMeta(p) + "/**"
 			}
-			matches, err = glob(p)
+			g, err := glob.Compile(p, '/')
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("invalid pattern %s: %w", p, err)
 			}
-			matches = slices.DeleteFunc(matches, func(m string) bool {
-				return strings.HasPrefix(m, commonDir) ||
-					slices.Contains(strings.Split(filepath.Dir(m), string(filepath.Separator)), "subflows")
-			})
+			for _, c := range candidates {
+				if g.Match(c) {
+					matches = append(matches, c)
+				}
+			}
 		}
 		if len(matches) == 0 {
 			return nil, fmt.Errorf("no flow matches %s", p)
@@ -426,56 +443,6 @@ func selectFlows(patterns []string) ([]flow, error) {
 		return nil, errors.Join(errs...)
 	}
 	return flows, nil
-}
-
-// glob returns the files that match pattern, an absolute path in which "**"
-// matches any number of directories and other segments follow [path.Match].
-func glob(pattern string) ([]string, error) {
-	segments := strings.Split(filepath.ToSlash(pattern), "/")
-	// Walk from the longest leading part without wildcards, or from the whole
-	// pattern if it has none, so a path that does not exist matches nothing.
-	root := filepath.ToSlash(pattern)
-	for i, s := range segments {
-		if strings.ContainsAny(s, `*?[\`) {
-			root = "/" + path.Join(segments[:i]...)
-			break
-		}
-	}
-
-	var matchSegments func(pattern, name []string) bool
-	matchSegments = func(pattern, name []string) bool {
-		if len(pattern) == 0 {
-			return len(name) == 0
-		}
-		if pattern[0] == "**" {
-			for i := 0; i <= len(name); i++ {
-				if matchSegments(pattern[1:], name[i:]) {
-					return true
-				}
-			}
-			return false
-		}
-		if len(name) == 0 {
-			return false
-		}
-		ok, _ := path.Match(pattern[0], name[0])
-		return ok && matchSegments(pattern[1:], name[1:])
-	}
-
-	var matches []string
-	err := filepath.WalkDir(filepath.FromSlash(root), func(p string, d fs.DirEntry, err error) error {
-		if errors.Is(err, fs.ErrNotExist) {
-			return nil
-		}
-		if err != nil || d.IsDir() {
-			return err
-		}
-		if matchSegments(segments, strings.Split(filepath.ToSlash(p), "/")) {
-			matches = append(matches, p)
-		}
-		return nil
-	})
-	return matches, err
 }
 
 // buildAndInstall writes client/.env.e2e.json, builds the e2e flavor of the app
