@@ -337,11 +337,19 @@ const (
 )
 
 // selectFlows returns the flows that patterns select, in path order, with
-// their headers read and validated. Each pattern is a flow file, a directory,
-// or a glob (see [glob.Compile]) in which "**" also matches "/". Directories and
-// globs leave out subflows: flows/common, which holds subflows that several
-// flows share, and every subflows directory, which holds subflows of the flows
-// next to it. Without patterns, every flow is selected.
+// their headers read and validated. Without patterns, every flow is selected.
+// Each pattern is a flow file, a directory, or a glob, relative to the working
+// directory:
+//
+//	flows/auth/sign_out.yaml     one flow
+//	flows/reading_list           every flow in the directory, at any depth
+//	flows/auth/sign_*.yaml       "*" matches any characters except "/"
+//	flows/**/read_*.yaml         "**" matches any characters, including "/"
+//	flows/{auth,feed}/*.yaml     either of the alternatives
+//
+// Directories and globs leave out subflows: flows/common, which holds subflows
+// that several flows share, and every subflows directory, which holds subflows
+// of the flows next to it.
 //
 // It fails, before anything is started, if a selected flow's header lacks
 // SEEDER or STATE or names a value the runner doesn't know.
@@ -375,9 +383,12 @@ func selectFlows(patterns []string) ([]flow, error) {
 		}
 		var matches []string
 		if info, err := os.Stat(p); err == nil && !info.IsDir() {
+			// A file selects itself.
 			matches = []string{p}
 		} else {
+			// A directory or a glob selects the candidates that it matches.
 			if err == nil {
+				// The path exists, so it is a directory: match everything in it.
 				p = glob.QuoteMeta(p) + "/**"
 			}
 			g, err := glob.Compile(p, '/')
