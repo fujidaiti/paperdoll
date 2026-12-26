@@ -7,11 +7,22 @@ appId: dev.norelease.paperdoll
 # Wait on the URL bar rather than the page text: Chrome builds the
 # accessibility tree for web contents lazily. Match only the start of its text:
 # for a plain-HTTP page, newer Chrome versions append a security note.
-- extendedWaitUntil:
-    visible:
-      id: com.android.chrome:id/url_bar
-      text: blog.localhost:8081/clips/shared.*
-    timeout: 20000
+#
+# Chrome may ask for the "nearby devices" permission once, and the dialog hides
+# the page until it is answered. Therefore, deny it and wait again.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow:
+          when:
+            visible: { id: ".*:id/permission_deny.*button" }
+          commands:
+            - tapOn: { id: ".*:id/permission_deny.*button" }
+      - extendedWaitUntil:
+          visible:
+            id: com.android.chrome:id/url_bar
+            text: blog.localhost:8081/clips/shared.*
+          timeout: 10000
 # For about a second after Chrome comes to the front, it ignores taps on the
 # menu button, and no view state shows when that period ends. Therefore, tap
 # again while the menu has not opened.

@@ -31,9 +31,11 @@ appId: dev.norelease.paperdoll
 # by selector lands above the sheet and closes it. The sheet's own bounds are
 # correct, so check that the extension is listed, then tap its cell at a point
 # relative to the sheet: the fourth app in the first row.
-- assertVisible:
-    id: shareCell
-    text: Paperdoll
+- extendedWaitUntil:
+    visible:
+      id: shareCell
+      text: Paperdoll
+    timeout: 20000
 - tapOn:
     id: ShareSheet.RemoteContainerView
     point: 84%, 49%

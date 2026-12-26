@@ -597,6 +597,11 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	}
 	args = append(args, f.path)
 	cmd := exec.CommandContext(ctx, "maestro", args...)
+	// On interruption, let Maestro exit by itself, so that it stops its driver on
+	// the device. If it is killed instead, the driver keeps running, and the next
+	// run fails because it connects to that driver.
+	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }
+	cmd.WaitDelay = 15 * time.Second
 	// The runner is tested with one Maestro version (see client/e2e/README.md),
 	// so the update notice only adds noise to every flow's output.
 	cmd.Env = append(os.Environ(),
