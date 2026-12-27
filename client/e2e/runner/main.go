@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -188,9 +189,9 @@ func run(args []string) error {
 		if ctx.Err() != nil {
 			break
 		}
-		fmt.Printf("\n=== %s (%d/%d)\n", f.name, i+1, len(flows))
+		fmt.Printf("\n=== %s (%d/%d) %s\n", f.name, i+1, len(flows), f.relPath)
 		start := time.Now()
-		outDir := filepath.Join(resultsDir, f.name)
+		outDir := filepath.Join(resultsDir, f.relPath)
 		err := runFlow(ctx, f, flowOptions{
 			device:          *device,
 			outDir:          outDir,
@@ -212,7 +213,7 @@ func run(args []string) error {
 			failed++
 		}
 		total += r.duration
-		fmt.Printf("  %s  %-48s %6.1fs\n", status, r.flow.name, r.duration.Seconds())
+		fmt.Printf("  %s  %-44s %6.1fs  %s\n", status, r.flow.name, r.duration.Seconds(), r.flow.relPath)
 	}
 	if skipped := len(flows) - len(results); skipped > 0 {
 		fmt.Printf("  %d flows not run (interrupted)\n", skipped)
@@ -316,11 +317,13 @@ func stopAndroidPortForwarding(device string) {
 
 // flow is a Maestro flow file and the starting state its header declares.
 type flow struct {
+	// The header's name field, or relPath if the header has none.
+	name string
+	path string
 	// The path relative to client/e2e, such as flows/auth/sign_out.yaml.
-	name   string
-	path   string
-	seeder string
-	state  startState
+	relPath string
+	seeder  string
+	state   startState
 }
 
 // startState is the state the app starts a flow in.
@@ -394,11 +397,11 @@ func selectFlows(patterns []string) ([]flow, error) {
 				if !g.Match(c) {
 					continue
 				}
-				props, err := readFlowProperties(c)
+				header, err := readFlowHeader(c)
 				if err != nil {
 					return nil, err
 				}
-				if !props.Subflow {
+				if !header.Properties.Subflow {
 					matches = append(matches, c)
 				}
 			}
@@ -414,37 +417,38 @@ func selectFlows(patterns []string) ([]flow, error) {
 	var flows []flow
 	var errs []error
 	for _, p := range paths {
-		name, err := filepath.Rel(e2eDir, p)
-		if err != nil || strings.HasPrefix(name, "..") {
-			name = p
+		relPath, err := filepath.Rel(e2eDir, p)
+		if err != nil || strings.HasPrefix(relPath, "..") {
+			relPath = p
 		}
-		f := flow{name: filepath.ToSlash(name), path: p}
+		f := flow{path: p, relPath: filepath.ToSlash(relPath)}
 
-		props, err := readFlowProperties(p)
+		header, err := readFlowHeader(p)
 		if err != nil {
 			errs = append(errs, err)
 			continue
 		}
-		if props.Subflow {
-			errs = append(errs, fmt.Errorf("%s: a subflow can't be run on its own", f.name))
+		if header.Properties.Subflow {
+			errs = append(errs, fmt.Errorf("%s: a subflow can't be run on its own", f.relPath))
 			continue
 		}
-		f.seeder = props.Seeder
-		f.state = props.State
+		f.name = cmp.Or(header.Name, f.relPath)
+		f.seeder = header.Properties.Seeder
+		f.state = header.Properties.State
 		switch _, ok := seeders[f.seeder]; {
 		case f.seeder == "":
-			errs = append(errs, fmt.Errorf("%s: the seeder property is missing in the header", f.name))
+			errs = append(errs, fmt.Errorf("%s: the seeder property is missing in the header", f.relPath))
 		case !ok:
-			errs = append(errs, fmt.Errorf("%s: unknown seeder %q", f.name, f.seeder))
+			errs = append(errs, fmt.Errorf("%s: unknown seeder %q", f.relPath, f.seeder))
 		}
 		switch f.state {
 		case "":
-			errs = append(errs, fmt.Errorf("%s: the state property is missing in the header", f.name))
+			errs = append(errs, fmt.Errorf("%s: the state property is missing in the header", f.relPath))
 		case stateFresh, stateSignedIn:
 		default:
 			errs = append(
 				errs,
-				fmt.Errorf("%s: unknown state %q (use %s or %s)", f.name, f.state, stateFresh, stateSignedIn),
+				fmt.Errorf("%s: unknown state %q (use %s or %s)", f.relPath, f.state, stateFresh, stateSignedIn),
 			)
 		}
 		flows = append(flows, f)
@@ -455,29 +459,31 @@ func selectFlows(patterns []string) ([]flow, error) {
 	return flows, nil
 }
 
-// flowProperties is the "properties" field of a flow file's header. Maestro
-// lets flows define any properties there, and doesn't use these itself.
-type flowProperties struct {
-	Seeder string     `yaml:"seeder"`
-	State  startState `yaml:"state"`
-	// Whether the file is a subflow, which only other flows run.
-	Subflow bool `yaml:"subflow"`
+// flowHeader is the part of a flow file's header that the runner uses.
+type flowHeader struct {
+	Name string `yaml:"name"`
+	// Maestro lets flows define any properties here, and doesn't use these
+	// itself.
+	Properties struct {
+		Seeder string     `yaml:"seeder"`
+		State  startState `yaml:"state"`
+		// Whether the file is a subflow, which only other flows run.
+		Subflow bool `yaml:"subflow"`
+	} `yaml:"properties"`
 }
 
-// readFlowProperties reads the properties in the header of the flow file at path.
-func readFlowProperties(path string) (flowProperties, error) {
+// readFlowHeader reads the header of the flow file at path, which is the first
+// YAML document of the file.
+func readFlowHeader(path string) (flowHeader, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return flowProperties{}, err
+		return flowHeader{}, err
 	}
-	// The header is the first YAML document of the flow file.
-	var header struct {
-		Properties flowProperties `yaml:"properties"`
-	}
+	var header flowHeader
 	if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&header); err != nil {
-		return flowProperties{}, fmt.Errorf("%s: failed to read the header: %w", path, err)
+		return flowHeader{}, fmt.Errorf("%s: failed to read the header: %w", path, err)
 	}
-	return header.Properties, nil
+	return header, nil
 }
 
 // buildAndInstall writes client/.env.e2e.json, builds the e2e flavor of the app
