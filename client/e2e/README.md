@@ -69,8 +69,8 @@ duration), and exits non-zero if any flow failed. A failed flow doesn't stop the
 run. Each flow's Maestro output (`maestro.log`, plus screenshots of failures
 under `maestro/`) and the API server's request log (`api.log`) are kept in a new
 directory for each run under the system's temporary directory, one subdirectory
-per flow (for example, `auth/sign_out/` for `flows/auth/sign_out.yaml`). The
-summary prints its path.
+per flow, named after the flow file (for example, `flows/auth/sign_out.yaml/`).
+The summary prints its path.
 
 ## Writing a flow
 

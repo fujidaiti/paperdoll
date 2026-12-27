@@ -146,8 +146,8 @@ func run(args []string) error {
 	}
 
 	if platform == platformAndroid {
-		defer removeADBPortForwarding(*device)
-		if err := forwardADBPorts(ctx, *device); err != nil {
+		defer stopAndroidPortForwarding(*device)
+		if err := startAndroidPortForwarding(ctx, *device); err != nil {
 			return err
 		}
 	}
@@ -190,7 +190,7 @@ func run(args []string) error {
 		}
 		fmt.Printf("\n=== %s (%d/%d)\n", f.name, i+1, len(flows))
 		start := time.Now()
-		outDir := filepath.Join(resultsDir, strings.TrimSuffix(strings.TrimPrefix(f.name, "flows/"), ".yaml"))
+		outDir := filepath.Join(resultsDir, f.name)
 		err := runFlow(ctx, f, flowOptions{
 			device:          *device,
 			outDir:          outDir,
@@ -285,13 +285,12 @@ func detectPlatform(ctx context.Context, device string) (devicePlatform, error) 
 	return "", fmt.Errorf("device %q is not found", device)
 }
 
-// forwardedADBPorts are the ports an android device reaches the host's servers at.
-var forwardedADBPorts = []string{apiServerPort, stubServerPort}
+// Ports of an Android device that are forwarded to the same ports of the host,
+// so that the app can reaches servers running on the host machiene.
+var forwardedAndroidPorts = []string{apiServerPort, stubServerPort}
 
-// forwardADBPorts makes localhost:<port> on an Android device reach the same port
-// on the host, for each of forwardedPorts.
-func forwardADBPorts(ctx context.Context, device string) error {
-	for _, port := range forwardedADBPorts {
+func startAndroidPortForwarding(ctx context.Context, device string) error {
+	for _, port := range forwardedAndroidPorts {
 		out, err := exec.CommandContext(
 			ctx, "adb", "-s", device, "reverse", "tcp:"+port, "tcp:"+port,
 		).CombinedOutput()
@@ -302,12 +301,10 @@ func forwardADBPorts(ctx context.Context, device string) error {
 	return nil
 }
 
-// removeADBPortForwarding undoes forwardPorts. It takes no context, so that it
-// also runs after an interruption.
-func removeADBPortForwarding(device string) {
+func stopAndroidPortForwarding(device string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	for _, port := range forwardedADBPorts {
+	for _, port := range forwardedAndroidPorts {
 		out, err := exec.CommandContext(
 			ctx, "adb", "-s", device, "reverse", "--remove", "tcp:"+port,
 		).CombinedOutput()
