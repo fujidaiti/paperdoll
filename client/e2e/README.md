@@ -80,9 +80,9 @@ A flow declares its starting state in its header, and always starts with
 ```yaml
 appId: dev.norelease.paperdoll
 name: Sign out ends the session
-env:
-  SEEDER: none # a key of `seeders` in runner/helper.go
-  STATE: signedIn # fresh (signed out) or signedIn (the test account)
+properties:
+  seeder: none # a key of `seeders` in runner/helper.go
+  state: signedIn # fresh (signed out) or signedIn (the test account)
 ---
 - runFlow: ../common/start.yaml
 - extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
@@ -90,12 +90,12 @@ env:
 ```
 
 The runner checks every selected flow's header before it starts anything, and
-stops with an error if `SEEDER` or `STATE` is missing or unknown.
+stops with an error if `seeder` or `state` is missing or unknown.
 
 - **Server data.** Write a seeder in `runner/*_seed.go`, register it in
   `seeders` (`runner/helper.go`), and put its files in `runner/testdata/`. The
   runner creates the test account before every seeder runs and passes its user
-  ID, so a seeder can add data for it. `STATE` only decides whether the app
+  ID, so a seeder can add data for it. `state` only decides whether the app
   starts signed in as that account.
 - **Selectors.** Maestro can't see Flutter keys. Wrap each widget a flow targets
   in `Semantics(identifier: AppDebugKey.<name>.value, ...)`, so widget tests (by

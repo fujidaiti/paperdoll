@@ -1,8 +1,8 @@
 appId: dev.norelease.paperdoll
 name: Send another verification code
-env:
-  SEEDER: none
-  STATE: fresh
+properties:
+  seeder: none
+  state: fresh
 ---
 - runFlow: ../common/start.yaml
 - extendedWaitUntil: { visible: { id: signInScreen }, timeout: 20000 }

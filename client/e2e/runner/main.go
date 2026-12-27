@@ -35,10 +35,10 @@ import (
 // a stub HTTP server, see [testenv]), builds and installs the app, and runs
 // each Maestro flow in its own session:
 //
-//  1. creates the test account, seeds the DB with the flow's SEEDER, and
+//  1. creates the test account, seeds the DB with the flow's seeder, and
 //     starts a fresh API server;
 //  2. runs `maestro test` on the flow, passing the test account's token as
-//     E2E_AUTH_TOKEN if the flow's STATE is signedIn;
+//     E2E_AUTH_TOKEN if the flow's state is signedIn;
 //  3. stops the API server and clears the DB, the mailbox and the stub rules.
 //
 // Flows never call the runner. They read emails straight from the mail
@@ -349,7 +349,7 @@ const (
 // of the flows next to it.
 //
 // It fails, before anything is started, if a selected flow's header lacks
-// SEEDER or STATE or names a value the runner doesn't know.
+// the seeder or state property or names a value the runner doesn't know.
 func selectFlows(patterns []string) ([]flow, error) {
 	if len(patterns) == 0 {
 		patterns = []string{flowsDir}
@@ -421,28 +421,28 @@ func selectFlows(patterns []string) ([]flow, error) {
 		}
 		// The header is the first YAML document of the flow file.
 		var header struct {
-			Env map[string]string `yaml:"env"`
+			Properties map[string]string `yaml:"properties"`
 		}
 		if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&header); err != nil {
 			errs = append(errs, fmt.Errorf("%s: failed to read the header: %w", f.name, err))
 			continue
 		}
-		f.seeder = header.Env["SEEDER"]
-		f.state = startState(header.Env["STATE"])
+		f.seeder = header.Properties["seeder"]
+		f.state = startState(header.Properties["state"])
 		switch _, ok := seeders[f.seeder]; {
 		case f.seeder == "":
-			errs = append(errs, fmt.Errorf("%s: SEEDER is missing in the header", f.name))
+			errs = append(errs, fmt.Errorf("%s: the seeder property is missing in the header", f.name))
 		case !ok:
-			errs = append(errs, fmt.Errorf("%s: unknown SEEDER %q", f.name, f.seeder))
+			errs = append(errs, fmt.Errorf("%s: unknown seeder %q", f.name, f.seeder))
 		}
 		switch f.state {
 		case "":
-			errs = append(errs, fmt.Errorf("%s: STATE is missing in the header", f.name))
+			errs = append(errs, fmt.Errorf("%s: the state property is missing in the header", f.name))
 		case stateFresh, stateSignedIn:
 		default:
 			errs = append(
 				errs,
-				fmt.Errorf("%s: unknown STATE %q (use %s or %s)", f.name, f.state, stateFresh, stateSignedIn),
+				fmt.Errorf("%s: unknown state %q (use %s or %s)", f.name, f.state, stateFresh, stateSignedIn),
 			)
 		}
 		flows = append(flows, f)

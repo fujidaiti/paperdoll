@@ -7,5 +7,5 @@ appId: dev.norelease.paperdoll
     # The auth token lives in the Keychain, which clearState doesn't clear on iOS.
     clearKeychain: true
     arguments:
-      # From the runner: a bearer token if the flow's STATE is signedIn, else ''.
+      # From the runner: a bearer token if the flow's state is signedIn, else ''.
       e2eAuthToken: ${E2E_AUTH_TOKEN}

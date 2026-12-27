@@ -1,8 +1,8 @@
 appId: dev.norelease.paperdoll
 name: Unsubscribe from a feed
-env:
-  SEEDER: feed_bbc_news
-  STATE: signedIn
+properties:
+  seeder: feed_bbc_news
+  state: signedIn
 ---
 - runFlow: ../common/start.yaml
 - extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
