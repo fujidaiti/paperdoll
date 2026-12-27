@@ -348,7 +348,7 @@ const (
 //	flows/{auth,feed}/*.yaml     either of the alternatives
 //
 // Directories and globs leave out subflows, which are the files whose header
-// has the property "subflow: true". They can be in any directory.
+// has the property "subflow: true".
 //
 // It fails, before anything is started, if a pattern names a subflow file, or
 // if a selected flow's header lacks the seeder or state property or names a
@@ -461,9 +461,7 @@ func selectFlows(patterns []string) ([]flow, error) {
 
 // flowHeader is the part of a flow file's header that the runner uses.
 type flowHeader struct {
-	Name string `yaml:"name"`
-	// Maestro lets flows define any properties here, and doesn't use these
-	// itself.
+	Name       string `yaml:"name"`
 	Properties struct {
 		Seeder string     `yaml:"seeder"`
 		State  startState `yaml:"state"`
