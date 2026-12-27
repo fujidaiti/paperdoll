@@ -4,6 +4,8 @@
 # Selects Safari's controls by resource id, because their labels follow the
 # simulator's language.
 appId: dev.norelease.paperdoll
+properties:
+  subflow: true
 ---
 - openLink:
     link: http://blog.localhost:8081/clips/shared

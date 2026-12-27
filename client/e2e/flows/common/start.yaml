@@ -1,6 +1,8 @@
 # Clears the app's state and launches it with the runner's arguments. Every
 # flow runs this first, and no other step clears the app's state.
 appId: dev.norelease.paperdoll
+properties:
+  subflow: true
 ---
 - launchApp:
     clearState: true

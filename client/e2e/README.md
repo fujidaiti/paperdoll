@@ -7,10 +7,10 @@ the widget tests in `client/test/`, nothing is stubbed inside the app.
 - `runner/` is the Go runner, the suite's entry point. It owns the test DB, the
   mail server and the stub HTTP server, builds and installs the app, and runs
   each flow in a fresh session (see the doc comment in `runner/main.go`).
-- `flows/` holds the Maestro flows. `flows/common/` holds subflows that several
-  flows run. A subflow that only one flow runs is in a `subflows/` directory
-  next to that flow. Subflows are never run on their own. JavaScript that flows
-  run with `runScript` is in a `scripts/` directory next to them.
+- `flows/` holds the Maestro flows and the subflows they run. A subflow has
+  `subflow: true` in its header's `properties`, can be in any directory, and is
+  never run on its own. JavaScript that flows run with `runScript` is in a
+  `scripts/` directory next to them.
 - `main.dart` is the app's entry point in the e2e build. It writes the auth
   token a flow passes as a launch argument, then starts the app as
   `lib/main.dart` does.
@@ -91,6 +91,16 @@ properties:
 
 The runner checks every selected flow's header before it starts anything, and
 stops with an error if `seeder` or `state` is missing or unknown.
+
+A subflow declares only that it is one, so that the runner leaves it out when it
+selects flows by directory or glob:
+
+```yaml
+appId: dev.norelease.paperdoll
+properties:
+  subflow: true
+---
+```
 
 - **Server data.** Write a seeder in `runner/*_seed.go`, register it in
   `seeders` (`runner/helper.go`), and put its files in `runner/testdata/`. The

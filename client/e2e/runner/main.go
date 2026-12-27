@@ -344,25 +344,23 @@ const (
 //	flows/**/read_*.yaml         "**" matches any characters, including "/"
 //	flows/{auth,feed}/*.yaml     either of the alternatives
 //
-// Directories and globs leave out subflows: flows/common, which holds subflows
-// that several flows share, and every subflows directory, which holds subflows
-// of the flows next to it.
+// Directories and globs leave out subflows, which are the files whose header
+// has the property "subflow: true". They can be in any directory.
 //
-// It fails, before anything is started, if a selected flow's header lacks
-// the seeder or state property or names a value the runner doesn't know.
+// It fails, before anything is started, if a pattern names a subflow file, or
+// if a selected flow's header lacks the seeder or state property or names a
+// value the runner doesn't know.
 func selectFlows(patterns []string) ([]flow, error) {
 	if len(patterns) == 0 {
 		patterns = []string{flowsDir}
 	}
 
-	// Every flow that directories and globs can select.
+	// Every flow file, including subflows.
 	var candidates []string
 	err := filepath.WalkDir(flowsDir, func(p string, d fs.DirEntry, err error) error {
 		switch {
 		case err != nil:
 			return err
-		case d.IsDir() && (d.Name() == "subflows" || p == filepath.Join(flowsDir, "common")):
-			return filepath.SkipDir
 		case !d.IsDir() && filepath.Ext(p) == ".yaml":
 			candidates = append(candidates, p)
 		}
@@ -393,7 +391,14 @@ func selectFlows(patterns []string) ([]flow, error) {
 				return nil, fmt.Errorf("invalid pattern %s: %w", p, err)
 			}
 			for _, c := range candidates {
-				if g.Match(c) {
+				if !g.Match(c) {
+					continue
+				}
+				props, err := readFlowProperties(c)
+				if err != nil {
+					return nil, err
+				}
+				if !props.Subflow {
 					matches = append(matches, c)
 				}
 			}
@@ -415,20 +420,17 @@ func selectFlows(patterns []string) ([]flow, error) {
 		}
 		f := flow{name: filepath.ToSlash(name), path: p}
 
-		data, err := os.ReadFile(p)
+		props, err := readFlowProperties(p)
 		if err != nil {
-			return nil, err
-		}
-		// The header is the first YAML document of the flow file.
-		var header struct {
-			Properties map[string]string `yaml:"properties"`
-		}
-		if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&header); err != nil {
-			errs = append(errs, fmt.Errorf("%s: failed to read the header: %w", f.name, err))
+			errs = append(errs, err)
 			continue
 		}
-		f.seeder = header.Properties["seeder"]
-		f.state = startState(header.Properties["state"])
+		if props.Subflow {
+			errs = append(errs, fmt.Errorf("%s: a subflow can't be run on its own", f.name))
+			continue
+		}
+		f.seeder = props.Seeder
+		f.state = props.State
 		switch _, ok := seeders[f.seeder]; {
 		case f.seeder == "":
 			errs = append(errs, fmt.Errorf("%s: the seeder property is missing in the header", f.name))
@@ -451,6 +453,31 @@ func selectFlows(patterns []string) ([]flow, error) {
 		return nil, errors.Join(errs...)
 	}
 	return flows, nil
+}
+
+// flowProperties is the "properties" field of a flow file's header. Maestro
+// lets flows define any properties there, and doesn't use these itself.
+type flowProperties struct {
+	Seeder string     `yaml:"seeder"`
+	State  startState `yaml:"state"`
+	// Whether the file is a subflow, which only other flows run.
+	Subflow bool `yaml:"subflow"`
+}
+
+// readFlowProperties reads the properties in the header of the flow file at path.
+func readFlowProperties(path string) (flowProperties, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return flowProperties{}, err
+	}
+	// The header is the first YAML document of the flow file.
+	var header struct {
+		Properties flowProperties `yaml:"properties"`
+	}
+	if err := yaml.NewDecoder(bytes.NewReader(data)).Decode(&header); err != nil {
+		return flowProperties{}, fmt.Errorf("%s: failed to read the header: %w", path, err)
+	}
+	return header.Properties, nil
 }
 
 // buildAndInstall writes client/.env.e2e.json, builds the e2e flavor of the app

@@ -1,5 +1,7 @@
 # Opens the stubbed page in Chrome and shares it with the app.
 appId: dev.norelease.paperdoll
+properties:
+  subflow: true
 ---
 - openLink:
     link: http://blog.localhost:8081/clips/shared
