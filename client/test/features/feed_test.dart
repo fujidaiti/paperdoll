@@ -1,14 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openapi/api.dart' as api;
-import 'package:paperdoll/debug_keys.dart';
-import 'package:patrol_finders/patrol_finders.dart';
+import 'package:paperdoll/core/router/app_router.dart';
+import 'package:paperdoll/features/feed/presentation/feed_detail_screen.dart';
+import 'package:paperdoll/features/feed/presentation/feed_search_screen.dart';
+import 'package:paperdoll/features/feed/presentation/feeds_screen.dart';
+import 'package:paperdoll/features/feed_entry/presentation/feed_entry_reader_screen.dart';
+import 'package:paperdoll/features/feed_entry/presentation/widgets/reader_tab_view.dart';
 
 import '../src/boilerplate.dart';
 import '../src/fixture.dart';
+import '../src/semantics.dart';
 import '../src/stub_server.dart';
 
 void main() {
-  patrolWidgetTest('Check feeds and read a feed entry', (t) async {
+  testWidgets('Check feeds and read a feed entry', (tester) async {
     final bbcNews = fixture.feeds.bbcNews;
     final entry = fixture.entries.nuclearDeal;
     final timeline = [
@@ -35,69 +40,72 @@ void main() {
       )
       ..stubGet('/feed-entries/${entry.id}', body: entry.toJson());
 
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.feedsNavDestination).tap();
-    await t(AppDebugKey.feedsScreen).waitUntilVisible();
-    await t(AppDebugKey.feedRow(bbcNews.title)).tap();
-    await t(AppDebugKey.feedDetailScreen).waitUntilVisible();
-    await t(AppDebugKey.feedEntryRow(entry.title)).tap();
-    await t(AppDebugKey.feedEntryReaderScreen).waitUntilVisible();
-    await t(AppDebugKey.readerTitle(entry.title)).waitUntilVisible();
+    await tester.tapAndSettle(byId(ScaffoldWithNavBarId.feedsNavDestination));
+    expect(byId(FeedsScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(FeedsListId.feedRow(bbcNews.title)));
+    expect(byId(FeedDetailScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(FeedDetailBodyId.entryRow(entry.title)));
+    expect(byId(FeedEntryReaderScreenId.screen), findsOneWidget);
+    expect(byId(FeedEntryReaderScreenId.title(entry.title)), findsOneWidget);
     expect(
-      t.tester.getSemantics(find.byKey(AppDebugKey.readerArticleTab)),
+      tester.getSemantics(byId(ReaderTabViewId.articleTab)),
       isSemantics(isSelected: true),
     );
   });
 
-  patrolWidgetTest('Unsubscribe from a feed and subscribe again', (t) async {
+  testWidgets('Unsubscribe from a feed and subscribe again', (tester) async {
     final bbcNews = fixture.feeds.bbcNews;
     final server = _stubFeedSubscription(bbcNews);
 
-    await pumpAppWithAuth(t, server);
-    await _openTimeline(t, bbcNews);
+    await pumpAppWithAuth(tester, server);
+    await _openTimeline(tester, bbcNews);
 
-    await t(AppDebugKey.feedDetailMenuButton).tap();
-    await t(AppDebugKey.unsubscribeMenuItem).tap();
-    await t(AppDebugKey.unsubscribeSuccessSnackBar).waitUntilVisible();
+    await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
+    await tester.tapAndSettle(byId(SubscriptionMenuId.unsubscribeMenuItem));
+    expect(find.bySemanticsLabel('Unsubscribed'), findsOneWidget);
 
     // The feed is shared across all users, so it is not deleted: the screen
     // stays put and its timeline is still readable.
-    expect(t(AppDebugKey.feedDetailScreen), findsOneWidget);
+    expect(byId(FeedDetailScreenId.screen), findsOneWidget);
     expect(
-      t(AppDebugKey.feedEntryRow(fixture.entries.nuclearDeal.title)),
+      byId(FeedDetailBodyId.entryRow(fixture.entries.nuclearDeal.title)),
       findsOneWidget,
     );
 
     // The menu now offers the opposite action.
-    await t(AppDebugKey.feedDetailMenuButton).tap();
-    await t(AppDebugKey.subscribeMenuItem).tap();
-    await t(AppDebugKey.subscribeSuccessSnackBar).waitUntilVisible();
+    await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
+    await tester.tapAndSettle(byId(SubscriptionMenuId.subscribeMenuItem));
+    // "Subscribed" shows only once the "Unsubscribed" snackbar has timed out.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Subscribed'), findsOneWidget);
 
-    await t(AppDebugKey.feedDetailMenuButton).tap();
-    await t(AppDebugKey.unsubscribeMenuItem).waitUntilVisible();
+    await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
+    expect(byId(SubscriptionMenuId.unsubscribeMenuItem), findsOneWidget);
   });
 
-  patrolWidgetTest('Undo an unsubscribe from the snackbar', (t) async {
+  testWidgets('Undo an unsubscribe from the snackbar', (tester) async {
     final bbcNews = fixture.feeds.bbcNews;
     final server = _stubFeedSubscription(bbcNews);
 
-    await pumpAppWithAuth(t, server);
-    await _openTimeline(t, bbcNews);
+    await pumpAppWithAuth(tester, server);
+    await _openTimeline(tester, bbcNews);
 
-    await t(AppDebugKey.feedDetailMenuButton).tap();
-    await t(AppDebugKey.unsubscribeMenuItem).tap();
-    await t(AppDebugKey.unsubscribeSuccessSnackBar).waitUntilVisible();
+    await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
+    await tester.tapAndSettle(byId(SubscriptionMenuId.unsubscribeMenuItem));
+    expect(find.bySemanticsLabel('Unsubscribed'), findsOneWidget);
 
-    await t('Undo').tap();
-    await t(AppDebugKey.subscribeSuccessSnackBar).waitUntilVisible();
+    await tester.tapAndSettle(find.bySemanticsLabel('Undo'));
+    expect(find.bySemanticsLabel('Subscribed'), findsOneWidget);
 
     // The subscription is back, so the menu offers to drop it again.
-    await t(AppDebugKey.feedDetailMenuButton).tap();
-    await t(AppDebugKey.unsubscribeMenuItem).waitUntilVisible();
+    await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
+    expect(byId(SubscriptionMenuId.unsubscribeMenuItem), findsOneWidget);
   });
 
-  patrolWidgetTest('Subscribe to a known web feed', (t) async {
+  testWidgets('Subscribe to a known web feed', (tester) async {
     final candidate = fixture.feedCandidates.nasa;
     final nasa = fixture.feeds.nasa;
     final subscriptions = <api.Feed>[];
@@ -120,17 +128,25 @@ void main() {
         body: api.SearchFeeds200Response(feeds: [candidate]).toJson(),
       );
 
-    await pumpAppWithAuth(t, server);
-    await t(AppDebugKey.feedsNavDestination).tap();
-    await t(AppDebugKey.feedsScreen).waitUntilVisible();
-    await t(AppDebugKey.addFeedButton).tap();
-    await t(AppDebugKey.feedSearchScreen).waitUntilVisible();
+    await pumpAppWithAuth(tester, server);
+    await tester.tapAndSettle(byId(ScaffoldWithNavBarId.feedsNavDestination));
+    expect(byId(FeedsScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(FeedsScreenId.addFeedButton));
+    expect(byId(FeedSearchScreenId.screen), findsOneWidget);
 
-    await t(AppDebugKey.feedSearchTextField).enterText(nasa.url);
-    await t(AppDebugKey.feedSearchButton).tap();
-    await t(AppDebugKey.feedCandidateTile(candidate.title)).tap();
-    await t(AppDebugKey.subscribeSuccessSnackBar).waitUntilVisible();
-    await t(AppDebugKey.feedRow(nasa.title)).waitUntilVisible();
+    await tester.enterTextAndSettle(
+      byId(FeedSearchScreenId.textField),
+      nasa.url,
+    );
+    await tester.tapAndSettle(byId(FeedSearchScreenId.searchButton));
+    await tester.tapAndSettle(
+      byId(FeedSearchScreenId.candidateTile(candidate.title)),
+    );
+    expect(
+      find.bySemanticsLabel('Subscribed to ${candidate.title}'),
+      findsOneWidget,
+    );
+    expect(byId(FeedsListId.feedRow(nasa.title)), findsOneWidget);
   });
 }
 
@@ -170,9 +186,9 @@ StubServer _stubFeedSubscription(api.Feed feed) {
 }
 
 /// Navigates from the shell's Today tab to [feed]'s timeline screen.
-Future<void> _openTimeline(PatrolTester t, api.Feed feed) async {
-  await t(AppDebugKey.feedsNavDestination).tap();
-  await t(AppDebugKey.feedsScreen).waitUntilVisible();
-  await t(AppDebugKey.feedRow(feed.title)).tap();
-  await t(AppDebugKey.feedDetailScreen).waitUntilVisible();
+Future<void> _openTimeline(WidgetTester tester, api.Feed feed) async {
+  await tester.tapAndSettle(byId(ScaffoldWithNavBarId.feedsNavDestination));
+  expect(byId(FeedsScreenId.screen), findsOneWidget);
+  await tester.tapAndSettle(byId(FeedsListId.feedRow(feed.title)));
+  expect(byId(FeedDetailScreenId.screen), findsOneWidget);
 }
