@@ -1,44 +1,23 @@
-# localenv design
+# localenv
 
-## Context
+localenv runs the infrastructure that the server needs on a developer's machine.
+Daily development, the integration tests and the E2E tests all use it, with the
+same images, versions and credentials.
 
-The server needs three things around it to run on a developer's machine: a
-Postgres database, a mail server that receives the emails it sends, and
-something that answers its requests to external sites. Daily development and the
-E2E tests need all three. The integration tests need the database and the
-answers to external requests.
+This document describes its design. For how to use it, see
+[Development infrastructure](../README.md#development-infrastructure),
+[Integration tests](../itest/README.md) and
+[E2E tests](../../client/e2e/README.md).
 
-They must not disturb each other. A developer can have several worktrees, each
-with a development server, an integration test run and an E2E run at the same
-time.
+## Environments
 
-## Goal
+The central concept is an **environment**, which consists of three services:
 
-localenv provides this infrastructure as an **environment**: one Postgres
-container, one Mailpit container and one stub HTTP server. Development and tests
-use the same images, versions and credentials. Environments run side by side on
-one machine without sharing state: one development environment per worktree, and
-any number of test environments.
-
-## Acceptance criteria
-
-- Test environments, and the development environments of different worktrees,
-  run at the same time and don't affect each other, as long as they are not
-  given the same ports.
-- Every service is reachable from the host with standard tools: a Postgres
-  client, a browser for Mailpit, and any HTTP client through the stub.
-- A development database survives relaunches and crashes, and can be deleted at
-  launch.
-- Every test starts with a freshly migrated database, an empty mailbox and an
-  empty stub.
-- A normal shutdown removes the containers. After a crash, they are removed
-  automatically within about 10 seconds.
-- The server can load feeds and pages in development without fetching the real
-  sites.
-
-## Overview
-
-One process owns one environment. The environment starts and ends with it.
+- A Postgres container.
+- A [Mailpit](https://mailpit.axllent.org/) container, which receives the emails
+  that the server sends.
+- A stub HTTP server, which answers the server's requests to external sites from
+  local files.
 
 ```mermaid
 flowchart LR
@@ -54,6 +33,11 @@ flowchart LR
   owner -. launches .-> Mail
 ```
 
+Each environment is owned by one process. It starts and ends with that process,
+and shares no state with other environments. Therefore, a development server, an
+integration test run and an E2E run can work at the same time, in one worktree
+or in several.
+
 localenv has two forms:
 
 - **A library**, for tests. The test program launches the environment inside its
@@ -61,8 +45,8 @@ localenv has two forms:
 - **A command**, for daily development. It runs in its own terminal, so the
   environment outlives restarts of the API server.
 
-The command is a thin layer over the library. They differ in what happens to the
-data:
+The command is a thin layer over the library. The two differ in what happens to
+the data:
 
 |                   | Development (command)                  | Tests (library)                     |
 | ----------------- | -------------------------------------- | ----------------------------------- |
@@ -129,17 +113,20 @@ first 4 hexadecimal digits of the SHA-256 of its absolute path. For example,
 `/home/me/main` and `/home/you/main` get different volumes, although both
 directories are called `main`.
 
-- One launch per worktree. Two Postgres servers on the same data would corrupt
-  it. Therefore, the command stops with an error if any container uses the
-  volume. After a crash, this also applies until Ryuk has removed the old
-  containers.
-- The volume is not part of the testcontainers session. Ryuk removes everything
-  that carries the session's label. The volume is attached without the label, so
-  it survives.
-- Writes are flushed to disk. Test databases turn this off for speed. The
-  development database keeps it on, because it must survive a crash of Docker or
-  the machine.
-- Fresh start. On request, the command deletes the volume before the launch.
+Two Postgres servers on the same data would corrupt it. Therefore, only one
+development environment can run per worktree: the command stops with an error if
+any container uses the volume. After a crash, this also applies until Ryuk has
+removed the old containers.
+
+The data survives both a relaunch and a crash:
+
+- Ryuk removes everything that carries the label of the testcontainers session.
+  The volume is attached without that label, so Ryuk leaves it alone.
+- Postgres flushes its writes to disk. Test databases turn this off for speed,
+  but the development database must survive a crash of Docker or the machine.
+
+On request, the command deletes the volume before the launch, which gives a
+freshly migrated database.
 
 ## Stub HTTP server
 
@@ -150,9 +137,9 @@ Nothing else decides a response.
 
 There are two operations, and both only edit the map:
 
-- Stub one URL. Sets one entry and replaces an earlier one. A test can therefore
-  change a response partway through.
-- Mount a directory. Sets one entry for each file, where the first directory
+- Stubbing one URL sets one entry and replaces an earlier one. A test can
+  therefore change a response partway through.
+- Mounting a directory sets one entry for each file, where the first directory
   level is the host and the rest is the path. A file named `index.html` also
   answers the path of its directory. Entries for other URLs are kept.
 
@@ -185,34 +172,3 @@ server fetch the same URL.
 
 Only plain HTTP is supported. A request for an `https://` URL fails, and the
 stub never contacts the real web.
-
-## Testing
-
-Unit tests, which don't need Docker, cover the rules of the stub and the name of
-the volume.
-
-The launch with automatically picked ports, the snapshot and the reset of the
-database and the stub have no tests of their own. Every integration test uses
-them, so most defects there make that suite fail. The reset itself only logs an
-error, so a failed reset shows up only if a later test depends on it.
-
-The integration tests don't cover the following:
-
-- Given ports and the mailbox, including its reset. Only the E2E tests use them,
-  and they don't run in CI.
-- The development database: keeping the volume, deleting it at launch, its
-  survival after a crash, and the check for one launch per worktree. No
-  automated test covers these.
-
-## Out of scope
-
-- An environment that outlives its owner.
-- Automatically picked ports that stay the same across launches.
-- HTTPS in the stub, and recording real pages.
-
-## See also
-
-- [Development infrastructure](../README.md#development-infrastructure): how to
-  use the command.
-- [Integration tests](../itest/README.md)
-- [E2E tests](../../client/e2e/README.md)
