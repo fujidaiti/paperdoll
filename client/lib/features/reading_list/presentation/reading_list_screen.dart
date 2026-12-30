@@ -21,7 +21,6 @@ import 'package:paperdoll/features/reading_list/presentation/widgets/reading_lis
 abstract final class ReadingListScreenId {
   static const screen = 'ReadingListScreen:screen';
   static const archivedButton = 'ReadingListScreen:archivedButton';
-  static const settingsButton = 'ReadingListScreen:settingsButton';
 }
 
 /// Reading list home: the saved, unarchived articles, newest first.
@@ -43,13 +42,10 @@ class const ReadingListScreen({super.key}) extends ConsumerWidget {
                     context.pushNamed(routeArchivedReadingListName),
               ),
             ),
-            Semantics(
-              identifier: ReadingListScreenId.settingsButton,
-              child: IconButton(
-                tooltip: 'Settings',
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: () => context.pushNamed(routeSettingsName),
-              ),
+            IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.pushNamed(routeSettingsName),
             ),
           ],
         ),

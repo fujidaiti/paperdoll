@@ -240,12 +240,14 @@ void main() {
     await tester.tapAndSettle(byId(FeedDetailBodyId.entryRow(entry.title)));
     expect(byId(FeedEntryReaderScreenId.screen), findsOneWidget);
     expect(
-      tester.getSemantics(byId(ReadingListActionsId.bookmarkButton)),
+      tester.getSemantics(byId(FeedEntryReadingListActionsId.bookmarkButton)),
       isSemantics(tooltip: 'Save to reading list'),
     );
-    await tester.tapAndSettle(byId(ReadingListActionsId.bookmarkButton));
+    await tester.tapAndSettle(
+      byId(FeedEntryReadingListActionsId.bookmarkButton),
+    );
     expect(
-      tester.getSemantics(byId(ReadingListActionsId.bookmarkButton)),
+      tester.getSemantics(byId(FeedEntryReadingListActionsId.bookmarkButton)),
       isSemantics(tooltip: 'Remove from reading list'),
     );
     expect(find.bySemanticsLabel('Saved to reading list'), findsOneWidget);

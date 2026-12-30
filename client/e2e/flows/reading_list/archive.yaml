@@ -10,12 +10,12 @@ properties:
 - assertVisible: { id: "ReadingListScreen:screen" }
 - tapOn: { id: "ReadingListRow:row:Hello there" }
 - assertVisible: { id: "FeedEntryReaderScreen:screen" }
-- tapOn: { id: "ReadingListActions:archiveButton" }
+- tapOn: { id: "FeedEntryReadingListActions:archiveButton" }
 - assertVisible: { id: "FeedEntryReaderView:archivedBanner" }
 # The banner shows before the request finishes. The button is enabled again
 # once it has.
 - extendedWaitUntil:
-    visible: { id: "ReadingListActions:archiveButton", enabled: true }
+    visible: { id: "FeedEntryReadingListActions:archiveButton", enabled: true }
     timeout: 20000
 - tapOn: Back
 - assertVisible: { id: "ReadingListScreen:screen" }

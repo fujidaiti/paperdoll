@@ -16,7 +16,6 @@ import 'package:paperdoll/features/feed/presentation/widgets/feed_row.dart';
 abstract final class FeedsScreenId {
   static const screen = 'FeedsScreen:screen';
   static const addFeedButton = 'FeedsScreen:addFeedButton';
-  static const settingsButton = 'FeedsScreen:settingsButton';
 }
 
 /// Feeds (Subscriptions) home: the list of subscribed feeds.
@@ -37,13 +36,10 @@ class const FeedsScreen({super.key}) extends ConsumerWidget {
                 onPressed: () => context.pushNamed(routeFeedSearchName),
               ),
             ),
-            Semantics(
-              identifier: FeedsScreenId.settingsButton,
-              child: IconButton(
-                tooltip: 'Settings',
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: () => context.pushNamed(routeSettingsName),
-              ),
+            IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.pushNamed(routeSettingsName),
             ),
           ],
         ),

@@ -113,14 +113,11 @@ properties:
   runner creates the test account before every seeder runs and passes its user
   ID, so a seeder can add data for it. `state` only decides whether the app
   starts signed in as that account.
-- **Selectors.** Select widgets by semantics identifier (`id:`). Each identifier
-  is a member of the `...Id` class above the widget that uses it, such as
-  `FeedsScreenId.addFeedButton`, and its value is `<widget name>:<member name>`,
-  such as `FeedsScreen:addFeedButton`. List items end with their title:
-  `ReadingListRow:row:<title>`. Widget tests use the same identifiers; see
-  `client/test/README.md` for how to define one. To match an id together with
-  state, such as `{id: ..., enabled: true}`, wrap the widget in `MergeSemantics`
-  too. Escape regular expression characters in titles used in ids.
+- **Selectors.** Select widgets by semantics identifier (`id:`). Widget tests
+  use the same identifiers; see "Defining identifiers" in
+  `client/test/README.md`. To match an id together with state, such as
+  `{id: ..., enabled: true}`, wrap the widget in `MergeSemantics` too. Escape
+  regular expression characters in titles used in ids.
 - **Waiting.** Use `extendedWaitUntil` with an explicit `timeout` for slow
   steps, such as the first screen after launch. Check the result of an action
   where it lands (a list after a refresh, a screen, an email), not a snackbar:

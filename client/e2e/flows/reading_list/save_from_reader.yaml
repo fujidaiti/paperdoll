@@ -25,10 +25,10 @@ properties:
         Arabia",
     }
 - assertVisible: { id: "FeedEntryReaderScreen:screen" }
-- tapOn: { id: "ReadingListActions:bookmarkButton" }
+- tapOn: { id: "FeedEntryReadingListActions:bookmarkButton" }
 # The button is disabled until the save request finishes.
 - extendedWaitUntil:
-    visible: { id: "ReadingListActions:bookmarkButton", enabled: true }
+    visible: { id: "FeedEntryReadingListActions:bookmarkButton", enabled: true }
     timeout: 20000
 # The reader covers the nav bar (it's pushed on the root navigator), so leave
 # it first.

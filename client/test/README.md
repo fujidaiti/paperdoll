@@ -176,6 +176,13 @@ Tests find widgets through semantics, not widget keys, types or icons:
 - **Labels verify what the user is told** — snackbars, errors and messages. Use
   `find.bySemanticsLabel(...)`.
 
+There are two exceptions:
+
+- Tap a snackbar's action, such as "Undo", by its label. Snackbars have no
+  identifiers.
+- Check that no snackbar is shown at all with `find.byType(SnackBar)`, because
+  there is no label to look for.
+
 ### Defining identifiers
 
 Identifiers live next to the widget that uses them, in a namespace class
@@ -215,10 +222,6 @@ expect(byId(FeedsScreenId.screen), findsOneWidget);
 After anything else that changes the screen, such as `tester.fling` or an app
 lifecycle event, call `await tester.pumpAndSettle()` yourself.
 
-Snackbars are shown one at a time, and `pumpAndSettle` does not wait for one to
-time out. To check a snackbar that is queued behind another, first pump the time
-that the earlier one stays on screen.
-
 ### Tap list items by identifier
 
 The identifier ties the locator to a specific widget _and_ title, so the tap
@@ -242,13 +245,4 @@ expect(
   isSemantics(isSelected: true),
 );
 expect(tester.getSemantics(byId(VerifyEmailScreenId.codeField)).value, '000000');
-```
-
-### Match merged labels with a RegExp
-
-Flutter merges neighbouring text into one label, so an exact match can fail for
-a text that is on the screen. Match a part of the label instead:
-
-```dart
-expect(find.bySemanticsLabel(RegExp(RegExp.escape(email))), findsOneWidget);
 ```

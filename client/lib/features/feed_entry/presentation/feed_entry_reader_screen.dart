@@ -32,7 +32,8 @@ class const FeedEntryReaderScreen({required final int id, super.key})
             child: HeadingText(entry?.title ?? ''),
           ),
           actions: [
-            if (entry != null) _ReadingListActions(id: id, entry: entry),
+            if (entry != null)
+              _FeedEntryReadingListActions(id: id, entry: entry),
             if (entry != null)
               IconButton(
                 tooltip: 'Open original',
@@ -52,9 +53,9 @@ class const FeedEntryReaderScreen({required final int id, super.key})
   }
 }
 
-abstract final class ReadingListActionsId {
-  static const bookmarkButton = 'ReadingListActions:bookmarkButton';
-  static const archiveButton = 'ReadingListActions:archiveButton';
+abstract final class FeedEntryReadingListActionsId {
+  static const bookmarkButton = 'FeedEntryReadingListActions:bookmarkButton';
+  static const archiveButton = 'FeedEntryReadingListActions:archiveButton';
 }
 
 /// Reading-list controls in the reader appbar: a bookmark toggle that saves the
@@ -68,16 +69,17 @@ abstract final class ReadingListActionsId {
 /// it. The archive button appears the instant a save is tapped (gated on
 /// `entry.saved`) but stays disabled until the created item id arrives, since
 /// archiving needs it.
-class const _ReadingListActions({
+class const _FeedEntryReadingListActions({
   required final int id,
   required final FeedEntry entry,
 }) extends ConsumerStatefulWidget {
   @override
-  ConsumerState<_ReadingListActions> createState() =>
-      _ReadingListActionsState();
+  ConsumerState<_FeedEntryReadingListActions> createState() =>
+      _FeedEntryReadingListActionsState();
 }
 
-class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
+class _FeedEntryReadingListActionsState
+    extends ConsumerState<_FeedEntryReadingListActions> {
   // Whether a reading-list request kicked off from these buttons is still in
   // flight. While it is, both toggles are disabled so a second tap can't race
   // the first request (which would fire the opposite mutation on stale state).
@@ -95,7 +97,7 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
       children: [
         MergeSemantics(
           child: Semantics(
-            identifier: ReadingListActionsId.bookmarkButton,
+            identifier: FeedEntryReadingListActionsId.bookmarkButton,
             child: IconButton(
               tooltip: entry.saved
                   ? 'Remove from reading list'
@@ -113,7 +115,7 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
         if (entry.saved)
           MergeSemantics(
             child: Semantics(
-              identifier: ReadingListActionsId.archiveButton,
+              identifier: FeedEntryReadingListActionsId.archiveButton,
               child: IconButton(
                 tooltip: archived ? 'Unarchive' : 'Archive',
                 icon: Icon(
