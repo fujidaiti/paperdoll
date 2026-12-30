@@ -1,13 +1,9 @@
 # localenv
 
-localenv runs the infrastructure that the server needs on a developer's machine.
-Daily development, the integration tests and the E2E tests all use it, with the
-same images, versions and credentials.
-
-This document describes its design. For how to use it, see
-[Development infrastructure](../README.md#development-infrastructure),
-[Integration tests](../itest/README.md) and
-[E2E tests](../../client/e2e/README.md).
+localenv launches the infrastructure that the server needs on a developer's
+machine. Daily development, each integration test run and each E2E run launch
+their own separate environment, built from the same images, versions and
+credentials.
 
 ## Environments
 
@@ -21,22 +17,22 @@ The central concept is an **environment**, which consists of three services:
 
 ```mermaid
 flowchart LR
-  subgraph owner["Owner: localenv command, integration tests or E2E runner"]
+  subgraph owner["Process that hosts a localenv"]
     Stub["Stub HTTP server"]
   end
   Server["API server"] -- stores data --> PG[("Postgres")]
   Server -- sends emails --> Mail["Mailpit"]
   Server -- fetches external pages --> Stub
   Browser["Browser on a device"] -- opens pages --> Stub
-  Dev["Developer or E2E flow"] -- reads emails --> Mail
+  Dev["Developer or E2E"] -- reads emails --> Mail
   owner -. launches .-> PG
   owner -. launches .-> Mail
 ```
 
 Each environment is owned by one process. It starts and ends with that process,
 and shares no state with other environments. Therefore, a development server, an
-integration test run and an E2E run can work at the same time, in one worktree
-or in several.
+integration test run and an E2E run can work at the same time, in one Git
+worktree or in several.
 
 localenv has two forms:
 
@@ -70,39 +66,29 @@ started.
 
 ### Shutdown and crashes
 
-A normal shutdown stops the stub and removes the containers. If the owner dies
-without shutting down, Ryuk, the cleanup container of testcontainers, notices
-that the connection to the owner is lost and removes the containers about 10
-seconds later.
+A normal shutdown stops the stub and removes the containers. Even if the owner
+dies without shutting down, [Ryuk], the cleanup container of testcontainers,
+notices that the connection to the owner is lost and removes the orphan
+containers.
+
+[Ryuk]: https://hub.docker.com/r/testcontainers/ryuk
 
 ### Reset between tests
 
-After the launch, a test program takes one snapshot of the migrated database.
-The reset after each test restores that snapshot, deletes all emails and clears
-the stub. Restoring a snapshot is much faster than launching a new environment.
-
-The snapshot is a separate step, because the development database never needs
-one. Resetting without a snapshot is a programming error and stops the program
-with a message that says so.
+localenv provides an easy way to reset the environment, which is much cheaper
+than spawning a new instance. For example, a test program can take a single
+snapshot of the migrated database and restore it between test cases, as well as
+clearing the mailbox and HTTP stubs.
 
 ## Ports
 
-Every service is published on `127.0.0.1` only. Each of the four ports
-(Postgres, SMTP, Mailpit's UI and API, stub) can be given or left out:
+Every service is published on `127.0.0.1` only. You can specify or omit the port
+for each environment component:
 
-- **Left out:** a free port is picked at the moment it is bound, so no other
-  process can take it in between.
-- **Given:** exactly that port is used. If it is taken, the launch fails with an
-  error that contains the port.
-
-The owner then reports the ports in use. The library returns the addresses. The
-command prints them under the variable names that the server reads, so the lines
-can be copied into its configuration.
-
-The integration tests let every port be picked, because only the test program
-itself needs them. The E2E runner requires every port, so that runs from
-different worktrees can use different ones. In development, the ports are
-usually given, because they must match the server's configuration.
+- **Omitted:** A free port is picked at bind time, so no other process can take
+  it in between.
+- **Specified:** That exact port is used. If it is already in use, the launch
+  fails with an error that includes the port number.
 
 ## Development database
 
@@ -117,13 +103,6 @@ Two Postgres servers on the same data would corrupt it. Therefore, only one
 development environment can run per worktree: the command stops with an error if
 any container uses the volume. After a crash, this also applies until Ryuk has
 removed the old containers.
-
-The data survives both a relaunch and a crash:
-
-- Ryuk removes everything that carries the label of the testcontainers session.
-  The volume is attached without that label, so Ryuk leaves it alone.
-- Postgres flushes its writes to disk. Test databases turn this off for speed,
-  but the development database must survive a crash of Docker or the machine.
 
 On request, the command deletes the volume before the launch, which gives a
 freshly migrated database.
@@ -153,14 +132,14 @@ daily.example/feed.xml     ->  http://daily.example/feed.xml
 
 ### Answering a request
 
-- The host and the path must match exactly. The host includes the port if the
-  URL has one. The query string is ignored.
-- A request without a matching entry gets a 404 that names the host and the
-  path. So does a request whose file no longer exists.
-- The file is read on every request, so edits show up immediately. A new file
-  needs a new mount.
-- The content type follows the extension for `.html`, `.json` and `.xml`. For
-  any other file, it is detected from the content.
+The stub looks up the host and the path of the request in the map. Both must
+match exactly. The host includes the port if the URL has one, and the query
+string is ignored. If no entry matches, or if the file no longer exists, the
+response is a 404 that names the host and the path.
+
+The file is read on every request, so edits to it show up immediately, but a new
+file needs a new mount. The content type follows the extension for `.html`,
+`.json` and `.xml` files. For any other file, it is detected from the content.
 
 ### Reaching the stub
 
