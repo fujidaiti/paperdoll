@@ -1,10 +1,3 @@
-// Package testenv runs the infrastructure for the integration tests and the E2E
-// tests: a Postgres container, a Mailpit container and a stub HTTP server.
-//
-// Together they form an environment, which is owned by the process that launches
-// it with [SetUp]. A process can own only one environment at a time. The
-// containers are removed by [ShutDown], or by the testcontainers' reaper (Ryuk)
-// if the process dies without calling it.
 package testenv
 
 import (

@@ -6,7 +6,7 @@ built from the same images, versions and credentials.
 
 ## Environments
 
-The central concept is an **environment**, which consists of three services:
+The central concept is an _environment_, which consists of three services:
 
 - A Postgres container.
 - A [Mailpit] container, which receives the emails that the server sends.
