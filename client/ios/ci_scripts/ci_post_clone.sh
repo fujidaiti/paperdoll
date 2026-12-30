@@ -20,7 +20,7 @@ tool/version.sh vet "$VERSION_FILE"
 VERSION_NAME=$(jq -r '.versionName // empty' "$VERSION_FILE" | sed 's/\.beta$//')
 
 # Flutter/Release.xcconfig loads this xcconfig.
-# version.json has no build number; use Xcode Cloud's incremental counter.
+# Use Xcode Cloud's incremental counter as the build number.
 cat > "$FLUTTER_PROJECT_DIR/ios/Config/Version.xcconfig" <<EOF
 FLUTTER_BUILD_NAME=$VERSION_NAME
 FLUTTER_BUILD_NUMBER=$CI_BUILD_NUMBER

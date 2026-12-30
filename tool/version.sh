@@ -13,10 +13,6 @@
 # with .beta. The .beta suffix marks a stg release; without it, the version is
 # treated as prod.
 #
-# There's no build number in the version file. Each target derives its own
-# from a counter of its CI system instead (e.g., github.run_number for Android,
-# CI_BUILD_NUMBER for Xcode Cloud).
-#
 # Usage: tool/version.sh <command> [args...]
 #
 #   bump <version.json> [--beta]
