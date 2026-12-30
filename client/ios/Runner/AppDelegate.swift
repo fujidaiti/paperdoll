@@ -48,7 +48,43 @@ private let secureStorageChannel = "dev.norelease.paperdoll/secure_storage"
         )
       }
     }
+    #if E2E
+      registerLaunchArgumentsChannel(
+        messenger: engineBridge.applicationRegistrar.messenger()
+      )
+    #endif
   }
+
+  #if E2E
+    /// Lets e2e/main.dart read the launch arguments a Maestro flow passes to
+    /// `launchApp`. Maestro passes them as process arguments (`-key value`).
+    private func registerLaunchArgumentsChannel(
+      messenger: FlutterBinaryMessenger
+    ) {
+      FlutterMethodChannel(
+        name: "dev.norelease.paperdoll/launch_arguments",
+        binaryMessenger: messenger
+      ).setMethodCallHandler { call, result in
+        switch call.method {
+        case "read":
+          var arguments: [String: String] = [:]
+          let process = ProcessInfo.processInfo.arguments
+          var i = 1  // process[0] is the executable path.
+          while i < process.count - 1 {
+            if process[i].hasPrefix("-") {
+              arguments[String(process[i].dropFirst())] = process[i + 1]
+              i += 2
+            } else {
+              i += 1
+            }
+          }
+          result(arguments)
+        default:
+          result(FlutterMethodNotImplemented)
+        }
+      }
+    }
+  #endif
 
   private var backgroundSessionCompletionHandlers: [String: () -> Void] = [:]
 

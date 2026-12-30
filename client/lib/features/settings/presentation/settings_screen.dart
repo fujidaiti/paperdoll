@@ -24,26 +24,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: AppDebugKey.settingsScreen,
-      appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
-        children: [
-          ListTile(
-            key: AppDebugKey.signOutButton,
-            leading: const Icon(Icons.logout),
-            title: const Text('Sign out'),
-            enabled: !_submitting,
-            onTap: () => unawaited(_signOut()),
-          ),
-          ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: Text(switch (ref.watch(appVersionProvider)) {
-              AsyncData(:final value) => 'Version $value',
-              _ => '',
-            }),
-          ),
-        ],
+    return Semantics(
+      identifier: AppDebugKey.settingsScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.settingsScreen,
+        appBar: AppBar(title: const Text('Settings')),
+        body: ListView(
+          children: [
+            Semantics(
+              identifier: AppDebugKey.signOutButton.value,
+              child: ListTile(
+                key: AppDebugKey.signOutButton,
+                leading: const Icon(Icons.logout),
+                title: const Text('Sign out'),
+                enabled: !_submitting,
+                onTap: () => unawaited(_signOut()),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(switch (ref.watch(appVersionProvider)) {
+                AsyncData(:final value) => 'Version $value',
+                _ => '',
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }

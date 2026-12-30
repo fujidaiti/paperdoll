@@ -79,31 +79,40 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            TextField(
-              key: AppDebugKey.signUpEmailField,
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
+            Semantics(
+              identifier: AppDebugKey.signUpEmailField.value,
+              child: TextField(
+                key: AppDebugKey.signUpEmailField,
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  border: OutlineInputBorder(),
+                ),
               ),
             ),
             const Gap(spacingSm),
-            TextField(
-              key: AppDebugKey.signUpPasswordField,
-              controller: _passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Password',
-                border: OutlineInputBorder(),
+            Semantics(
+              identifier: AppDebugKey.signUpPasswordField.value,
+              child: TextField(
+                key: AppDebugKey.signUpPasswordField,
+                controller: _passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Password',
+                  border: OutlineInputBorder(),
+                ),
+                onSubmitted: (_) => unawaited(_submit()),
               ),
-              onSubmitted: (_) => unawaited(_submit()),
             ),
             const Gap(spacingMd),
-            FilledButton(
-              key: AppDebugKey.signUpSubmitButton,
-              onPressed: _submitting ? null : () => unawaited(_submit()),
-              child: const Text('Sign up'),
+            Semantics(
+              identifier: AppDebugKey.signUpSubmitButton.value,
+              child: FilledButton(
+                key: AppDebugKey.signUpSubmitButton,
+                onPressed: _submitting ? null : () => unawaited(_submit()),
+                child: const Text('Sign up'),
+              ),
             ),
             const Gap(spacingSm),
             TextButton(

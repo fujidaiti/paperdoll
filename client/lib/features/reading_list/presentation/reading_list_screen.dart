@@ -24,30 +24,40 @@ class const ReadingListScreen({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final itemsAsync = ref.watch(readingListProvider);
-    return Scaffold(
-      key: AppDebugKey.readingListScreen,
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            key: AppDebugKey.archivedButton,
-            tooltip: 'Archived',
-            icon: const Icon(Icons.archive_outlined),
-            onPressed: () => context.pushNamed(routeArchivedReadingListName),
+    return Semantics(
+      identifier: AppDebugKey.readingListScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.readingListScreen,
+        appBar: AppBar(
+          actions: [
+            Semantics(
+              identifier: AppDebugKey.archivedButton.value,
+              child: IconButton(
+                key: AppDebugKey.archivedButton,
+                tooltip: 'Archived',
+                icon: const Icon(Icons.archive_outlined),
+                onPressed: () =>
+                    context.pushNamed(routeArchivedReadingListName),
+              ),
+            ),
+            Semantics(
+              identifier: AppDebugKey.settingsButton.value,
+              child: IconButton(
+                key: AppDebugKey.settingsButton,
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => context.pushNamed(routeSettingsName),
+              ),
+            ),
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: () => ref.refresh(readingListProvider.future),
+          child: AsyncValueView<PagedState<ReadingListItem>>(
+            value: itemsAsync,
+            onRetry: () => ref.invalidate(readingListProvider),
+            data: (state) => _ReadingList(state: state),
           ),
-          IconButton(
-            key: AppDebugKey.settingsButton,
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.pushNamed(routeSettingsName),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => ref.refresh(readingListProvider.future),
-        child: AsyncValueView<PagedState<ReadingListItem>>(
-          value: itemsAsync,
-          onRetry: () => ref.invalidate(readingListProvider),
-          data: (state) => _ReadingList(state: state),
         ),
       ),
     );

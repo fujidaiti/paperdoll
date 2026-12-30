@@ -33,9 +33,6 @@ fun resolveSigningProperty(key: String): String {
 }
 
 dependencies {
-    // Patrol: https://patrol.leancode.co/documentation
-    androidTestUtil("androidx.test:orchestrator:1.5.1")
-
     // Jetpack Compose (share sheet activity UI). BOM pins all androidx.compose.* versions.
     val composeBom = platform("androidx.compose:compose-bom:2026.06.00")
     implementation(composeBom)
@@ -70,22 +67,18 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        // Patrol: https://patrol.leancode.co/documentation
-        testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
-        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        // The launcher activity's class.
+        manifestPlaceholders["mainActivity"] = ".MainActivity"
     }
 
-    // Each flavor reads its build-time variables from ../.env.<flavor>.json.
     flavorDimensions += "env"
     productFlavors {
         create("stg") { dimension = "env" }
         create("dev") { dimension = "env" }
-        create("e2e") { dimension = "env" }
-    }
-
-    // Patrol: https://patrol.leancode.co/documentation
-    testOptions {
-        execution = "ANDROIDX_TEST_ORCHESTRATOR"
+        create("e2e") {
+            dimension = "env"
+            manifestPlaceholders["mainActivity"] = ".E2EMainActivity"
+        }
     }
 
     signingConfigs {

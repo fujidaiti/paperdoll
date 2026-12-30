@@ -29,28 +29,38 @@ class const WebClipReaderScreen({
       (_, final title?) when title.isNotEmpty => title,
       _ => 'Fetching…',
     };
-    return Scaffold(
-      key: AppDebugKey.webClipReaderScreen,
-      appBar: AppBar(
-        title: HeadingText(
-          title,
-          key: clip != null ? AppDebugKey.readerTitle(clip.title ?? '') : null,
-        ),
-        actions: [
-          if (clip != null) _ReadingListActions(id: id, clip: clip),
-          if (clip != null)
-            IconButton(
-              key: AppDebugKey.webClipReaderOpenOriginalButton,
-              tooltip: 'Open original',
-              icon: const Icon(Icons.open_in_new),
-              onPressed: () => unawaited(openExternalLink(context, clip.url)),
+    return Semantics(
+      identifier: AppDebugKey.webClipReaderScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.webClipReaderScreen,
+        appBar: AppBar(
+          title: Semantics(
+            identifier: clip != null
+                ? AppDebugKey.readerTitle(clip.title ?? '').value
+                : null,
+            child: HeadingText(
+              title,
+              key: clip != null
+                  ? AppDebugKey.readerTitle(clip.title ?? '')
+                  : null,
             ),
-        ],
-      ),
-      body: AsyncValueView<WebClip>(
-        value: clipAsync,
-        onRetry: () => ref.invalidate(webClipControllerProvider(id: id)),
-        data: (clip) => WebClipReaderView(clip: clip),
+          ),
+          actions: [
+            if (clip != null) _ReadingListActions(id: id, clip: clip),
+            if (clip != null)
+              IconButton(
+                key: AppDebugKey.webClipReaderOpenOriginalButton,
+                tooltip: 'Open original',
+                icon: const Icon(Icons.open_in_new),
+                onPressed: () => unawaited(openExternalLink(context, clip.url)),
+              ),
+          ],
+        ),
+        body: AsyncValueView<WebClip>(
+          value: clipAsync,
+          onRetry: () => ref.invalidate(webClipControllerProvider(id: id)),
+          data: (clip) => WebClipReaderView(clip: clip),
+        ),
       ),
     );
   }

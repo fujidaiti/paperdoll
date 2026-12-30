@@ -18,15 +18,18 @@ class const ArchivedReadingListScreen({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final itemsAsync = ref.watch(archivedReadingListProvider);
-    return Scaffold(
-      key: AppDebugKey.archivedReadingListScreen,
-      appBar: AppBar(title: const Text('Archived')),
-      body: RefreshIndicator(
-        onRefresh: () => ref.refresh(archivedReadingListProvider.future),
-        child: AsyncValueView<PagedState<ReadingListItem>>(
-          value: itemsAsync,
-          onRetry: () => ref.invalidate(archivedReadingListProvider),
-          data: (state) => _ArchivedList(state: state),
+    return Semantics(
+      identifier: AppDebugKey.archivedReadingListScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.archivedReadingListScreen,
+        appBar: AppBar(title: const Text('Archived')),
+        body: RefreshIndicator(
+          onRefresh: () => ref.refresh(archivedReadingListProvider.future),
+          child: AsyncValueView<PagedState<ReadingListItem>>(
+            value: itemsAsync,
+            onRetry: () => ref.invalidate(archivedReadingListProvider),
+            data: (state) => _ArchivedList(state: state),
+          ),
         ),
       ),
     );

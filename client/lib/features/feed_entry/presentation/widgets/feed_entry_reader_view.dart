@@ -21,7 +21,12 @@ class const FeedEntryReaderView({required final FeedEntry entry, super.key})
       url: entry.url,
       startOnWeb: !hasContent,
       banner: (entry.archived ?? false)
-          ? const ArchivedBanner(key: AppDebugKey.feedEntryReaderArchivedBanner)
+          ? Semantics(
+              identifier: AppDebugKey.feedEntryReaderArchivedBanner.value,
+              child: const ArchivedBanner(
+                key: AppDebugKey.feedEntryReaderArchivedBanner,
+              ),
+            )
           : null,
       article: hasContent
           ? FeedEntryContentWebView(html: content)
