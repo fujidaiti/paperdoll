@@ -86,10 +86,7 @@ void main() {
     );
 
     await tester.tapAndSettle(byId(ReaderTabViewId.articleTab));
-    expect(
-      find.bySemanticsLabel("This clip's content isn't available."),
-      findsOneWidget,
-    );
+    expect(find.text("This clip's content isn't available."), findsOneWidget);
   });
 
   testWidgets('Read a saved feed entry on the web', (tester) async {
@@ -146,7 +143,7 @@ void main() {
       1000,
     );
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Archived "${item.title}"'), findsOneWidget);
+    expect(find.text('Archived "${item.title}"'), findsOneWidget);
     expect(byId(ReadingListRowId.row(item.title)), findsNothing);
   });
 
@@ -250,6 +247,6 @@ void main() {
       tester.getSemantics(byId(FeedEntryReadingListActionsId.bookmarkButton)),
       isSemantics(tooltip: 'Remove from reading list'),
     );
-    expect(find.bySemanticsLabel('Saved to reading list'), findsOneWidget);
+    expect(find.text('Saved to reading list'), findsOneWidget);
   });
 }

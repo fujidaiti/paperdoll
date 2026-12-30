@@ -168,22 +168,16 @@ Keep names to one short phrase, no punctuation.
 
 ## Finding widgets
 
-Tests find widgets through semantics, not widget keys, types or icons:
+Find a widget by what the test needs from it, never by widget key or icon:
 
 - **Identifiers locate things** — screens, list rows, fields, buttons and tabs.
   Use `byId(...)` from `src/semantics.dart`. Maestro flows use the same
   identifiers.
-- **Labels verify what the user is told** — snackbars, errors and messages. Use
-  `find.bySemanticsLabel(...)`.
+- **Text verifies what the user is told** — snackbars, errors and messages. Use
+  `find.text(...)`. Tap a snackbar's action, such as "Undo", by its text too,
+  because snackbars have no identifiers.
 
-There are three exceptions:
-
-- Tap a snackbar's action, such as "Undo", by its label. Snackbars have no
-  identifiers.
-- Check that no snackbar is shown at all with `find.byType(SnackBar)`, because
-  there is no label to look for.
-- Check a text with `find.text(...)` when Flutter merges it with its neighbours
-  into one label, because an exact label match then finds nothing.
+To check that no snackbar is shown at all, use `find.byType(SnackBar)`.
 
 ### Defining identifiers
 

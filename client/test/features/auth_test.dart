@@ -24,7 +24,6 @@ void main() {
       await pumpApp(tester, serverStubbingSignUp(status: 202));
       await startSignUp(tester);
       expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
-      // Not by label: the address shares its label with the text around it.
       expect(find.text(_email), findsOneWidget);
     });
 
@@ -36,7 +35,7 @@ void main() {
         serverStubbingSignUp(status: 400, message: 'Bad email'),
       );
       await startSignUp(tester);
-      expect(find.bySemanticsLabel('Bad email'), findsOneWidget);
+      expect(find.text('Bad email'), findsOneWidget);
       expect(byId(SignUpScreenId.screen), findsOneWidget);
     });
 
@@ -48,10 +47,10 @@ void main() {
         serverStubbingSignUp(status: 409, message: 'Email already registered'),
       );
       await startSignUp(tester);
-      expect(find.bySemanticsLabel('Email already registered'), findsOneWidget);
+      expect(find.text('Email already registered'), findsOneWidget);
       expect(byId(SignUpScreenId.screen), findsOneWidget);
 
-      await tester.tapAndSettle(find.bySemanticsLabel('Sign in'));
+      await tester.tapAndSettle(find.text('Sign in'));
       expect(byId(SignInScreenId.screen), findsOneWidget);
     });
 
@@ -63,7 +62,7 @@ void main() {
         serverStubbingSignUp(status: 429, message: 'Too many codes sent'),
       );
       await startSignUp(tester);
-      expect(find.bySemanticsLabel('Too many codes sent'), findsOneWidget);
+      expect(find.text('Too many codes sent'), findsOneWidget);
       expect(byId(SignUpScreenId.screen), findsOneWidget);
     });
 
@@ -75,7 +74,7 @@ void main() {
         serverStubbingSignUp(status: 500, message: 'Server down'),
       );
       await startSignUp(tester);
-      expect(find.bySemanticsLabel('Server down'), findsOneWidget);
+      expect(find.text('Server down'), findsOneWidget);
       expect(byId(SignUpScreenId.screen), findsOneWidget);
     });
   });
@@ -134,7 +133,7 @@ void main() {
       await enterCode(tester, '000000');
       await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
 
-      expect(find.bySemanticsLabel('The code is wrong'), findsOneWidget);
+      expect(find.text('The code is wrong'), findsOneWidget);
       expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
       // The code stays put so the user edits it rather than retyping it.
       expect(codeFieldText(tester), '000000');
@@ -177,7 +176,7 @@ void main() {
       await startSignUp(tester);
       await enterCode(tester, _code);
       await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
-      expect(find.bySemanticsLabel('Malformed code'), findsOneWidget);
+      expect(find.text('Malformed code'), findsOneWidget);
       expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
     });
 
@@ -240,7 +239,7 @@ void main() {
       await startSignUp(tester);
       await enterCode(tester, '111111');
       await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
-      expect(find.bySemanticsLabel('Server down'), findsOneWidget);
+      expect(find.text('Server down'), findsOneWidget);
 
       // The attempt is still live, so the screen stays usable.
       await enterCode(tester, _code);
@@ -293,10 +292,7 @@ void main() {
       await enterCode(tester, '111111');
       await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
 
-      expect(
-        find.bySemanticsLabel('A new code was sent to $_email'),
-        findsOneWidget,
-      );
+      expect(find.text('A new code was sent to $_email'), findsOneWidget);
       // The old code no longer verifies, so keeping it on screen would mislead.
       expect(codeFieldText(tester), isEmpty);
 
@@ -358,7 +354,7 @@ void main() {
 
       await startSignUp(tester);
       await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
-      expect(find.bySemanticsLabel('Too many codes sent'), findsOneWidget);
+      expect(find.text('Too many codes sent'), findsOneWidget);
 
       // The earlier code may still be valid, so the screen stays usable.
       await enterCode(tester, _code);
@@ -382,7 +378,7 @@ void main() {
 
       await startSignUp(tester);
       await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
-      expect(find.bySemanticsLabel('Server down'), findsOneWidget);
+      expect(find.text('Server down'), findsOneWidget);
       await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
       expect(resends, 2);
     });
@@ -453,10 +449,7 @@ void main() {
       await pumpApp(tester, server);
 
       await signIn(tester, 'alice@example.com', 'wrong-password');
-      expect(
-        find.bySemanticsLabel('Email or password is incorrect'),
-        findsOneWidget,
-      );
+      expect(find.text('Email or password is incorrect'), findsOneWidget);
       expect(byId(SignInScreenId.screen), findsOneWidget);
     });
 

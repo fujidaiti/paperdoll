@@ -64,7 +64,7 @@ void main() {
 
     await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
     await tester.tapAndSettle(byId(SubscriptionMenuId.unsubscribeMenuItem));
-    expect(find.bySemanticsLabel('Unsubscribed'), findsOneWidget);
+    expect(find.text('Unsubscribed'), findsOneWidget);
 
     // The feed is shared across all users, so it is not deleted: the screen
     // stays put and its timeline is still readable.
@@ -80,7 +80,7 @@ void main() {
     // "Subscribed" shows only once the "Unsubscribed" snackbar has timed out.
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Subscribed'), findsOneWidget);
+    expect(find.text('Subscribed'), findsOneWidget);
 
     await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
     expect(byId(SubscriptionMenuId.unsubscribeMenuItem), findsOneWidget);
@@ -95,10 +95,10 @@ void main() {
 
     await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
     await tester.tapAndSettle(byId(SubscriptionMenuId.unsubscribeMenuItem));
-    expect(find.bySemanticsLabel('Unsubscribed'), findsOneWidget);
+    expect(find.text('Unsubscribed'), findsOneWidget);
 
-    await tester.tapAndSettle(find.bySemanticsLabel('Undo'));
-    expect(find.bySemanticsLabel('Subscribed'), findsOneWidget);
+    await tester.tapAndSettle(find.text('Undo'));
+    expect(find.text('Subscribed'), findsOneWidget);
 
     // The subscription is back, so the menu offers to drop it again.
     await tester.tapAndSettle(byId(SubscriptionMenuId.menuButton));
@@ -142,10 +142,7 @@ void main() {
     await tester.tapAndSettle(
       byId(FeedSearchScreenId.candidateTile(candidate.title)),
     );
-    expect(
-      find.bySemanticsLabel('Subscribed to ${candidate.title}'),
-      findsOneWidget,
-    );
+    expect(find.text('Subscribed to ${candidate.title}'), findsOneWidget);
     expect(byId(FeedsListId.feedRow(nasa.title)), findsOneWidget);
   });
 }
