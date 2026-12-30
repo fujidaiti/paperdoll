@@ -58,10 +58,6 @@ private let secureStorageChannel = "dev.norelease.paperdoll/secure_storage"
   #if E2E
     /// Lets e2e/main.dart read the launch arguments a Maestro flow passes to
     /// `launchApp`. Maestro passes them as process arguments (`-key value`).
-    /// They are parsed here rather than read from UserDefaults' arguments
-    /// domain, because that domain drops a value starting with "-", and an
-    /// auth token can start with "-". Compiled only in the e2e build
-    /// configurations, which set the E2E condition.
     private func registerLaunchArgumentsChannel(
       messenger: FlutterBinaryMessenger
     ) {
