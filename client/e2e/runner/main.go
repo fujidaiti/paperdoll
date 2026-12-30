@@ -47,7 +47,7 @@ import (
 //
 // Usage, from client/e2e:
 //
-//	go run ./runner --device <id> [--profile] [<flow paths or globs>]
+//	go run ./runner --device <id> [--profile] [--reuse-app] [<flow paths or globs>]
 //
 // Examples:
 //
@@ -56,6 +56,9 @@ import (
 //
 //	# Run one flow, with the app built in profile mode.
 //	go run ./runner --device emulator-5554 --profile flows/auth/sign_out.yaml
+//
+//	# Run one flow with the app that an earlier run built.
+//	go run ./runner --device emulator-5554 --reuse-app flows/auth/sign_out.yaml
 //
 //	# Run every flow in a directory on an iOS simulator.
 //	go run ./runner --device 030FFDCF-5961-4EC8-A8E7-EF8079F635BF flows/reading_list
@@ -118,6 +121,11 @@ func run(args []string) error {
 		false,
 		"build the app in profile mode (Android only)",
 	)
+	reuseApp := fset.Bool(
+		"reuse-app",
+		false,
+		"install the app that an earlier run built, without checking that it is up to date",
+	)
 	if err := fset.Parse(args); err != nil {
 		return err
 	}
@@ -170,7 +178,7 @@ func run(args []string) error {
 		return err
 	}
 
-	if err := buildAndInstall(ctx, platform, *device, mode); err != nil {
+	if err := buildAndInstall(ctx, platform, *device, mode, *reuseApp); err != nil {
 		return err
 	}
 
@@ -484,52 +492,64 @@ func readFlowHeader(path string) (flowHeader, error) {
 	return header, nil
 }
 
-// buildAndInstall writes client/.env.e2e.json, builds the e2e flavor of the app
-// from e2e/main.dart, and installs it on the device.
-func buildAndInstall(ctx context.Context, platform devicePlatform, device string, mode buildMode) error {
-	env, err := json.MarshalIndent(map[string]string{"API_BASE_URL": "http://localhost:" + apiServerPort}, "", "  ")
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(clientDir, ".env.e2e.json"), append(env, '\n'), 0o644); err != nil {
-		return fmt.Errorf("failed to write .env.e2e.json: %w", err)
-	}
-
-	runCmd := func(dir, name string, args ...string) error {
+// buildAndInstall builds the e2e flavor of the app and installs it on the device.
+// If reuseApp is true, it skips the build and installs the app that an earlier
+// run built. It doesn't check that the app matches the current code.
+func buildAndInstall(
+	ctx context.Context, platform devicePlatform, device string, mode buildMode, reuseApp bool,
+) error {
+	runCmd := func(name string, args ...string) error {
 		fmt.Printf("$ %s %s\n", name, strings.Join(args, " "))
 		cmd := exec.CommandContext(ctx, name, args...)
-		cmd.Dir = dir
+		cmd.Dir = clientDir
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
 		return cmd.Run()
 	}
 
-	flutterArgs := []string{
-		"--flavor", "e2e",
-		"--dart-define-from-file=.env.e2e.json",
-		"--" + string(mode),
-		"-t", "e2e/main.dart",
-	}
+	// Where the build puts the app.
+	var app string
+	var buildArgs, installCmd []string
 	switch platform {
 	case platformAndroid:
-		if err := runCmd(clientDir, "fvm", append([]string{"flutter", "build", "apk"}, flutterArgs...)...); err != nil {
-			return fmt.Errorf("failed to build the app: %w", err)
-		}
-		apk := filepath.Join(clientDir, "build", "app", "outputs", "flutter-apk", "app-e2e-"+string(mode)+".apk")
-		if err := runCmd(clientDir, "adb", "-s", device, "install", "-r", apk); err != nil {
-			return fmt.Errorf("failed to install the app: %w", err)
-		}
+		app = filepath.Join(clientDir, "build", "app", "outputs", "flutter-apk", "app-e2e-"+string(mode)+".apk")
+		buildArgs = []string{"flutter", "build", "apk"}
+		installCmd = []string{"adb", "-s", device, "install", "-r", app}
 	case platformIOS:
-		if err := runCmd(
-			clientDir,
-			"fvm",
-			append([]string{"flutter", "build", "ios", "--simulator"}, flutterArgs...)...); err != nil {
+		// Flutter also copies the app to build/ios/iphonesimulator, but builds of the
+		// other flavors overwrite that copy.
+		app = filepath.Join(clientDir, "build", "ios", "Debug-e2e-iphonesimulator", "Runner.app")
+		buildArgs = []string{"flutter", "build", "ios", "--simulator"}
+		installCmd = []string{"xcrun", "simctl", "install", device, app}
+	}
+
+	if reuseApp {
+		if _, err := os.Stat(app); err != nil {
+			return fmt.Errorf("no app to reuse, run without --reuse-app to build it: %w", err)
+		}
+		fmt.Printf("Reusing %s\n", app)
+	} else {
+		env, err := json.MarshalIndent(map[string]string{"API_BASE_URL": "http://localhost:" + apiServerPort}, "", "  ")
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(clientDir, ".env.e2e.json"), append(env, '\n'), 0o644); err != nil {
+			return fmt.Errorf("failed to write .env.e2e.json: %w", err)
+		}
+		buildArgs = append(
+			buildArgs,
+			"--flavor", "e2e",
+			"--dart-define-from-file=.env.e2e.json",
+			"--"+string(mode),
+			"-t", "e2e/main.dart",
+		)
+		if err := runCmd("fvm", buildArgs...); err != nil {
 			return fmt.Errorf("failed to build the app: %w", err)
 		}
-		app := filepath.Join(clientDir, "build", "ios", "iphonesimulator", "Runner.app")
-		if err := runCmd(clientDir, "xcrun", "simctl", "install", device, app); err != nil {
-			return fmt.Errorf("failed to install the app: %w", err)
-		}
+	}
+
+	if err := runCmd(installCmd[0], installCmd[1:]...); err != nil {
+		return fmt.Errorf("failed to install the app: %w", err)
 	}
 	return nil
 }

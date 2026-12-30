@@ -53,6 +53,11 @@ Options go before the flow paths:
 | --------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
 | `--device <id>` | Required | Android emulator or iOS simulator to install on and run flows on. The runner detects the platform from it.            |
 | `--profile`     | Off      | Builds the app in profile mode instead of debug mode. Android only, because the iOS simulator runs only debug builds. |
+| `--reuse-app`   | Off      | Skips the build and installs the app that an earlier run built for the same platform and build mode.                  |
+
+Use `--reuse-app` when only flows, seeders or runner code changed since the last
+build. The runner doesn't check that the app is up to date, so run without the
+option after changing the app's code.
 
 A flow can't be run with `maestro test` directly: the runner seeds the DB,
 starts the API server, and passes `E2E_AUTH_TOKEN` to the flow.
