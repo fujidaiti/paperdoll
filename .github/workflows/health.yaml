@@ -51,7 +51,7 @@ jobs:
         uses: ./.github/actions/setup-node-tools
 
       - name: Prettier
-        run: npx prettier --check "**/*.{json,yaml,yml,md}"
+        run: npx prettier --check "**/*.{js,json,yaml,yml,md}"
 
       - name: Validate API spec
         run: npx redocly lint api/api.yaml

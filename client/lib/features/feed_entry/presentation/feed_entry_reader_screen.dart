@@ -16,28 +16,37 @@ class const FeedEntryReaderScreen({required final int id, super.key})
   Widget build(BuildContext context, WidgetRef ref) {
     final entryAsync = ref.watch(feedEntryControllerProvider(id: id));
     final entry = entryAsync.asData?.value;
-    return Scaffold(
-      key: AppDebugKey.feedEntryReaderScreen,
-      appBar: AppBar(
-        title: HeadingText(
-          entry?.title ?? '',
-          key: entry != null ? AppDebugKey.readerTitle(entry.title) : null,
-        ),
-        actions: [
-          if (entry != null) _ReadingListActions(id: id, entry: entry),
-          if (entry != null)
-            IconButton(
-              key: AppDebugKey.feedEntryReaderOpenOriginalButton,
-              tooltip: 'Open original',
-              icon: const Icon(Icons.open_in_new),
-              onPressed: () => unawaited(openExternalLink(context, entry.url)),
+    return Semantics(
+      identifier: AppDebugKey.feedEntryReaderScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.feedEntryReaderScreen,
+        appBar: AppBar(
+          title: Semantics(
+            identifier: entry != null
+                ? AppDebugKey.readerTitle(entry.title).value
+                : null,
+            child: HeadingText(
+              entry?.title ?? '',
+              key: entry != null ? AppDebugKey.readerTitle(entry.title) : null,
             ),
-        ],
-      ),
-      body: AsyncValueView<FeedEntry>(
-        value: entryAsync,
-        onRetry: () => ref.invalidate(feedEntryControllerProvider(id: id)),
-        data: (entry) => FeedEntryReaderView(entry: entry),
+          ),
+          actions: [
+            if (entry != null) _ReadingListActions(id: id, entry: entry),
+            if (entry != null)
+              IconButton(
+                key: AppDebugKey.feedEntryReaderOpenOriginalButton,
+                tooltip: 'Open original',
+                icon: const Icon(Icons.open_in_new),
+                onPressed: () =>
+                    unawaited(openExternalLink(context, entry.url)),
+              ),
+          ],
+        ),
+        body: AsyncValueView<FeedEntry>(
+          value: entryAsync,
+          onRetry: () => ref.invalidate(feedEntryControllerProvider(id: id)),
+          data: (entry) => FeedEntryReaderView(entry: entry),
+        ),
       ),
     );
   }
@@ -79,29 +88,39 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          key: AppDebugKey.feedEntryReaderBookmarkButton,
-          tooltip: entry.saved
-              ? 'Remove from reading list'
-              : 'Save to reading list',
-          icon: Icon(entry.saved ? Icons.bookmark : Icons.bookmark_border),
-          onPressed: _busy
-              ? null
-              : () => unawaited(entry.saved ? _unsave() : _save()),
+        MergeSemantics(
+          child: Semantics(
+            identifier: AppDebugKey.feedEntryReaderBookmarkButton.value,
+            child: IconButton(
+              key: AppDebugKey.feedEntryReaderBookmarkButton,
+              tooltip: entry.saved
+                  ? 'Remove from reading list'
+                  : 'Save to reading list',
+              icon: Icon(entry.saved ? Icons.bookmark : Icons.bookmark_border),
+              onPressed: _busy
+                  ? null
+                  : () => unawaited(entry.saved ? _unsave() : _save()),
+            ),
+          ),
         ),
         // The archive toggle only applies to an item in the list, so it shows
         // together with the saved state — but it needs the server-assigned item
         // id, so it stays disabled until that arrives (and while busy).
         if (entry.saved)
-          IconButton(
-            key: AppDebugKey.feedEntryReaderArchiveButton,
-            tooltip: archived ? 'Unarchive' : 'Archive',
-            icon: Icon(
-              archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+          MergeSemantics(
+            child: Semantics(
+              identifier: AppDebugKey.feedEntryReaderArchiveButton.value,
+              child: IconButton(
+                key: AppDebugKey.feedEntryReaderArchiveButton,
+                tooltip: archived ? 'Unarchive' : 'Archive',
+                icon: Icon(
+                  archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+                ),
+                onPressed: _busy || entry.readingListItemId == null
+                    ? null
+                    : () => unawaited(archived ? _unarchive() : _archive()),
+              ),
             ),
-            onPressed: _busy || entry.readingListItemId == null
-                ? null
-                : () => unawaited(archived ? _unarchive() : _archive()),
           ),
       ],
     );

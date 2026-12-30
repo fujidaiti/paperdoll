@@ -161,29 +161,32 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       // Either way the router is already moving the user away.
       return const SizedBox.shrink();
     }
-    return Scaffold(
-      key: AppDebugKey.verifyEmailScreen,
-      appBar: AppBar(
-        title: const Text('Verify your email'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => _leaveFor(routeSignUpName),
+    return Semantics(
+      identifier: AppDebugKey.verifyEmailScreen.value,
+      child: Scaffold(
+        key: AppDebugKey.verifyEmailScreen,
+        appBar: AppBar(
+          title: const Text('Verify your email'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => _leaveFor(routeSignUpName),
+          ),
         ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(spacingMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('We sent a 6-digit code to'),
-            Text(attempt.email),
-            const Gap(spacingMd),
-            if (_deadEnd case final deadEnd?)
-              ..._deadEndActions(deadEnd)
-            else
-              ..._codeEntry(attempt),
-          ],
+        body: Padding(
+          padding: const EdgeInsets.all(spacingMd),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('We sent a 6-digit code to'),
+              Text(attempt.email),
+              const Gap(spacingMd),
+              if (_deadEnd case final deadEnd?)
+                ..._deadEndActions(deadEnd)
+              else
+                ..._codeEntry(attempt),
+            ],
+          ),
         ),
       ),
     );
@@ -193,30 +196,41 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     final canSubmit =
         !_submitting && _codeController.text.length == _codeLength;
     return [
-      TextField(
-        key: AppDebugKey.verifyEmailCodeField,
-        controller: _codeController,
-        keyboardType: TextInputType.number,
-        maxLength: _codeLength,
-        decoration: InputDecoration(
-          labelText: 'Verification code',
-          border: const OutlineInputBorder(),
-          errorText: _inlineError,
+      Semantics(
+        identifier: AppDebugKey.verifyEmailCodeField.value,
+        child: TextField(
+          key: AppDebugKey.verifyEmailCodeField,
+          controller: _codeController,
+          keyboardType: TextInputType.number,
+          maxLength: _codeLength,
+          decoration: InputDecoration(
+            labelText: 'Verification code',
+            border: const OutlineInputBorder(),
+            errorText: _inlineError,
+          ),
         ),
       ),
       const Gap(spacingMd),
-      FilledButton(
-        key: AppDebugKey.verifyEmailSubmitButton,
-        onPressed: canSubmit ? () => unawaited(_submit(attempt)) : null,
-        child: const Text('Continue'),
+      Semantics(
+        identifier: AppDebugKey.verifyEmailSubmitButton.value,
+        child: FilledButton(
+          key: AppDebugKey.verifyEmailSubmitButton,
+          onPressed: canSubmit ? () => unawaited(_submit(attempt)) : null,
+          child: const Text('Continue'),
+        ),
       ),
       const Gap(spacingMd),
       const Text('The code expires in 10 minutes.'),
       const Gap(spacingSm),
-      TextButton(
-        key: AppDebugKey.verifyEmailResendButton,
-        onPressed: _submitting ? null : () => unawaited(_resend(attempt)),
-        child: const Text('Send another code'),
+      MergeSemantics(
+        child: Semantics(
+          identifier: AppDebugKey.verifyEmailResendButton.value,
+          child: TextButton(
+            key: AppDebugKey.verifyEmailResendButton,
+            onPressed: _submitting ? null : () => unawaited(_resend(attempt)),
+            child: const Text('Send another code'),
+          ),
+        ),
       ),
     ];
   }
