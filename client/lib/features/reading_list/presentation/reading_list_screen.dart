@@ -19,19 +19,25 @@ import 'package:paperdoll/features/reading_list/domain/reading_list_item.dart';
 import 'package:paperdoll/features/reading_list/presentation/providers/reading_list_providers.dart';
 import 'package:paperdoll/features/reading_list/presentation/widgets/reading_list_row.dart';
 
+abstract final class ReadingListScreenId {
+  static const screen = 'ReadingListScreen:screen';
+  static const archivedButton = 'ReadingListScreen:archivedButton';
+  static const settingsButton = 'ReadingListScreen:settingsButton';
+}
+
 /// Reading list home: the saved, unarchived articles, newest first.
 class const ReadingListScreen({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final itemsAsync = ref.watch(readingListProvider);
     return Semantics(
-      identifier: AppDebugKey.readingListScreen.value,
+      identifier: ReadingListScreenId.screen,
       child: Scaffold(
         key: AppDebugKey.readingListScreen,
         appBar: AppBar(
           actions: [
             Semantics(
-              identifier: AppDebugKey.archivedButton.value,
+              identifier: ReadingListScreenId.archivedButton,
               child: IconButton(
                 key: AppDebugKey.archivedButton,
                 tooltip: 'Archived',
@@ -41,7 +47,7 @@ class const ReadingListScreen({super.key}) extends ConsumerWidget {
               ),
             ),
             Semantics(
-              identifier: AppDebugKey.settingsButton.value,
+              identifier: ReadingListScreenId.settingsButton,
               child: IconButton(
                 key: AppDebugKey.settingsButton,
                 tooltip: 'Settings',

@@ -5,23 +5,23 @@ properties:
   state: signedIn
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
-- tapOn: { id: readingListNavDestination }
-- assertVisible: { id: readingListScreen }
-- tapOn: { id: "readingList:Hello there" }
-- assertVisible: { id: feedEntryReaderScreen }
-- tapOn: { id: feedEntryReaderArchiveButton }
-- assertVisible: { id: feedEntryReaderArchivedBanner }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "ScaffoldWithNavBar:readingListNavDestination" }
+- assertVisible: { id: "ReadingListScreen:screen" }
+- tapOn: { id: "ReadingListRow:row:Hello there" }
+- assertVisible: { id: "FeedEntryReaderScreen:screen" }
+- tapOn: { id: "ReadingListActions:archiveButton" }
+- assertVisible: { id: "FeedEntryReaderView:archivedBanner" }
 # The banner shows before the request finishes. The button is enabled again
 # once it has.
 - extendedWaitUntil:
-    visible: { id: feedEntryReaderArchiveButton, enabled: true }
+    visible: { id: "ReadingListActions:archiveButton", enabled: true }
     timeout: 20000
 - tapOn: Back
-- assertVisible: { id: readingListScreen }
+- assertVisible: { id: "ReadingListScreen:screen" }
 # Refresh the list and check that the item disappears from it.
-- swipe: { from: { id: readingListScreen }, direction: DOWN }
+- swipe: { from: { id: "ReadingListScreen:screen" }, direction: DOWN }
 - assertVisible: Your reading list is empty.
-- tapOn: { id: archivedButton }
-- assertVisible: { id: archivedReadingListScreen }
-- assertVisible: { id: "readingList:Hello there" }
+- tapOn: { id: "ReadingListScreen:archivedButton" }
+- assertVisible: { id: "ArchivedReadingListScreen:screen" }
+- assertVisible: { id: "ReadingListRow:row:Hello there" }

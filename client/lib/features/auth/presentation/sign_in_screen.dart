@@ -10,6 +10,14 @@ import 'package:paperdoll/core/ui/widgets/gap.dart';
 import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/auth/presentation/providers/auth_providers.dart';
 
+abstract final class SignInScreenId {
+  static const screen = 'SignInScreen:screen';
+  static const emailField = 'SignInScreen:emailField';
+  static const passwordField = 'SignInScreen:passwordField';
+  static const submitButton = 'SignInScreen:submitButton';
+  static const goToSignUpButton = 'SignInScreen:goToSignUpButton';
+}
+
 /// Sign in with email + password. On success, the router reacts to the
 /// updated [authSessionProvider] state and navigates to Today on its own.
 class const SignInScreen({super.key}) extends ConsumerStatefulWidget {
@@ -53,7 +61,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      identifier: AppDebugKey.signInScreen.value,
+      identifier: SignInScreenId.screen,
       child: Scaffold(
         key: AppDebugKey.signInScreen,
         appBar: AppBar(title: const Text('Sign in')),
@@ -64,7 +72,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Semantics(
-                identifier: AppDebugKey.signInEmailField.value,
+                identifier: SignInScreenId.emailField,
                 child: TextField(
                   key: AppDebugKey.signInEmailField,
                   controller: _emailController,
@@ -77,7 +85,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
               const Gap(spacingSm),
               Semantics(
-                identifier: AppDebugKey.signInPasswordField.value,
+                identifier: SignInScreenId.passwordField,
                 child: TextField(
                   key: AppDebugKey.signInPasswordField,
                   controller: _passwordController,
@@ -91,7 +99,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
               const Gap(spacingMd),
               Semantics(
-                identifier: AppDebugKey.signInSubmitButton.value,
+                identifier: SignInScreenId.submitButton,
                 child: FilledButton(
                   key: AppDebugKey.signInSubmitButton,
                   onPressed: _submitting ? null : () => unawaited(_submit()),
@@ -100,7 +108,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ),
               const Gap(spacingSm),
               Semantics(
-                identifier: AppDebugKey.signInGoToSignUpButton.value,
+                identifier: SignInScreenId.goToSignUpButton,
                 child: TextButton(
                   key: AppDebugKey.signInGoToSignUpButton,
                   onPressed: () => context.goNamed(routeSignUpName),

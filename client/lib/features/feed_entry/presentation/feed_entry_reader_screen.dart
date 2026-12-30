@@ -10,6 +10,12 @@ import 'package:paperdoll/features/feed_entry/domain/feed_entry.dart';
 import 'package:paperdoll/features/feed_entry/presentation/providers/feed_entry_providers.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/feed_entry_reader_view.dart';
 
+abstract final class FeedEntryReaderScreenId {
+  static const screen = 'FeedEntryReaderScreen:screen';
+
+  static String title(String title) => 'FeedEntryReaderScreen:title:$title';
+}
+
 class const FeedEntryReaderScreen({required final int id, super.key})
     extends ConsumerWidget {
   @override
@@ -17,13 +23,13 @@ class const FeedEntryReaderScreen({required final int id, super.key})
     final entryAsync = ref.watch(feedEntryControllerProvider(id: id));
     final entry = entryAsync.asData?.value;
     return Semantics(
-      identifier: AppDebugKey.feedEntryReaderScreen.value,
+      identifier: FeedEntryReaderScreenId.screen,
       child: Scaffold(
         key: AppDebugKey.feedEntryReaderScreen,
         appBar: AppBar(
           title: Semantics(
             identifier: entry != null
-                ? AppDebugKey.readerTitle(entry.title).value
+                ? FeedEntryReaderScreenId.title(entry.title)
                 : null,
             child: HeadingText(
               entry?.title ?? '',
@@ -50,6 +56,11 @@ class const FeedEntryReaderScreen({required final int id, super.key})
       ),
     );
   }
+}
+
+abstract final class ReadingListActionsId {
+  static const bookmarkButton = 'ReadingListActions:bookmarkButton';
+  static const archiveButton = 'ReadingListActions:archiveButton';
 }
 
 /// Reading-list controls in the reader appbar: a bookmark toggle that saves the
@@ -90,7 +101,7 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
       children: [
         MergeSemantics(
           child: Semantics(
-            identifier: AppDebugKey.feedEntryReaderBookmarkButton.value,
+            identifier: ReadingListActionsId.bookmarkButton,
             child: IconButton(
               key: AppDebugKey.feedEntryReaderBookmarkButton,
               tooltip: entry.saved
@@ -109,7 +120,7 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
         if (entry.saved)
           MergeSemantics(
             child: Semantics(
-              identifier: AppDebugKey.feedEntryReaderArchiveButton.value,
+              identifier: ReadingListActionsId.archiveButton,
               child: IconButton(
                 key: AppDebugKey.feedEntryReaderArchiveButton,
                 tooltip: archived ? 'Unarchive' : 'Archive',

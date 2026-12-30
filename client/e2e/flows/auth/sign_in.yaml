@@ -5,10 +5,10 @@ properties:
   state: fresh
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: signInScreen }, timeout: 20000 }
-- tapOn: { id: signInEmailField }
+- extendedWaitUntil: { visible: { id: "SignInScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "SignInScreen:emailField" }
 - inputText: alice@example.com
-- tapOn: { id: signInPasswordField }
+- tapOn: { id: "SignInScreen:passwordField" }
 - inputText: Police-Repurpose-Atypical-Gravel
-- tapOn: { id: signInSubmitButton }
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: "SignInScreen:submitButton" }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }

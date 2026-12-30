@@ -12,6 +12,10 @@ import 'package:paperdoll/features/reading_list/domain/reading_list_item.dart';
 import 'package:paperdoll/features/reading_list/presentation/providers/reading_list_providers.dart';
 import 'package:paperdoll/features/reading_list/presentation/widgets/reading_list_row.dart';
 
+abstract final class ArchivedReadingListScreenId {
+  static const screen = 'ArchivedReadingListScreen:screen';
+}
+
 /// The archived reading list: previously archived items, newest first. Unlike
 /// the reading list, rows have no swipe actions; tapping opens the reader.
 class const ArchivedReadingListScreen({super.key}) extends ConsumerWidget {
@@ -19,7 +23,7 @@ class const ArchivedReadingListScreen({super.key}) extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final itemsAsync = ref.watch(archivedReadingListProvider);
     return Semantics(
-      identifier: AppDebugKey.archivedReadingListScreen.value,
+      identifier: ArchivedReadingListScreenId.screen,
       child: Scaffold(
         key: AppDebugKey.archivedReadingListScreen,
         appBar: AppBar(title: const Text('Archived')),

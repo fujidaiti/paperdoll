@@ -5,16 +5,29 @@ properties:
   state: signedIn
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
-- tapOn: { id: feedsNavDestination }
-- assertVisible: { id: feedsScreen }
-- tapOn: { id: "feed:BBC News" }
-- assertVisible: { id: feedDetailScreen }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "ScaffoldWithNavBar:feedsNavDestination" }
+- assertVisible: { id: "FeedsScreen:screen" }
+- tapOn: { id: "FeedsList:feedRow:BBC News" }
+- assertVisible: { id: "FeedDetailScreen:screen" }
 - scrollUntilVisible:
     element:
-      { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
+      {
+        id:
+          "FeedDetailBody:entryRow:US signs landmark nuclear deal with Saudi
+          Arabia",
+      }
     centerElement: true
-- tapOn: { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
-- assertVisible: { id: feedEntryReaderScreen }
+- tapOn:
+    {
+      id:
+        "FeedDetailBody:entryRow:US signs landmark nuclear deal with Saudi
+        Arabia",
+    }
+- assertVisible: { id: "FeedEntryReaderScreen:screen" }
 - assertVisible:
-    { id: "readerTitle:US signs landmark nuclear deal with Saudi Arabia" }
+    {
+      id:
+        "FeedEntryReaderScreen:title:US signs landmark nuclear deal with Saudi
+        Arabia",
+    }

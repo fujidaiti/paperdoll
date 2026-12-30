@@ -10,6 +10,12 @@ import 'package:paperdoll/features/web_clip/domain/web_clip.dart';
 import 'package:paperdoll/features/web_clip/presentation/providers/web_clip_providers.dart';
 import 'package:paperdoll/features/web_clip/presentation/widgets/web_clip_reader_view.dart';
 
+abstract final class WebClipReaderScreenId {
+  static const screen = 'WebClipReaderScreen:screen';
+
+  static String title(String title) => 'WebClipReaderScreen:title:$title';
+}
+
 /// Reader for a web clip: fetches the clip's details by its id and
 /// renders its content, falling back to a placeholder when there is none.
 class const WebClipReaderScreen({
@@ -30,13 +36,13 @@ class const WebClipReaderScreen({
       _ => 'Fetching…',
     };
     return Semantics(
-      identifier: AppDebugKey.webClipReaderScreen.value,
+      identifier: WebClipReaderScreenId.screen,
       child: Scaffold(
         key: AppDebugKey.webClipReaderScreen,
         appBar: AppBar(
           title: Semantics(
             identifier: clip != null
-                ? AppDebugKey.readerTitle(clip.title ?? '').value
+                ? WebClipReaderScreenId.title(clip.title ?? '')
                 : null,
             child: HeadingText(
               title,

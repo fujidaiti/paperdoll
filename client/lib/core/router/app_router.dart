@@ -206,6 +206,12 @@ String? _authRedirect(
   };
 }
 
+abstract final class ScaffoldWithNavBarId {
+  static const readingListNavDestination =
+      'ScaffoldWithNavBar:readingListNavDestination';
+  static const feedsNavDestination = 'ScaffoldWithNavBar:feedsNavDestination';
+}
+
 class const _ScaffoldWithNavBar({
   required final StatefulNavigationShell navigationShell,
 }) extends StatelessWidget {
@@ -224,7 +230,7 @@ class const _ScaffoldWithNavBar({
             label: 'Today',
           ),
           Semantics(
-            identifier: AppDebugKey.readingListNavDestination.value,
+            identifier: ScaffoldWithNavBarId.readingListNavDestination,
             child: const NavigationDestination(
               key: AppDebugKey.readingListNavDestination,
               icon: Icon(Icons.bookmark_outline),
@@ -233,7 +239,7 @@ class const _ScaffoldWithNavBar({
             ),
           ),
           Semantics(
-            identifier: AppDebugKey.feedsNavDestination.value,
+            identifier: ScaffoldWithNavBarId.feedsNavDestination,
             child: const NavigationDestination(
               key: AppDebugKey.feedsNavDestination,
               icon: Icon(Icons.rss_feed),

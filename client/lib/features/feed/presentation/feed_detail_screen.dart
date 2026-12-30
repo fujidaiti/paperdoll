@@ -23,6 +23,10 @@ import 'package:paperdoll/features/feed/presentation/providers/feed_providers.da
 import 'package:paperdoll/features/feed_entry/domain/feed_entry.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/feed_entry_row.dart';
 
+abstract final class FeedDetailScreenId {
+  static const screen = 'FeedDetailScreen:screen';
+}
+
 /// Feed Detail (Timeline): a feed's header and its full stream of entries.
 class const FeedDetailScreen({required final int id, super.key})
     extends ConsumerWidget {
@@ -31,7 +35,7 @@ class const FeedDetailScreen({required final int id, super.key})
     final feedAsync = ref.watch(feedDetailControllerProvider(id: id));
     final timelineAsync = ref.watch(feedTimelineProvider(id: id));
     return Semantics(
-      identifier: AppDebugKey.feedDetailScreen.value,
+      identifier: FeedDetailScreenId.screen,
       child: Scaffold(
         key: AppDebugKey.feedDetailScreen,
         body: RefreshIndicator(
@@ -62,6 +66,10 @@ class const FeedDetailScreen({required final int id, super.key})
       ),
     );
   }
+}
+
+abstract final class FeedDetailBodyId {
+  static String entryRow(String title) => 'FeedDetailBody:entryRow:$title';
 }
 
 class const _FeedDetailBody({
@@ -126,7 +134,7 @@ class const _FeedDetailBody({
         itemBuilder: (context, index) {
           final entry = entries[index];
           return Semantics(
-            identifier: AppDebugKey.feedEntryRow(entry.title).value,
+            identifier: FeedDetailBodyId.entryRow(entry.title),
             child: FeedEntryRow(
               key: AppDebugKey.feedEntryRow(entry.title),
               entry: entry,
@@ -145,6 +153,12 @@ class const _FeedDetailBody({
         ),
     ];
   }
+}
+
+abstract final class SubscriptionMenuId {
+  static const menuButton = 'SubscriptionMenu:menuButton';
+  static const subscribeMenuItem = 'SubscriptionMenu:subscribeMenuItem';
+  static const unsubscribeMenuItem = 'SubscriptionMenu:unsubscribeMenuItem';
 }
 
 /// The app bar's overflow menu, offering the single subscription action that
@@ -171,7 +185,7 @@ class _SubscriptionMenuState extends ConsumerState<_SubscriptionMenu> {
   Widget build(BuildContext context) {
     final subscribed = widget.feed.subscribed;
     return Semantics(
-      identifier: AppDebugKey.feedDetailMenuButton.value,
+      identifier: SubscriptionMenuId.menuButton,
       child: PopupMenuButton<void>(
         key: AppDebugKey.feedDetailMenuButton,
         icon: const Icon(Icons.more_vert),
@@ -183,11 +197,9 @@ class _SubscriptionMenuState extends ConsumerState<_SubscriptionMenu> {
             enabled: !_busy,
             onTap: () => unawaited(subscribed ? _unsubscribe() : _subscribe()),
             child: Semantics(
-              identifier:
-                  (subscribed
-                          ? AppDebugKey.unsubscribeMenuItem
-                          : AppDebugKey.subscribeMenuItem)
-                      .value,
+              identifier: subscribed
+                  ? SubscriptionMenuId.unsubscribeMenuItem
+                  : SubscriptionMenuId.subscribeMenuItem,
               child: Text(subscribed ? 'Unsubscribe' : 'Subscribe'),
             ),
           ),

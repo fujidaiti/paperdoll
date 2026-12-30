@@ -23,6 +23,15 @@ enum _DeadEnd {
   addressTaken,
 }
 
+abstract final class VerifyEmailScreenId {
+  static const screen = 'VerifyEmailScreen:screen';
+  static const codeField = 'VerifyEmailScreen:codeField';
+  static const submitButton = 'VerifyEmailScreen:submitButton';
+  static const resendButton = 'VerifyEmailScreen:resendButton';
+  static const startOverButton = 'VerifyEmailScreen:startOverButton';
+  static const goToSignInButton = 'VerifyEmailScreen:goToSignInButton';
+}
+
 /// Finishes the sign-up attempt held by [signUpFlowProvider]: takes the
 /// 6-digit code that was mailed and exchanges it for a session. On success the
 /// router reacts to the updated [authSessionProvider] state and navigates to
@@ -162,7 +171,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       return const SizedBox.shrink();
     }
     return Semantics(
-      identifier: AppDebugKey.verifyEmailScreen.value,
+      identifier: VerifyEmailScreenId.screen,
       child: Scaffold(
         key: AppDebugKey.verifyEmailScreen,
         appBar: AppBar(
@@ -197,7 +206,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         !_submitting && _codeController.text.length == _codeLength;
     return [
       Semantics(
-        identifier: AppDebugKey.verifyEmailCodeField.value,
+        identifier: VerifyEmailScreenId.codeField,
         child: TextField(
           key: AppDebugKey.verifyEmailCodeField,
           controller: _codeController,
@@ -211,12 +220,14 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         ),
       ),
       const Gap(spacingMd),
-      Semantics(
-        identifier: AppDebugKey.verifyEmailSubmitButton.value,
-        child: FilledButton(
-          key: AppDebugKey.verifyEmailSubmitButton,
-          onPressed: canSubmit ? () => unawaited(_submit(attempt)) : null,
-          child: const Text('Continue'),
+      MergeSemantics(
+        child: Semantics(
+          identifier: VerifyEmailScreenId.submitButton,
+          child: FilledButton(
+            key: AppDebugKey.verifyEmailSubmitButton,
+            onPressed: canSubmit ? () => unawaited(_submit(attempt)) : null,
+            child: const Text('Continue'),
+          ),
         ),
       ),
       const Gap(spacingMd),
@@ -224,7 +235,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       const Gap(spacingSm),
       MergeSemantics(
         child: Semantics(
-          identifier: AppDebugKey.verifyEmailResendButton.value,
+          identifier: VerifyEmailScreenId.resendButton,
           child: TextButton(
             key: AppDebugKey.verifyEmailResendButton,
             onPressed: _submitting ? null : () => unawaited(_resend(attempt)),
@@ -240,19 +251,25 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       _DeadEnd.attemptGone => [
         const Text('This code is no longer valid.'),
         const Gap(spacingMd),
-        FilledButton(
-          key: AppDebugKey.verifyEmailStartOverButton,
-          onPressed: () => _leaveFor(routeSignUpName),
-          child: const Text('Back to sign up'),
+        Semantics(
+          identifier: VerifyEmailScreenId.startOverButton,
+          child: FilledButton(
+            key: AppDebugKey.verifyEmailStartOverButton,
+            onPressed: () => _leaveFor(routeSignUpName),
+            child: const Text('Back to sign up'),
+          ),
         ),
       ],
       _DeadEnd.addressTaken => [
         const Text('This email address is already registered.'),
         const Gap(spacingMd),
-        FilledButton(
-          key: AppDebugKey.verifyEmailGoToSignInButton,
-          onPressed: () => _leaveFor(routeSignInName),
-          child: const Text('Go to sign in'),
+        Semantics(
+          identifier: VerifyEmailScreenId.goToSignInButton,
+          child: FilledButton(
+            key: AppDebugKey.verifyEmailGoToSignInButton,
+            onPressed: () => _leaveFor(routeSignInName),
+            child: const Text('Go to sign in'),
+          ),
         ),
       ],
     };
