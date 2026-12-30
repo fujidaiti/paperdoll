@@ -8,7 +8,7 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/feature/user"
 	"github.com/fujidaiti/paperdoll/server/infra"
-	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/fujidaiti/paperdoll/server/localenv"
 )
 
 // seeder fills the DB for a flow and registers the stub rules it needs. The
@@ -64,11 +64,11 @@ func provisionAccount(
 	return svc.VerifySignUpEmailAddress(ctx, ticket.Encode(), string(code), "TestDevice")
 }
 
-// stubHTTP registers a stub rule like [testenv.StubHTTP]. file is relative to
+// stubHTTP registers a stub rule like [localenv.StubHTTP]. file is relative to
 // the runner's directory, such as "testdata/bbc_news_rss.xml", and is resolved
 // here because the stub server reads it relative to the working directory.
 func stubHTTP(host, path, file string) {
-	testenv.StubHTTP(host, path, filepath.Join(runnerDir, file))
+	localenv.StubHTTP(host, path, filepath.Join(runnerDir, file))
 }
 
 // mustTimeUTC parses s into a [time.Time]. The accepted format is "yyyy-MM-dd hh:mm:ss".

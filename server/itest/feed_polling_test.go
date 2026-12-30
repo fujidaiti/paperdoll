@@ -13,7 +13,7 @@ import (
 	"github.com/fujidaiti/paperdoll/server/feature/newspaper"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
 	"github.com/fujidaiti/paperdoll/server/feature/user"
-	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/fujidaiti/paperdoll/server/localenv"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 )
@@ -28,8 +28,8 @@ import (
 func seedFeed(t *testing.T, uid user.UserID, feedURL, fixturePath string) int {
 	t.Helper()
 	u := must(url.Parse(feedURL))
-	testenv.StubHTTP(u.Host, u.Path, fixturePath)
-	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	localenv.StubHTTP(u.Host, u.Path, fixturePath)
+	s := feed.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
 	f, err := s.Subscribe(t.Context(), uid, *u)
 	if err != nil {
 		t.Fatalf("failed to seed feed %q: %v", feedURL, err)
@@ -40,14 +40,14 @@ func seedFeed(t *testing.T, uid user.UserID, feedURL, fixturePath string) int {
 // CollectJobs returns exactly one job per feed row, regardless of how many
 // feeds exist.
 func TestCollectJobs_OneJobPerFeed(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedAID := seedFeed(t, uid, "http://feed-a.test/rss", "./testdata/feed_polling/seed_feed_a.xml")
 	feedBID := seedFeed(t, uid, "http://feed-b.test/rss", "./testdata/feed_polling/seed_feed_b.xml")
 
 	jobs, err := feed.CollectJobs(
 		t.Context(),
-		testenv.DB(),
+		localenv.DB(),
 		scraper.NewService(stubServerAddr),
 		time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local),
 	)
@@ -71,11 +71,11 @@ func TestCollectJobs_OneJobPerFeed(t *testing.T) {
 
 // CollectJobs returns no jobs when there are no feeds to poll.
 func TestCollectJobs_NoFeeds(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 
 	jobs, err := feed.CollectJobs(
 		t.Context(),
-		testenv.DB(),
+		localenv.DB(),
 		scraper.NewService(stubServerAddr),
 		time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local),
 	)
@@ -91,7 +91,7 @@ func TestCollectJobs_NoFeeds(t *testing.T) {
 // immediately surrounding now, given two seeded schedule points that
 // straddle it.
 func TestCollectJobs_IntervalFromSchedule(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	// Seed schedules
@@ -111,7 +111,7 @@ func TestCollectJobs_IntervalFromSchedule(t *testing.T) {
 
 	jobs, err := feed.CollectJobs(
 		t.Context(),
-		testenv.DB(),
+		localenv.DB(),
 		scraper.NewService(stubServerAddr),
 		now,
 	)
@@ -131,14 +131,14 @@ func TestCollectJobs_IntervalFromSchedule(t *testing.T) {
 // A feed with no newspaper schedules registered still yields a job, just
 // with a zero (invalid) editorial interval instead of an error.
 func TestCollectJobs_FailSoftWithoutSchedule(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	// No newspaper_schedules rows seeded.
 
 	jobs, err := feed.CollectJobs(
 		t.Context(),
-		testenv.DB(),
+		localenv.DB(),
 		scraper.NewService(stubServerAddr),
 		time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local),
 	)
@@ -156,15 +156,15 @@ func TestCollectJobs_FailSoftWithoutSchedule(t *testing.T) {
 // A full polling job end-to-end: both items are stored, and only the
 // in-interval item gets its article content fetched.
 func TestFeedPolling_HappyPath(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 
-	testenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_happy_path.xml")
-	testenv.StubHTTP("articles.test", "/happy-in", "./testdata/feed_polling/polling_article.html")
+	localenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_happy_path.xml")
+	localenv.StubHTTP("articles.test", "/happy-in", "./testdata/feed_polling/polling_article.html")
 
 	j := &feed.Job{
-		DB:   testenv.DB(),
+		DB:   localenv.DB(),
 		Feed: feed.FeedRecord{ID: feedID, URL: "http://feed.test/rss", Title: "Test Feed"},
 		Interval: newspaper.EditorialInterval{
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
@@ -252,11 +252,11 @@ func TestFeedPolling_RePoll(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Cleanup(testenv.TearDown)
+			t.Cleanup(localenv.TearDown)
 			uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 			feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 			j := &feed.Job{
-				DB:   testenv.DB(),
+				DB:   localenv.DB(),
 				Feed: feed.FeedRecord{ID: feedID, URL: "http://feed.test/rss", Title: "Test Feed"},
 				Interval: newspaper.EditorialInterval{
 					Last: mustTimeUTC("2026-07-15 09:55:00"),
@@ -265,12 +265,12 @@ func TestFeedPolling_RePoll(t *testing.T) {
 				ScrpSvc: scraper.NewService(stubServerAddr),
 			}
 
-			testenv.StubHTTP("feed.test", "/rss", tt.firstFixture)
+			localenv.StubHTTP("feed.test", "/rss", tt.firstFixture)
 			if err := j.Do(t.Context()); err != nil {
 				t.Fatalf("first poll: job.Do returned an unexpected error: %v", err)
 			}
 
-			testenv.StubHTTP("feed.test", "/rss", tt.secondFixture)
+			localenv.StubHTTP("feed.test", "/rss", tt.secondFixture)
 			if err := j.Do(t.Context()); err != nil {
 				t.Fatalf("second poll: job.Do returned an unexpected error: %v", err)
 			}
@@ -284,7 +284,7 @@ func TestFeedPolling_RePoll(t *testing.T) {
 
 // A feed with no subscribers still gets its item stored as a feed_entry.
 func TestFeedPolling_NoSubscribers(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 	// Inserted directly rather than via feed.Subscribe (bypassing business
 	// logic here on purpose).
 	//
@@ -298,10 +298,10 @@ func TestFeedPolling_NoSubscribers(t *testing.T) {
 		"http://feed.test/rss",
 		"Test Feed",
 	)
-	testenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_no_subscribers.xml")
+	localenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_no_subscribers.xml")
 
 	j := &feed.Job{
-		DB:   testenv.DB(),
+		DB:   localenv.DB(),
 		Feed: feed.FeedRecord{ID: feedID, URL: "http://feed.test/rss", Title: "Test Feed"},
 		Interval: newspaper.EditorialInterval{
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
@@ -321,14 +321,14 @@ func TestFeedPolling_NoSubscribers(t *testing.T) {
 // A failure to fetch an item's article page is fail-soft: the entry is
 // stored with NULL content, and job.Do itself returns no error.
 func TestFeedPolling_ArticleFetchFails(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
-	testenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_article_fetch_fails.xml")
+	localenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_article_fetch_fails.xml")
 	// No StubHTTP rule registered for /missing, so the stub server 404s it.
 
 	j := &feed.Job{
-		DB:   testenv.DB(),
+		DB:   localenv.DB(),
 		Feed: feed.FeedRecord{ID: feedID, URL: "http://feed.test/rss", Title: "Test Feed"},
 		Interval: newspaper.EditorialInterval{
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
@@ -349,17 +349,17 @@ func TestFeedPolling_ArticleFetchFails(t *testing.T) {
 // A failure to fetch the feed itself is a hard error: job.Do returns an
 // error and nothing is written to feed_entries.
 func TestFeedPolling_FeedFetchFailure(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	// Force the feed's own re-fetch during polling to 404: seeding above
 	// already consumed a successful fetch of this URL, so point the stub at
 	// a nonexistent (but still .xml, to avoid the stub server's extension
 	// check) file to make job.Do's fetch fail.
-	testenv.StubHTTP("feed.test", "/rss", "./testdata/nonexistent.xml")
+	localenv.StubHTTP("feed.test", "/rss", "./testdata/nonexistent.xml")
 
 	j := &feed.Job{
-		DB:   testenv.DB(),
+		DB:   localenv.DB(),
 		Feed: feed.FeedRecord{ID: feedID, URL: "http://feed.test/rss", Title: "Test Feed"},
 		Interval: newspaper.EditorialInterval{
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
@@ -379,13 +379,13 @@ func TestFeedPolling_FeedFetchFailure(t *testing.T) {
 // A feed with zero items is treated as an error rather than a successful
 // no-op poll, and nothing is written to feed_entries.
 func TestFeedPolling_EmptyFeed(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	t.Cleanup(localenv.TearDown)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
-	testenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_empty_feed.xml")
+	localenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_empty_feed.xml")
 
 	j := &feed.Job{
-		DB:   testenv.DB(),
+		DB:   localenv.DB(),
 		Feed: feed.FeedRecord{ID: feedID, URL: "http://feed.test/rss", Title: "Test Feed"},
 		Interval: newspaper.EditorialInterval{
 			Last: mustTimeUTC("2026-07-15 09:55:00"),

@@ -6,6 +6,7 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/feature/readinglist"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
+	"github.com/fujidaiti/paperdoll/server/localenv"
 )
 
 func seedReadingListSuit_Item(ctx context.Context, db *sql.DB, uid int) error {
@@ -57,7 +58,7 @@ func seedReadingListSuit_WebClip(ctx context.Context, db *sql.DB, uid int) error
 		return err
 	}
 
-	rl := readinglist.NewService(db, scraper.NewService(stubServerAddr))
+	rl := readinglist.NewService(db, scraper.NewService(localenv.Endpoints().StubURL))
 	_, err = rl.SaveWebClipByID(ctx, uid, clipID)
 	return err
 }
@@ -94,7 +95,7 @@ func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int) erro
 		return err
 	}
 
-	rl := readinglist.NewService(db, scraper.NewService(stubServerAddr))
+	rl := readinglist.NewService(db, scraper.NewService(localenv.Endpoints().StubURL))
 	entryItem, err := rl.SaveFeedEntry(ctx, uid, entryID)
 	if err != nil {
 		return err
@@ -119,7 +120,7 @@ func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int) erro
 // clips the shared URL. The host is blog.localhost rather than localhost because
 // the Android share screen ignores a URL whose host has no dot.
 func seedReadingListSuit_ShareSheet(_ context.Context, _ *sql.DB, _ int) error {
-	stubHTTP("blog.localhost:"+stubServerPort, "/clips/shared", "testdata/shared_article.html")
+	stubHTTP("blog.localhost:"+localenv.Endpoints().StubURL.Port(), "/clips/shared", "testdata/shared_article.html")
 	return nil
 }
 

@@ -5,31 +5,27 @@ package itest
 import (
 	"context"
 	"log"
-	"net/netip"
 	"net/url"
 	"os"
 	"testing"
 	"time"
 
-	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/fujidaiti/paperdoll/server/localenv"
 )
 
-var stubServerAddr = must(url.Parse("http://127.0.0.1:8081"))
+// The URL of the stub HTTP server, which the code under test uses as its
+// outbound HTTP proxy.
+var stubServerAddr *url.URL
 
 func TestMain(m *testing.M) {
 	code := func() int {
 		ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
 		defer cancel()
 
-		err := testenv.SetUp(
-			ctx,
-			netip.MustParseAddr(stubServerAddr.Hostname()),
-			stubServerAddr.Port(),
-			testenv.LaunchOption{},
-		)
+		err := localenv.SetUp(ctx, localenv.LaunchOption{})
 		defer func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-			if err := testenv.ShutDown(ctx); err != nil {
+			if err := localenv.ShutDown(ctx); err != nil {
 				log.Println(err)
 			}
 			cancel()
@@ -38,6 +34,11 @@ func TestMain(m *testing.M) {
 			log.Println(err)
 			return 1
 		}
+		if err := localenv.Snapshot(ctx); err != nil {
+			log.Println(err)
+			return 1
+		}
+		stubServerAddr = localenv.Endpoints().StubURL
 
 		return m.Run()
 	}()

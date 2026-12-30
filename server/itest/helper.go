@@ -8,7 +8,7 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/feature/user"
 	"github.com/fujidaiti/paperdoll/server/infra"
-	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/fujidaiti/paperdoll/server/localenv"
 )
 
 // isDistinct checks if all comparable elements in v are uniqueue.
@@ -41,7 +41,7 @@ func mustTimeUTC(s string) time.Time {
 
 func scanRowOrFatal(t *testing.T, query string, args []any, dest ...any) {
 	t.Helper()
-	err := testenv.DB().QueryRowContext(t.Context(), query, args...).Scan(dest...)
+	err := localenv.DB().QueryRowContext(t.Context(), query, args...).Scan(dest...)
 	if err != nil {
 		t.Fatalf("failed to scan a row: %v\nquery: %s", err, query)
 	}
@@ -56,7 +56,7 @@ func scanValOrFatal[T any](t *testing.T, query string, args ...any) T {
 
 func scanRowsOrFatal[T any](t *testing.T, query string, args []any, scan func(*sql.Rows, *T) error) []T {
 	t.Helper()
-	rows, err := testenv.DB().QueryContext(t.Context(), query, args...)
+	rows, err := localenv.DB().QueryContext(t.Context(), query, args...)
 	if err != nil {
 		t.Fatalf("failed to scan rows: %v\nquery: %s", err, query)
 	}
@@ -81,7 +81,7 @@ func scanRowsOrFatal[T any](t *testing.T, query string, args []any, scan func(*s
 
 func execOrFatal(t *testing.T, query string, args ...any) {
 	t.Helper()
-	if _, err := testenv.DB().ExecContext(t.Context(), query, args...); err != nil {
+	if _, err := localenv.DB().ExecContext(t.Context(), query, args...); err != nil {
 		t.Fatalf("failed to exec: %v\nquery: %s", err, query)
 	}
 }
@@ -98,14 +98,14 @@ func provisionTestAccount(
 		t.Context(),
 		must(user.ParseEmail(email)),
 		must(user.ValidatePassword(password)),
-		testenv.DB(),
+		localenv.DB(),
 		createdAt.Add(-time.Minute),
 		func() (user.VerificationCode, error) { return user.VerificationCode(code), nil },
 		noOpEmailSender,
 	))
 
 	s := user.Service{
-		DB:  testenv.DB(),
+		DB:  localenv.DB(),
 		Now: func() time.Time { return createdAt },
 	}
 	token := must(s.VerifySignUpEmailAddress(t.Context(), ticket.Encode(), string(code), device))
