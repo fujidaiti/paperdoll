@@ -1,15 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openapi/api.dart' as api;
-import 'package:paperdoll/debug_keys.dart';
-import 'package:patrol_finders/patrol_finders.dart';
+import 'package:paperdoll/features/feed_entry/presentation/feed_entry_reader_screen.dart';
+import 'package:paperdoll/features/feed_entry/presentation/widgets/reader_tab_view.dart';
+import 'package:paperdoll/features/newspaper/presentation/today_screen.dart';
 
 import '../src/boilerplate.dart';
 import '../src/fixture.dart';
+import '../src/semantics.dart';
 import '../src/stub_server.dart';
 
 void main() {
-  patrolWidgetTest("Check today's issue and read a story", (t) async {
+  testWidgets("Check today's issue and read a story", (tester) async {
     final story = fixture.stories.nuclearDeal;
     final entry = fixture.entries.nuclearDeal;
 
@@ -23,19 +25,19 @@ void main() {
         ).toJson(),
       )
       ..stubGet('/feed-entries/${entry.id}', body: entry.toJson());
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    expect(t(AppDebugKey.todayScreen), findsOneWidget);
-    await t(AppDebugKey.storyCard(story.title)).tap();
-    await t(AppDebugKey.feedEntryReaderScreen).waitUntilVisible();
-    await t(AppDebugKey.readerTitle(entry.title)).waitUntilVisible();
+    expect(byId(TodayScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(TodayScreenId.storyCard(story.title)));
+    expect(byId(FeedEntryReaderScreenId.screen), findsOneWidget);
+    expect(byId(FeedEntryReaderScreenId.title(entry.title)), findsOneWidget);
     expect(
-      t.tester.getSemantics(find.byKey(AppDebugKey.readerArticleTab)),
+      tester.getSemantics(byId(ReaderTabViewId.articleTab)),
       isSemantics(isSelected: true),
     );
   });
 
-  patrolWidgetTest('Read a story without content on the web', (t) async {
+  testWidgets('Read a story without content on the web', (tester) async {
     final story = fixture.stories.houthiStrikes;
     final entry = fixture.entries.houthiStrikes;
 
@@ -49,17 +51,17 @@ void main() {
         ).toJson(),
       )
       ..stubGet('/feed-entries/${entry.id}', body: entry.toJson());
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.storyCard(story.title)).tap();
-    await t(AppDebugKey.feedEntryReaderScreen).waitUntilVisible();
+    await tester.tapAndSettle(byId(TodayScreenId.storyCard(story.title)));
+    expect(byId(FeedEntryReaderScreenId.screen), findsOneWidget);
     expect(
-      t.tester.getSemantics(find.byKey(AppDebugKey.readerWebTab)),
+      tester.getSemantics(byId(ReaderTabViewId.webTab)),
       isSemantics(isSelected: true),
     );
   });
 
-  patrolWidgetTest('Get a new edition after returning to the app', (t) async {
+  testWidgets('Get a new edition after returning to the app', (tester) async {
     final oldStory = fixture.stories.nuclearDeal;
     final newStory = fixture.stories.houthiStrikes;
 
@@ -86,8 +88,8 @@ void main() {
           ).toJson(),
         ),
       );
-    await pumpAppWithAuth(t, server);
-    expect(t(AppDebugKey.storyCard(oldStory.title)), findsOneWidget);
+    await pumpAppWithAuth(tester, server);
+    expect(byId(TodayScreenId.storyCard(oldStory.title)), findsOneWidget);
 
     // A new edition is published while the app is in the background.
     latestIssueId = 2;
@@ -98,18 +100,19 @@ void main() {
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
-    ].forEach(t.tester.binding.handleAppLifecycleStateChanged);
-    await t(AppDebugKey.newerIssueBanner).waitUntilVisible();
-    expect(t(AppDebugKey.storyCard(oldStory.title)), findsOneWidget);
-    expect(t(AppDebugKey.storyCard(newStory.title)), findsNothing);
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+    expect(byId(TodayScreenId.newerIssueBanner), findsOneWidget);
+    expect(byId(TodayScreenId.storyCard(oldStory.title)), findsOneWidget);
+    expect(byId(TodayScreenId.storyCard(newStory.title)), findsNothing);
 
-    await t(AppDebugKey.newerIssueBanner).tap();
-    await t(AppDebugKey.storyCard(newStory.title)).waitUntilVisible();
-    expect(t(AppDebugKey.storyCard(oldStory.title)), findsNothing);
-    expect(t(AppDebugKey.newerIssueBanner), findsNothing);
+    await tester.tapAndSettle(byId(TodayScreenId.newerIssueBanner));
+    expect(byId(TodayScreenId.storyCard(newStory.title)), findsOneWidget);
+    expect(byId(TodayScreenId.storyCard(oldStory.title)), findsNothing);
+    expect(byId(TodayScreenId.newerIssueBanner), findsNothing);
   });
 
-  patrolWidgetTest('Return to the app with no new edition', (t) async {
+  testWidgets('Return to the app with no new edition', (tester) async {
     final story = fixture.stories.nuclearDeal;
 
     final server = StubServer.withDefaultResponses()
@@ -128,7 +131,7 @@ void main() {
           publishedAt: DateTime.utc(2026, 7, 1),
         ).toJson(),
       );
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
     [
       AppLifecycleState.inactive,
@@ -137,9 +140,9 @@ void main() {
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
       AppLifecycleState.resumed,
-    ].forEach(t.tester.binding.handleAppLifecycleStateChanged);
-    await t.pumpAndSettle();
-    expect(t(AppDebugKey.storyCard(story.title)), findsOneWidget);
-    expect(t(AppDebugKey.newerIssueBanner), findsNothing);
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+    expect(byId(TodayScreenId.storyCard(story.title)), findsOneWidget);
+    expect(byId(TodayScreenId.newerIssueBanner), findsNothing);
   });
 }

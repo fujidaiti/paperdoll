@@ -5,23 +5,27 @@ properties:
   state: signedIn
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
-- tapOn: { id: feedsNavDestination }
-- assertVisible: { id: feedsScreen }
-- tapOn: { id: "feed:BBC News" }
-- assertVisible: { id: feedDetailScreen }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "ScaffoldWithNavBar:feedsNavDestination" }
+- assertVisible: { id: "FeedsScreen:screen" }
+- tapOn: { id: "FeedsList:feedRow:BBC News" }
+- assertVisible: { id: "FeedDetailScreen:screen" }
 - scrollUntilVisible:
     element:
-      { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
+      {
+        id:
+          "FeedDetailBody:entryRow:US signs landmark nuclear deal with Saudi
+          Arabia",
+      }
     centerElement: true
-- tapOn: { id: feedDetailMenuButton }
-- tapOn: { id: unsubscribeMenuItem }
+- tapOn: { id: "SubscriptionMenu:menuButton" }
+- tapOn: { id: "SubscriptionMenu:unsubscribeMenuItem" }
 - tapOn: Back
-- assertVisible: { id: feedsScreen }
+- assertVisible: { id: "FeedsScreen:screen" }
 # Refresh until the feed disappears from the list. The unsubscribe request may
 # still be in flight at the first refresh.
 - retry:
     maxRetries: 3
     commands:
-      - swipe: { from: { id: feedsScreen }, direction: DOWN }
+      - swipe: { from: { id: "FeedsScreen:screen" }, direction: DOWN }
       - assertVisible: No feeds yet. Add one to get started.

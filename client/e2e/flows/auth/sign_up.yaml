@@ -5,19 +5,19 @@ properties:
   state: fresh
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: signInScreen }, timeout: 20000 }
-- tapOn: { id: signInGoToSignUpButton }
-- tapOn: { id: signUpEmailField }
+- extendedWaitUntil: { visible: { id: "SignInScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "SignInScreen:goToSignUpButton" }
+- tapOn: { id: "SignUpScreen:emailField" }
 - inputText: newuser@example.com
-- tapOn: { id: signUpPasswordField }
+- tapOn: { id: "SignUpScreen:passwordField" }
 - inputText: New-User-Account-Password
-- tapOn: { id: signUpSubmitButton }
-- assertVisible: { id: verifyEmailScreen }
+- tapOn: { id: "SignUpScreen:submitButton" }
+- assertVisible: { id: "VerifyEmailScreen:screen" }
 - runScript:
     file: scripts/read_mail_otp.js
     env:
       ADDRESS: newuser@example.com
-- tapOn: { id: verifyEmailCodeField }
+- tapOn: { id: "VerifyEmailScreen:codeField" }
 - inputText: ${output.code}
-- tapOn: { id: verifyEmailSubmitButton }
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: "VerifyEmailScreen:submitButton" }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }

@@ -5,10 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperdoll/core/ui/widgets/async_value_view.dart';
 import 'package:paperdoll/core/ui/widgets/heading_text.dart';
 import 'package:paperdoll/core/util/link_launcher.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/web_clip/domain/web_clip.dart';
 import 'package:paperdoll/features/web_clip/presentation/providers/web_clip_providers.dart';
 import 'package:paperdoll/features/web_clip/presentation/widgets/web_clip_reader_view.dart';
+
+abstract final class WebClipReaderScreenId {
+  static const screen = 'WebClipReaderScreen:screen';
+
+  static String title(String title) => 'WebClipReaderScreen:title:$title';
+}
 
 /// Reader for a web clip: fetches the clip's details by its id and
 /// renders its content, falling back to a placeholder when there is none.
@@ -30,26 +35,19 @@ class const WebClipReaderScreen({
       _ => 'Fetching…',
     };
     return Semantics(
-      identifier: AppDebugKey.webClipReaderScreen.value,
+      identifier: WebClipReaderScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.webClipReaderScreen,
         appBar: AppBar(
           title: Semantics(
             identifier: clip != null
-                ? AppDebugKey.readerTitle(clip.title ?? '').value
+                ? WebClipReaderScreenId.title(clip.title ?? '')
                 : null,
-            child: HeadingText(
-              title,
-              key: clip != null
-                  ? AppDebugKey.readerTitle(clip.title ?? '')
-                  : null,
-            ),
+            child: HeadingText(title),
           ),
           actions: [
             if (clip != null) _ReadingListActions(id: id, clip: clip),
             if (clip != null)
               IconButton(
-                key: AppDebugKey.webClipReaderOpenOriginalButton,
                 tooltip: 'Open original',
                 icon: const Icon(Icons.open_in_new),
                 onPressed: () => unawaited(openExternalLink(context, clip.url)),
@@ -105,7 +103,6 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          key: AppDebugKey.webClipReaderBookmarkButton,
           tooltip: clip.saved
               ? 'Remove from reading list'
               : 'Save to reading list',
@@ -119,7 +116,6 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
         // id, so it stays disabled until that arrives (and while busy).
         if (clip.saved)
           IconButton(
-            key: AppDebugKey.webClipReaderArchiveButton,
             tooltip: archived ? 'Unarchive' : 'Archive',
             icon: Icon(
               archived ? Icons.unarchive_outlined : Icons.archive_outlined,
@@ -153,34 +149,18 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
   }
 
   Future<void> _save() => _run(
-    const SnackBar(
-      key: AppDebugKey.saveToReadingListSuccessSnackBar,
-      content: Text('Saved to reading list'),
-    ),
+    const SnackBar(content: Text('Saved to reading list')),
     _controller.save,
   );
 
   Future<void> _unsave() => _run(
-    const SnackBar(
-      key: AppDebugKey.removeFromReadingListSuccessSnackBar,
-      content: Text('Removed from reading list'),
-    ),
+    const SnackBar(content: Text('Removed from reading list')),
     _controller.remove,
   );
 
-  Future<void> _archive() => _run(
-    const SnackBar(
-      key: AppDebugKey.archiveSuccessSnackBar,
-      content: Text('Archived'),
-    ),
-    _controller.archive,
-  );
+  Future<void> _archive() =>
+      _run(const SnackBar(content: Text('Archived')), _controller.archive);
 
-  Future<void> _unarchive() => _run(
-    const SnackBar(
-      key: AppDebugKey.unarchiveSuccessSnackBar,
-      content: Text('Unarchived'),
-    ),
-    _controller.unarchive,
-  );
+  Future<void> _unarchive() =>
+      _run(const SnackBar(content: Text('Unarchived')), _controller.unarchive);
 }

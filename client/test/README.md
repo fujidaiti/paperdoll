@@ -1,7 +1,7 @@
 # Widget tests
 
 Tests live in `test/` and run on the Flutter test framework — **no device
-needed**. The whole app is booted with `patrolWidgetTest`; HTTP is answered
+needed**. The whole app is booted with `testWidgets`; HTTP is answered
 in-process by a `StubServer` Dio interceptor, and platform plugins (secure
 storage, device info) are replaced with in-memory stand-ins.
 
@@ -28,7 +28,9 @@ test/
   src/
     boilerplate.dart        # pumpApp + in-memory platform fakes
     fixture.dart            # shared test data (feeds, entries, stories, …)
+    semantics.dart          # byId + tap/enterText helpers that settle
     stub_server.dart        # StubServer HTTP interceptor
+  flutter_test_config.dart  # makes a tap on a covered widget fail the test
 ```
 
 Add a new `<feature>_test.dart` for each new feature; don't group unrelated
@@ -42,11 +44,11 @@ Build a `StubServer`, register the routes the test needs on it, then boot the
 app with it:
 
 ```dart
-patrolWidgetTest('...', (t) async {
+testWidgets('...', (tester) async {
   final server = StubServer.withDefaultResponses()
     ..stubGet('/feeds', body: feedsBody)
     ..stubPost('/reading-list', status: 201, body: itemBody);
-  await pumpAppWithAuth(t, server);
+  await pumpAppWithAuth(tester, server);
 
   // Test actions follow.
 });
@@ -57,10 +59,10 @@ patrolWidgetTest('...', (t) async {
   reading list) is fetched _during_ boot. That's why the test owns the server
   and stubs it up front — a route registered after `pumpApp` returns is too late
   for that first fetch, and the screen has already rendered its empty default.
-- `pumpApp(t, server)` starts **signed out** (lands on the sign-in screen).
-  `pumpAppWithAuth(t, server)` starts signed in, landing straight on Today —
-  feature tests that aren't about the auth flow use it. (`pumpApp` also takes a
-  `token:` when a test needs a specific one.)
+- `pumpApp(tester, server)` starts **signed out** (lands on the sign-in screen).
+  `pumpAppWithAuth(tester, server)` starts signed in, landing straight on Today
+  — feature tests that aren't about the auth flow use it. (`pumpApp` also takes
+  a `token:` when a test needs a specific one.)
 - `StubServer.withDefaultResponses()` pre-stubs the three shell tabs
   (`/newspapers/today`, `/reading-list`, `/feeds`) with realistic data from
   `src/fixture.dart`, so any test can boot and navigate without stubbing them
@@ -157,48 +159,86 @@ the user accomplishes, not what the test taps through:
 
 ```dart
 // Good
-patrolWidgetTest('Subscribe to a known web feed', (t) async { ... });
+testWidgets('Subscribe to a known web feed', (tester) async { ... });
 // Avoid
-patrolWidgetTest('Tap feed and scroll to entry', (t) async { ... });
+testWidgets('Tap feed and scroll to entry', (tester) async { ... });
 ```
 
 Keep names to one short phrase, no punctuation.
 
-## Test key conventions
+## Finding widgets
 
-Keys are defined in `lib/debug_keys.dart` and shared between app code and tests.
+Find a widget by what the test needs from it, never by widget key or icon:
 
-- **Static keys** — a fixed `const Key` for nav controls, buttons, text fields,
-  destination screens (`Scaffold`s), and feedback widgets (snackbars).
-- **Parameterized keys** — for dynamically-generated list items, keyed
-  `<identifier>:<display text>`, e.g. `AppDebugKey.feedRow('The Dart Blog')` →
-  `Key('feed:The Dart Blog')`. The identifier keeps the widget unambiguous even
-  when the same text appears on multiple screens. Assign it at the list-builder
-  call site.
+- **Identifiers locate things** — screens, list rows, fields, buttons and tabs.
+  Use `byId(...)` from `src/semantics.dart`. Maestro flows use the same
+  identifiers.
+- **Text verifies what the user is told** — snackbars, errors and messages. Use
+  `find.text(...)`. Tap a snackbar's action, such as "Undo", by its text too,
+  because snackbars have no identifiers.
+
+To check that no snackbar is shown at all, use `find.byType(SnackBar)`.
+
+### Defining identifiers
+
+Identifiers live next to the widget that uses them, in a namespace class
+directly above it, named after the widget with an `Id` suffix. The class is
+public even when the widget is private (`FeedsListId` for `_FeedsList`):
+
+```dart
+abstract final class FeedsScreenId {
+  static const screen = 'FeedsScreen:screen';
+  static const addFeedButton = 'FeedsScreen:addFeedButton';
+}
+
+abstract final class FeedsListId {
+  static String feedRow(String title) => 'FeedsList:feedRow:$title';
+}
+```
+
+- Every value starts with the widget's name, followed by `:` and the member's
+  name. List items end with their display text.
+- Assign it with `Semantics(identifier: FeedsScreenId.addFeedButton, ...)`. When
+  a test reads the widget's state and the state is on a different semantics
+  node, wrap it in `MergeSemantics` too.
+- Add an identifier only when a test or a Maestro flow uses it.
 
 ## Writing assertions
 
-### Actions auto-settle
+### Settle after actions
 
-`patrolWidgetTest` actions (`tap`, `enterText`, scroll) call `pumpAndSettle`
-themselves, so you usually don't need to wait after them — assert directly:
+`tester.tapAndSettle(...)` and `tester.enterTextAndSettle(...)` call
+`pumpAndSettle` after the action, so assert directly:
 
 ```dart
-await t(AppDebugKey.feedsNavDestination).tap();
-expect(t(AppDebugKey.feedsScreen), findsOneWidget);
+await tester.tapAndSettle(byId(ScaffoldWithNavBarId.feedsNavDestination));
+expect(byId(FeedsScreenId.screen), findsOneWidget);
 ```
 
-For content that lands a frame later (async fetches after navigation), use
-`await t(key).waitUntilVisible()` instead of `expect`.
+After anything else that changes the screen, such as `tester.fling` or an app
+lifecycle event, call `await tester.pumpAndSettle()` yourself.
 
-### Tap list items by parameterized key
+### Tap list items by identifier
 
-The parameterized key ties the locator to a specific widget _and_ title, so the
-tap doubles as a presence assertion — it fails if no such widget exists:
+The identifier ties the locator to a specific widget _and_ title, so the tap
+doubles as a presence assertion — it fails if no such widget exists:
 
 ```dart
 // Good — unambiguous, asserts the row exists
-await t(AppDebugKey.feedRow('Anthropic Engineering Blog')).tap();
+await tester.tapAndSettle(byId(FeedsListId.feedRow('BBC News')));
 // Avoid — a text finder matches any widget on any screen with that string
-await t('Anthropic Engineering Blog').tap();
+await tester.tapAndSettle(find.text('BBC News'));
+```
+
+### Read state from the semantics node
+
+A semantics finder returns the `Semantics` wrapper, not the control inside it,
+so don't cast the widget. Read the node with `tester.getSemantics`:
+
+```dart
+expect(
+  tester.getSemantics(byId(ReaderTabViewId.articleTab)),
+  isSemantics(isSelected: true),
+);
+expect(tester.getSemantics(byId(VerifyEmailScreenId.codeField)).value, '000000');
 ```

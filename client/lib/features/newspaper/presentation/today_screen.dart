@@ -15,11 +15,17 @@ import 'package:paperdoll/core/ui/widgets/error_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/heading_text.dart';
 import 'package:paperdoll/core/ui/widgets/loading_indicator.dart';
 import 'package:paperdoll/core/util/date_format.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/newspaper/domain/story.dart';
 import 'package:paperdoll/features/newspaper/presentation/providers/newspaper_providers.dart';
 import 'package:paperdoll/features/newspaper/presentation/widgets/newer_issue_banner.dart';
 import 'package:paperdoll/features/newspaper/presentation/widgets/story_card.dart';
+
+abstract final class TodayScreenId {
+  static const screen = 'TodayScreen:screen';
+  static const newerIssueBanner = 'TodayScreen:newerIssueBanner';
+
+  static String storyCard(String title) => 'TodayScreen:storyCard:$title';
+}
 
 /// Today (Newspaper) home: the latest issue and its stories.
 ///
@@ -65,9 +71,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     void showNewerIssue() =>
         unawaited(_refreshIndicatorKey.currentState?.show());
     return Semantics(
-      identifier: AppDebugKey.todayScreen.value,
+      identifier: TodayScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.todayScreen,
         body: RefreshIndicator(
           key: _refreshIndicatorKey,
           onRefresh: () => ref.refresh(todayNewspaperProvider.future),
@@ -105,6 +110,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 }
 
+abstract final class TodayAppBarId {
+  static const settingsButton = 'TodayAppBar:settingsButton';
+}
+
 class const _TodayAppBar({required final DateTime? publishedAt})
     extends StatelessWidget {
   @override
@@ -114,9 +123,8 @@ class const _TodayAppBar({required final DateTime? publishedAt})
       expandedHeight: 120,
       actions: [
         Semantics(
-          identifier: AppDebugKey.settingsButton.value,
+          identifier: TodayAppBarId.settingsButton,
           child: IconButton(
-            key: AppDebugKey.settingsButton,
             tooltip: 'Settings',
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.pushNamed(routeSettingsName),
@@ -153,9 +161,9 @@ List<Widget> _storySlivers(
   return [
     if (newspaper.newerIssueAvailable)
       SliverToBoxAdapter(
-        child: NewerIssueBanner(
-          key: AppDebugKey.newerIssueBanner,
-          onTap: onShowNewerIssue,
+        child: Semantics(
+          identifier: TodayScreenId.newerIssueBanner,
+          child: NewerIssueBanner(onTap: onShowNewerIssue),
         ),
       ),
     if (stories.isEmpty)
@@ -170,9 +178,8 @@ List<Widget> _storySlivers(
         itemBuilder: (context, index) {
           final story = stories[index];
           return Semantics(
-            identifier: AppDebugKey.storyCard(story.title).value,
+            identifier: TodayScreenId.storyCard(story.title),
             child: StoryCard(
-              key: AppDebugKey.storyCard(story.title),
               story: story,
               onTap: () => _openStory(context, story),
             ),

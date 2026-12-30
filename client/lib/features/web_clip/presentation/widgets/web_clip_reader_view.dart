@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperdoll/core/ui/widgets/archived_banner.dart';
 import 'package:paperdoll/core/ui/widgets/empty_placeholder.dart';
 import 'package:paperdoll/core/util/link_launcher.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/feed_entry_content_webview.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/reader_tab_view.dart';
 import 'package:paperdoll/features/web_clip/domain/web_clip.dart';
@@ -22,9 +21,7 @@ class const WebClipReaderView({required final WebClip clip, super.key})
     return ReaderTabView(
       url: clip.url,
       startOnWeb: !hasContent,
-      banner: (clip.archived ?? false)
-          ? const ArchivedBanner(key: AppDebugKey.webClipReaderArchivedBanner)
-          : null,
+      banner: (clip.archived ?? false) ? const ArchivedBanner() : null,
       article: hasContent
           ? FeedEntryContentWebView(html: content)
           : EmptyPlaceholder(
