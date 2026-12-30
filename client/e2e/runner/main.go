@@ -507,7 +507,7 @@ func buildAndInstall(
 		return cmd.Run()
 	}
 
-	// Where `flutter build` puts the app.
+	// Where the build puts the app.
 	var app string
 	var buildArgs, installCmd []string
 	switch platform {
@@ -516,7 +516,9 @@ func buildAndInstall(
 		buildArgs = []string{"flutter", "build", "apk"}
 		installCmd = []string{"adb", "-s", device, "install", "-r", app}
 	case platformIOS:
-		app = filepath.Join(clientDir, "build", "ios", "iphonesimulator", "Runner.app")
+		// Flutter also copies the app to build/ios/iphonesimulator, but builds of the
+		// other flavors overwrite that copy.
+		app = filepath.Join(clientDir, "build", "ios", "Debug-e2e-iphonesimulator", "Runner.app")
 		buildArgs = []string{"flutter", "build", "ios", "--simulator"}
 		installCmd = []string{"xcrun", "simctl", "install", device, app}
 	}

@@ -57,8 +57,7 @@ Options go before the flow paths:
 
 Use `--reuse-app` when only flows, seeders or runner code changed since the last
 build. The runner doesn't check that the app is up to date, so run without the
-option after changing the app's code, or after building another flavor for the
-iOS simulator, which overwrites the e2e app.
+option after changing the app's code.
 
 A flow can't be run with `maestro test` directly: the runner seeds the DB,
 starts the API server, and passes `E2E_AUTH_TOKEN` to the flow.
