@@ -10,7 +10,7 @@ import (
 	"github.com/fujidaiti/paperdoll/server/feature/feed"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
 	"github.com/fujidaiti/paperdoll/server/feature/user"
-	"github.com/fujidaiti/paperdoll/server/localenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 	"github.com/google/go-cmp/cmp"
 )
 
@@ -66,7 +66,7 @@ func nullString(s string) sql.NullString {
 }
 
 func TestFeed_Subscribe(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	tests := []struct {
 		name, host, path, fixture, feedURL string
@@ -134,10 +134,10 @@ func TestFeed_Subscribe(t *testing.T) {
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-01 13:30:00"))
 
 	for _, tt := range tests {
-		localenv.StubHTTP(tt.host, tt.path, tt.fixture)
+		testenv.StubHTTP(tt.host, tt.path, tt.fixture)
 		t.Run(tt.name, func(t *testing.T) {
 			feedURL := must(url.Parse(tt.feedURL))
-			s := feed.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+			s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 			fd, err := s.Subscribe(t.Context(), uid, *feedURL)
 			if err != nil {
 				t.Fatalf("got %q, want a nil error", err)
@@ -186,11 +186,11 @@ func TestFeed_Subscribe(t *testing.T) {
 // Subscribing to a feed that is new to the server stores its current items as
 // entries, without waiting for the first polling run.
 func TestFeed_Subscribe_StoresEntriesOfNewFeed(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
-	localenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_new_feed.xml")
+	testenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_new_feed.xml")
 
-	s := feed.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 	fd, err := s.Subscribe(t.Context(), uid, *must(url.Parse("http://subscribe.test/rss")))
 	if err != nil {
 		t.Fatalf("got %q, want a nil error", err)
@@ -236,7 +236,7 @@ func TestFeed_Subscribe_StoresEntriesOfNewFeed(t *testing.T) {
 // Subscribing to a feed that already exists on the server stores its new items,
 // without duplicating the items that are already stored.
 func TestFeed_Subscribe_StoresNewEntriesOfExistingFeed(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 	uidAlice, _ := provisionTestAccount(
 		t, "alice@example.com", "alice#password$123", "Pixel9a/Android",
 		mustTimeUTC("2026-07-15 10:00:00"),
@@ -246,14 +246,14 @@ func TestFeed_Subscribe_StoresNewEntriesOfExistingFeed(t *testing.T) {
 		mustTimeUTC("2026-07-15 10:00:00"),
 	)
 	feedURL := must(url.Parse("http://subscribe.test/rss"))
-	s := feed.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 
-	localenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_new_feed.xml")
+	testenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_new_feed.xml")
 	if _, err := s.Subscribe(t.Context(), uidAlice, *feedURL); err != nil {
 		t.Fatalf("got %q, want a nil error for the first subscription", err)
 	}
 
-	localenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_existing_feed.xml")
+	testenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_existing_feed.xml")
 	if _, err := s.Subscribe(t.Context(), uidBob, *feedURL); err != nil {
 		t.Fatalf("got %q, want a nil error for the second subscription", err)
 	}
@@ -270,9 +270,9 @@ func TestFeed_Subscribe_StoresNewEntriesOfExistingFeed(t *testing.T) {
 }
 
 func TestFeed_Unsubscribe(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
-	localenv.StubHTTP("feeds.bbci.co.uk", "/news/rss.xml", "./testdata/feed/bbc_news_rss.xml")
+	testenv.StubHTTP("feeds.bbci.co.uk", "/news/rss.xml", "./testdata/feed/bbc_news_rss.xml")
 	feedURL := must(url.Parse("http://feeds.bbci.co.uk/news/rss.xml"))
 
 	// Two users subscribed to the same feed.
@@ -283,7 +283,7 @@ func TestFeed_Unsubscribe(t *testing.T) {
 		"other-subscriber@example.com", "test#password$1234", "Pixel9a/Android",
 		mustTimeUTC("2026-07-01 13:30:00"))
 
-	s := feed.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 	fd := must(s.Subscribe(t.Context(), uid, *feedURL))
 	must(s.Subscribe(t.Context(), otherUID, *feedURL))
 
@@ -317,7 +317,7 @@ func TestFeed_Unsubscribe(t *testing.T) {
 }
 
 func TestFeed_SearchFeeds(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	tests := []struct {
 		name, host, path, fixture, query string
@@ -354,9 +354,9 @@ func TestFeed_SearchFeeds(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		localenv.StubHTTP(tt.host, tt.path, tt.fixture)
+		testenv.StubHTTP(tt.host, tt.path, tt.fixture)
 		t.Run(tt.name, func(t *testing.T) {
-			s := feed.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+			s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 			got, err := s.SearchFeeds(t.Context(), tt.query)
 			if err != nil {
 				t.Fatalf("got %v, want a nil error", err)

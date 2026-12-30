@@ -12,7 +12,6 @@ require (
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/mmcdole/gofeed v1.7.0
 	github.com/moby/moby/api v1.57.1
-	github.com/moby/moby/client v0.6.2
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/resend/resend-go/v4 v4.20.1
 	github.com/testcontainers/testcontainers-go v0.45.0
@@ -59,6 +58,7 @@ require (
 	github.com/mmcdole/goxpp/v2 v2.0.0 // indirect
 	github.com/moby/docker-image-spec v1.3.1 // indirect
 	github.com/moby/go-archive v0.3.3 // indirect
+	github.com/moby/moby/client v0.6.2 // indirect
 	github.com/moby/patternmatcher v0.6.1 // indirect
 	github.com/moby/sys/sequential v0.7.0 // indirect
 	github.com/moby/sys/user v0.4.1 // indirect

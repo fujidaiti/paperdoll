@@ -13,7 +13,7 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/feature/user"
 	"github.com/fujidaiti/paperdoll/server/infra"
-	"github.com/fujidaiti/paperdoll/server/localenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 	"github.com/google/go-cmp/cmp"
 )
 
@@ -42,7 +42,7 @@ type signUpTicketRecord struct {
 }
 
 func TestAuth_SignUp_Success(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	test := []struct {
 		name     string
@@ -88,7 +88,7 @@ func TestAuth_SignUp_Success(t *testing.T) {
 				t.Context(),
 				must(user.ParseEmail(tt.email)),
 				must(user.ValidatePassword(tt.password)),
-				localenv.DB(),
+				testenv.DB(),
 				tt.signUpAt,
 				func() (user.VerificationCode, error) {
 					return user.VerificationCode(tt.code), nil
@@ -155,7 +155,7 @@ func TestAuth_SignUp_Success(t *testing.T) {
 }
 
 func TestAuth_SignUp_EmailUniqueness(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	var (
 		aliceAddr = "alice@example.com"
@@ -199,7 +199,7 @@ func TestAuth_SignUp_EmailUniqueness(t *testing.T) {
 				t.Context(),
 				must(user.ParseEmail(tt.email)),
 				tt.password,
-				localenv.DB(),
+				testenv.DB(),
 				tt.signUpAt,
 				user.NewVerificationCode,
 				noOpEmailSender,
@@ -225,7 +225,7 @@ func TestAuth_SignUp_EmailUniqueness(t *testing.T) {
 }
 
 func TestAuth_ResendSignUpVerificationEmail_Success(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	var (
 		email    = "alice@example.com"
@@ -235,7 +235,7 @@ func TestAuth_ResendSignUpVerificationEmail_Success(t *testing.T) {
 		t.Context(),
 		must(user.ParseEmail(email)),
 		must(user.ValidatePassword(password)),
-		localenv.DB(), mustTimeUTC("2026-09-07 13:00:00"),
+		testenv.DB(), mustTimeUTC("2026-09-07 13:00:00"),
 		user.NewVerificationCode,
 		noOpEmailSender,
 	))
@@ -246,7 +246,7 @@ func TestAuth_ResendSignUpVerificationEmail_Success(t *testing.T) {
 		resendAt      = mustTimeUTC("2026-09-07 13:01:00")
 	)
 	gotTkt, gotErr := user.ResendSignUpVerificationEmail(
-		t.Context(), signUpTkt.Encode(), localenv.DB(), resendAt,
+		t.Context(), signUpTkt.Encode(), testenv.DB(), resendAt,
 		func() (user.VerificationCode, error) { return code, nil },
 		emailSenderFunc(func(d infra.EmailDraft) error {
 			gotEmailDraft = d
@@ -318,17 +318,17 @@ func TestAuth_ResendSignUpVerificationEmail_TicketExpiry(t *testing.T) {
 	for _, tt := range test {
 		t.Run(tt.name, func(t *testing.T) {
 			// Clean up the DB after each case to avoid the per-address throttling.
-			t.Cleanup(localenv.TearDown)
+			t.Cleanup(testenv.TearDown)
 
 			tkt := must(user.SignUp(
 				t.Context(),
 				must(user.ParseEmail("alice@example.com")),
 				must(user.ValidatePassword("Test$Password#1234")),
-				localenv.DB(), signUpAt, user.NewVerificationCode,
+				testenv.DB(), signUpAt, user.NewVerificationCode,
 				noOpEmailSender,
 			))
 			_, gotErr := user.ResendSignUpVerificationEmail(
-				t.Context(), tkt.Encode(), localenv.DB(),
+				t.Context(), tkt.Encode(), testenv.DB(),
 				tt.resendAt, user.NewVerificationCode,
 				noOpEmailSender,
 			)
@@ -418,7 +418,7 @@ func TestAuth_PerAddressThrottlingForSignupAttempts(t *testing.T) {
 
 	for _, tt := range test {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Cleanup(localenv.TearDown)
+			t.Cleanup(testenv.TearDown)
 			var lastTkt user.Token
 			for i, op := range tt.operations {
 				tag := fmt.Sprintf("attempt %d (%s)", i+1, op.name)
@@ -437,13 +437,13 @@ func TestAuth_PerAddressThrottlingForSignupAttempts(t *testing.T) {
 						t.Context(),
 						must(user.ParseEmail("alice@example.com")),
 						must(user.ValidatePassword("Test$Password#1234")),
-						localenv.DB(), mustTimeUTC(op.attemptAt),
+						testenv.DB(), mustTimeUTC(op.attemptAt),
 						user.NewVerificationCode, captureEmailSend,
 					)
 				case "resend":
 					gotTkt, gotErr = user.ResendSignUpVerificationEmail(
 						t.Context(), lastTkt.Encode(),
-						localenv.DB(), mustTimeUTC(op.attemptAt),
+						testenv.DB(), mustTimeUTC(op.attemptAt),
 						user.NewVerificationCode, captureEmailSend,
 					)
 				default:
@@ -468,7 +468,7 @@ func TestAuth_PerAddressThrottlingForSignupAttempts(t *testing.T) {
 }
 
 func TestAuth_SignIn_Success(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	type User struct {
 		email, password, signUpDevice string
@@ -530,7 +530,7 @@ func TestAuth_SignIn_Success(t *testing.T) {
 		},
 	}
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	// Seed users
 	for _, u := range users {
 		provisionTestAccount(t, u.email, u.password, u.signUpDevice, u.signUpAt)
@@ -589,7 +589,7 @@ func TestAuth_SignIn_Success(t *testing.T) {
 }
 
 func TestAuth_SignIn_Failure(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	alice := struct {
 		email, password, signUpDevice string
@@ -630,7 +630,7 @@ func TestAuth_SignIn_Failure(t *testing.T) {
 	}
 
 	// Seed user
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	provisionTestAccount(t, alice.email, alice.password, alice.signUpDevice, alice.signUpAt)
 
 	for _, tt := range test {
@@ -657,9 +657,9 @@ func TestAuth_SignIn_Failure(t *testing.T) {
 }
 
 func TestAuth_SignOut(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	// Sign up
 	addr, pswd := "alice@example.com", "alice#password$123"
 	_, token1 := provisionTestAccount(t, addr, pswd, "Pixel9a", mustTimeUTC("2026-07-01 13:30:00"))
@@ -723,9 +723,9 @@ func TestAuth_SignOut(t *testing.T) {
 }
 
 func TestAuth_VerifyAuthToken(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	aEmail, aPswd := "alice@example.com", "alice#password$123"
 	bEmail, bPswd := "bob@example.com", "bob#password$789"
 	// Alice signs up
@@ -803,7 +803,7 @@ func TestAuth_VerifyAuthToken(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_Success(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	test := []struct {
 		name, email, password, code, device string
@@ -829,7 +829,7 @@ func TestAuth_VerifySignUpEmailAddress_Success(t *testing.T) {
 		},
 	}
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	var gotTokens []user.Token
 	for i, tt := range test {
 		t.Run(tt.name, func(t *testing.T) {
@@ -837,7 +837,7 @@ func TestAuth_VerifySignUpEmailAddress_Success(t *testing.T) {
 				t.Context(),
 				must(user.ParseEmail(tt.email)),
 				must(user.ValidatePassword(tt.password)),
-				localenv.DB(),
+				testenv.DB(),
 				tt.signUpAt,
 				func() (user.VerificationCode, error) { return user.VerificationCode(tt.code), nil },
 				noOpEmailSender,
@@ -901,7 +901,7 @@ func TestAuth_VerifySignUpEmailAddress_Success(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_Failure(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	alice := struct {
 		email, password, code, device string
@@ -915,7 +915,7 @@ func TestAuth_VerifySignUpEmailAddress_Failure(t *testing.T) {
 		t.Context(),
 		must(user.ParseEmail(alice.email)),
 		must(user.ValidatePassword(alice.password)),
-		localenv.DB(),
+		testenv.DB(),
 		alice.signUpAt,
 		func() (user.VerificationCode, error) { return user.VerificationCode(alice.code), nil },
 		noOpEmailSender,
@@ -973,7 +973,7 @@ func TestAuth_VerifySignUpEmailAddress_Failure(t *testing.T) {
 		},
 	}
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	for _, tt := range test {
 		fmt.Printf("ticket: %s", tt.ticket)
 		t.Run(tt.name, func(t *testing.T) {
@@ -1003,7 +1003,7 @@ func TestAuth_VerifySignUpEmailAddress_Failure(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_DuplicateVerifications(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	const (
 		email  = "alice@example.com"
@@ -1014,13 +1014,13 @@ func TestAuth_VerifySignUpEmailAddress_DuplicateVerifications(t *testing.T) {
 		t.Context(),
 		must(user.ParseEmail(email)),
 		must(user.ValidatePassword("Test#Password$1234")),
-		localenv.DB(), mustTimeUTC("2026-09-03 11:50:00"),
+		testenv.DB(), mustTimeUTC("2026-09-03 11:50:00"),
 		func() (user.VerificationCode, error) { return user.VerificationCode(code), nil },
 		noOpEmailSender,
 	)).Encode()
 
 	s := user.Service{
-		DB:  localenv.DB(),
+		DB:  testenv.DB(),
 		Now: func() time.Time { return mustTimeUTC("2026-09-03 11:52:00") },
 	}
 	_ = must(s.VerifySignUpEmailAddress(t.Context(), ticket, code, device))
@@ -1046,7 +1046,7 @@ func TestAuth_VerifySignUpEmailAddress_DuplicateVerifications(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_TicketExpiry(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	// SignUp gives each ticket a 10-minute lifetime.
 	signUpAt := mustTimeUTC("2026-07-01 09:20:00")
@@ -1081,13 +1081,13 @@ func TestAuth_VerifySignUpEmailAddress_TicketExpiry(t *testing.T) {
 		},
 	}
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	for _, tt := range test {
 		ticket := must(user.SignUp(
 			t.Context(),
 			must(user.ParseEmail(tt.email)),
 			must(user.ValidatePassword("test#password$123")),
-			localenv.DB(), signUpAt,
+			testenv.DB(), signUpAt,
 			func() (user.VerificationCode, error) { return user.VerificationCode("123456"), nil },
 			noOpEmailSender,
 		))
@@ -1120,7 +1120,7 @@ func TestAuth_VerifySignUpEmailAddress_TicketExpiry(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_EmailAlreadyRegistered(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	const (
 		email          = "alice@example.com"
@@ -1137,7 +1137,7 @@ func TestAuth_VerifySignUpEmailAddress_EmailAlreadyRegistered(t *testing.T) {
 		t.Context(),
 		must(user.ParseEmail(email)),
 		must(user.ValidatePassword(pendingPassword)),
-		localenv.DB(),
+		testenv.DB(),
 		mustTimeUTC("2026-07-01 09:20:00"),
 		func() (user.VerificationCode, error) { return user.VerificationCode(pendingCode), nil },
 		noOpEmailSender,
@@ -1153,7 +1153,7 @@ func TestAuth_VerifySignUpEmailAddress_EmailAlreadyRegistered(t *testing.T) {
 	`, []any{email}, &existingUser.ID, &existingUser.Email, &existingUser.PasswordHash)
 
 	s := user.Service{
-		DB:  localenv.DB(),
+		DB:  testenv.DB(),
 		Now: func() time.Time { return mustTimeUTC("2026-07-01 09:15:00") },
 	}
 	gotToken, gotErr := s.VerifySignUpEmailAddress(
@@ -1189,14 +1189,14 @@ func TestAuth_VerifySignUpEmailAddress_EmailAlreadyRegistered(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_FailCountCap(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
 	code := "123456"
 	ticket := must(user.SignUp(
 		t.Context(),
 		must(user.ParseEmail("alice@example.com")),
 		must(user.ValidatePassword("alice#password$123")),
-		localenv.DB(), mustTimeUTC("2026-07-01 09:20:00"),
+		testenv.DB(), mustTimeUTC("2026-07-01 09:20:00"),
 		func() (user.VerificationCode, error) { return user.VerificationCode(code), nil },
 		noOpEmailSender,
 	))
@@ -1221,7 +1221,7 @@ func TestAuth_VerifySignUpEmailAddress_FailCountCap(t *testing.T) {
 		{code, user.ErrTokenExpired, mustTimeUTC("2026-07-01 09:22:00")},
 	}
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	for i, tt := range test {
 		attempt := i + 1
 		s.Now = func() time.Time { return tt.verifyAt }

@@ -7,7 +7,6 @@ import (
 	"os"
 	"time"
 
-	"github.com/fujidaiti/paperdoll/server/cfg"
 	"github.com/fujidaiti/paperdoll/server/feature/feed"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -32,10 +31,6 @@ func main() {
 // poll fetches feeds and content immediately.
 func poll() {
 	ctx := context.Background()
-	config, err := cfg.Read()
-	if err != nil {
-		panic(err)
-	}
 	db, err := setUpDB()
 	if err != nil {
 		panic(err)
@@ -46,7 +41,7 @@ func poll() {
 		}
 	}()
 
-	jobs, err := feed.CollectJobs(ctx, db, scraper.NewService(config.HTTPProxy), time.Now())
+	jobs, err := feed.CollectJobs(ctx, db, scraper.NewService(nil), time.Now())
 	if err != nil {
 		panic(err)
 	}

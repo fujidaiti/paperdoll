@@ -11,7 +11,7 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/feature/feed"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
-	"github.com/fujidaiti/paperdoll/server/localenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 )
 
 // seedFeedSuit_BbcNews subscribes the test account to BBC News through the
@@ -27,7 +27,7 @@ import (
 func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, uid int) error {
 	stubHTTP("feeds.bbci.co.uk", "/news/rss.xml", "testdata/bbc_news_rss.xml")
 
-	svc := feed.NewService(db, scraper.NewService(localenv.Endpoints().StubURL))
+	svc := feed.NewService(db, scraper.NewService(testenv.Endpoints().StubURL))
 	if _, err := svc.Subscribe(ctx, uid, *must(url.Parse("http://feeds.bbci.co.uk/news/rss.xml"))); err != nil {
 		return err
 	}

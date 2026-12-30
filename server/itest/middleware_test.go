@@ -10,13 +10,13 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/api"
 	"github.com/fujidaiti/paperdoll/server/feature/user"
-	"github.com/fujidaiti/paperdoll/server/localenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 )
 
 func TestAuthMiddleware_Success(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	s.Now = func() time.Time { return mustTimeUTC("2026-07-01 09:00:00") }
 	aliceID, token := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a",
@@ -48,9 +48,9 @@ func TestAuthMiddleware_Success(t *testing.T) {
 }
 
 func TestAuthMiddleware_Failure(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 
-	s := user.Service{DB: localenv.DB()}
+	s := user.Service{DB: testenv.DB()}
 	_, token := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a",
 		mustTimeUTC("2026-07-01 09:00:00"),

@@ -12,7 +12,7 @@ import (
 	"github.com/fujidaiti/paperdoll/server/feature/readinglist"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
 	"github.com/fujidaiti/paperdoll/server/feature/user"
-	"github.com/fujidaiti/paperdoll/server/localenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 	"github.com/google/go-cmp/cmp"
 )
 
@@ -34,12 +34,12 @@ func seedFeedEntry(t *testing.T, seed, title, description string) int {
 // SaveFeedEntry copies the entry's metadata into a new reading list item owned
 // by the calling user.
 func TestReadingList_SaveFeedEntry(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uid := provisionDefaultTestAccount(t, now)
 	entryID := seedFeedEntry(t, "save-me", "Save Me", "An entry worth saving.")
 
-	s := readinglist.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 	item, err := s.SaveFeedEntry(t.Context(), uid, entryID)
 	if err != nil {
 		t.Fatalf("SaveFeedEntry returned an unexpected error: %v", err)
@@ -158,14 +158,14 @@ func TestReadingList_SaveWebClip(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Cleanup(localenv.TearDown)
+			t.Cleanup(testenv.TearDown)
 			now := mustTimeUTC("2026-07-15 10:00:00")
 			uid := provisionDefaultTestAccount(t, now)
 
 			clipURL := must(url.Parse("http://clip.test" + tt.path))
-			localenv.StubHTTP(clipURL.Host, clipURL.Path, tt.fixture)
+			testenv.StubHTTP(clipURL.Host, clipURL.Path, tt.fixture)
 
-			s := readinglist.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+			s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 			item, err := s.SaveWebClip(t.Context(), uid, *clipURL, "Placeholder Title")
 			if err != nil {
 				t.Fatalf("SaveWebClip returned an unexpected error: %v", err)
@@ -230,7 +230,7 @@ func TestReadingList_SaveWebClip(t *testing.T) {
 			// TODO(#157): make this better
 			// The asynchronous part. Waiting here is not optional: the background
 			// fetch runs on context.Background(), so returning before it finishes
-			// would let it write to the DB while localenv.TearDown is restoring the
+			// would let it write to the DB while testenv.TearDown is restoring the
 			// snapshot.
 			var status string
 			deadline := time.Now().Add(15 * time.Second)
@@ -284,7 +284,7 @@ func TestReadingList_SaveWebClip(t *testing.T) {
 }
 
 func TestReadingList_SaveWebClipByID(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uid := provisionDefaultTestAccount(t, now)
 	// Insert the clip directly: nothing in the domain creates a bare clip
@@ -293,7 +293,7 @@ func TestReadingList_SaveWebClipByID(t *testing.T) {
 		INSERT INTO web_clips (url, title, description) VALUES ($1, $2, $3) RETURNING id
 	`, "http://clip.test/existing", "Existing Clip", "An existing clip.")
 
-	s := readinglist.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 	item, err := s.SaveWebClipByID(t.Context(), uid, clipID)
 	if err != nil {
 		t.Fatalf("SaveWebClipByID returned an unexpected error: %v", err)
@@ -366,14 +366,14 @@ func TestReadingList_SaveWebClipByID(t *testing.T) {
 // web_clips.title is nullable but reading_list_items.title is NOT NULL, so a
 // clip that has no title yet is saved with an empty title rather than failing.
 func TestReadingList_SaveWebClipByID_UntitledClip(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uid := provisionDefaultTestAccount(t, now)
 	clipID := scanValOrFatal[int](t, `
 		INSERT INTO web_clips (url) VALUES ($1) RETURNING id
 	`, "http://clip.test/untitled")
 
-	s := readinglist.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 	item, err := s.SaveWebClipByID(t.Context(), uid, clipID)
 	if err != nil {
 		t.Fatalf("SaveWebClipByID returned an unexpected error: %v", err)
@@ -391,7 +391,7 @@ func TestReadingList_SaveWebClipByID_UntitledClip(t *testing.T) {
 // DeleteItem only removes items owned by the calling user, and reports whether
 // anything was removed instead of failing on an unknown id.
 func TestReadingList_DeleteRequiresOwnership(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uidAlice, _ := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)
@@ -399,7 +399,7 @@ func TestReadingList_DeleteRequiresOwnership(t *testing.T) {
 		"bob@example.com", "bob#password$123", "Pixel9a", now)
 	entryID := seedFeedEntry(t, "delete-me", "Delete Me", "An entry worth deleting.")
 
-	s := readinglist.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 	item := must(s.SaveFeedEntry(t.Context(), uidAlice, entryID))
 
 	deleted, err := s.DeleteItem(t.Context(), uidBob, item.ID)
@@ -437,7 +437,7 @@ func TestReadingList_DeleteRequiresOwnership(t *testing.T) {
 // ArchiveItem and UnarchiveItem only affect items owned by the calling user,
 // and report ErrItemNotFound otherwise.
 func TestReadingList_ArchiveAndUnarchiveRequireOwnership(t *testing.T) {
-	t.Cleanup(localenv.TearDown)
+	t.Cleanup(testenv.TearDown)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uidAlice, _ := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)
@@ -445,7 +445,7 @@ func TestReadingList_ArchiveAndUnarchiveRequireOwnership(t *testing.T) {
 		"bob@example.com", "bob#password$123", "Pixel9a", now)
 	entryID := seedFeedEntry(t, "archive-me", "Archive Me", "An entry worth archiving.")
 
-	s := readinglist.NewService(localenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
 	item := must(s.SaveFeedEntry(t.Context(), uidAlice, entryID))
 	isArchived := func() bool {
 		return scanValOrFatal[bool](t, `SELECT archived FROM reading_list_items WHERE id = $1`, item.ID)

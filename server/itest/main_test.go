@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fujidaiti/paperdoll/server/localenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 )
 
 // The URL of the stub HTTP server, which the code under test uses as its
@@ -22,10 +22,10 @@ func TestMain(m *testing.M) {
 		ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
 		defer cancel()
 
-		err := localenv.SetUp(ctx, localenv.LaunchOption{})
+		err := testenv.SetUp(ctx, testenv.LaunchOption{})
 		defer func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
-			if err := localenv.ShutDown(ctx); err != nil {
+			if err := testenv.ShutDown(ctx); err != nil {
 				log.Println(err)
 			}
 			cancel()
@@ -34,11 +34,7 @@ func TestMain(m *testing.M) {
 			log.Println(err)
 			return 1
 		}
-		if err := localenv.Snapshot(ctx); err != nil {
-			log.Println(err)
-			return 1
-		}
-		stubServerAddr = localenv.Endpoints().StubURL
+		stubServerAddr = testenv.Endpoints().StubURL
 
 		return m.Run()
 	}()

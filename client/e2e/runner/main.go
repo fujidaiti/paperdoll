@@ -26,13 +26,13 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/api"
 	"github.com/fujidaiti/paperdoll/server/infra"
-	"github.com/fujidaiti/paperdoll/server/localenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 	"github.com/gobwas/glob"
 	"go.yaml.in/yaml/v3"
 )
 
 // The E2E runner. It owns the test environment (a test DB, a mail server and
-// a stub HTTP server, see [localenv]), builds and installs the app, and runs
+// a stub HTTP server, see [testenv]), builds and installs the app, and runs
 // each Maestro flow in its own session:
 //
 //  1. creates the test account, seeds the DB with the flow's seeder, and
@@ -161,20 +161,17 @@ func run(args []string) error {
 	defer func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 		defer cancel()
-		if err := localenv.ShutDown(ctx); err != nil {
+		if err := testenv.ShutDown(ctx); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 		}
 	}()
-	err = localenv.SetUp(ctx, localenv.LaunchOption{
+	err = testenv.SetUp(ctx, testenv.LaunchOption{
 		DBPort:   *dbPort,
 		SMTPPort: *smtpPort,
 		MailPort: *mailPort,
 		StubPort: *stubPort,
 	})
 	if err != nil {
-		return err
-	}
-	if err := localenv.Snapshot(ctx); err != nil {
 		return err
 	}
 
@@ -581,18 +578,18 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	}
 	defer func() { _ = apiLog.Close() }()
 
-	defer localenv.TearDown()
-	uid, token, err := provisionTestAccount(ctx, localenv.DB())
+	defer testenv.TearDown()
+	uid, token, err := provisionTestAccount(ctx, testenv.DB())
 	if err != nil {
 		return fmt.Errorf("failed to create the test account: %w", err)
 	}
-	if err := seeders[f.seeder](ctx, localenv.DB(), uid); err != nil {
+	if err := seeders[f.seeder](ctx, testenv.DB(), uid); err != nil {
 		return fmt.Errorf("failed to seed the DB with %s: %w", f.seeder, err)
 	}
 
-	env := localenv.Endpoints()
+	env := testenv.Endpoints()
 	srv := api.NewServer(
-		localenv.DB(),
+		testenv.DB(),
 		env.StubURL,
 		&infra.DebugSMTPClient{
 			From: "e2e-runner@paperdoll.test",
