@@ -24,11 +24,8 @@ void main() {
       await pumpApp(tester, serverStubbingSignUp(status: 202));
       await startSignUp(tester);
       expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
-      // The address shares its label with the text around it.
-      expect(
-        find.bySemanticsLabel(RegExp(RegExp.escape(_email))),
-        findsOneWidget,
-      );
+      // Not by label: the address shares its label with the text around it.
+      expect(find.text(_email), findsOneWidget);
     });
 
     testWidgets('Sign up with an invalid address keeps the form open', (

@@ -176,12 +176,14 @@ Tests find widgets through semantics, not widget keys, types or icons:
 - **Labels verify what the user is told** — snackbars, errors and messages. Use
   `find.bySemanticsLabel(...)`.
 
-There are two exceptions:
+There are three exceptions:
 
 - Tap a snackbar's action, such as "Undo", by its label. Snackbars have no
   identifiers.
 - Check that no snackbar is shown at all with `find.byType(SnackBar)`, because
   there is no label to look for.
+- Check a text with `find.text(...)` when Flutter merges it with its neighbours
+  into one label, because an exact label match then finds nothing.
 
 ### Defining identifiers
 
