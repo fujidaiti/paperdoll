@@ -5,28 +5,39 @@ properties:
   state: signedIn
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
-- tapOn: { id: feedsNavDestination }
-- assertVisible: { id: feedsScreen }
-- tapOn: { id: "feed:BBC News" }
-- assertVisible: { id: feedDetailScreen }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "ScaffoldWithNavBar:feedsNavDestination" }
+- assertVisible: { id: "FeedsScreen:screen" }
+- tapOn: { id: "FeedsList:feedRow:BBC News" }
+- assertVisible: { id: "FeedDetailScreen:screen" }
 - scrollUntilVisible:
     element:
-      { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
+      {
+        id:
+          "FeedDetailBody:entryRow:US signs landmark nuclear deal with Saudi
+          Arabia",
+      }
     centerElement: true
-- tapOn: { id: "feedEntry:US signs landmark nuclear deal with Saudi Arabia" }
-- assertVisible: { id: feedEntryReaderScreen }
-- tapOn: { id: feedEntryReaderBookmarkButton }
+- tapOn:
+    {
+      id:
+        "FeedDetailBody:entryRow:US signs landmark nuclear deal with Saudi
+        Arabia",
+    }
+- assertVisible: { id: "FeedEntryReaderScreen:screen" }
+- tapOn: { id: "FeedEntryReadingListActions:bookmarkButton" }
 # The button is disabled until the save request finishes.
 - extendedWaitUntil:
-    visible: { id: feedEntryReaderBookmarkButton, enabled: true }
+    visible: { id: "FeedEntryReadingListActions:bookmarkButton", enabled: true }
     timeout: 20000
 # The reader covers the nav bar (it's pushed on the root navigator), so leave
 # it first.
 - tapOn: Back
-- tapOn: { id: readingListNavDestination }
-- assertVisible: { id: readingListScreen }
+- tapOn: { id: "ScaffoldWithNavBar:readingListNavDestination" }
+- assertVisible: { id: "ReadingListScreen:screen" }
 # Refresh the list and check that the entry is in it.
-- swipe: { from: { id: readingListScreen }, direction: DOWN }
+- swipe: { from: { id: "ReadingListScreen:screen" }, direction: DOWN }
 - assertVisible:
-    { id: "readingList:US signs landmark nuclear deal with Saudi Arabia" }
+    {
+      id: "ReadingListRow:row:US signs landmark nuclear deal with Saudi Arabia",
+    }

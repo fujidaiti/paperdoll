@@ -5,26 +5,26 @@ properties:
   state: fresh
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: signInScreen }, timeout: 20000 }
-- tapOn: { id: signInGoToSignUpButton }
-- tapOn: { id: signUpEmailField }
+- extendedWaitUntil: { visible: { id: "SignInScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "SignInScreen:goToSignUpButton" }
+- tapOn: { id: "SignUpScreen:emailField" }
 - inputText: newuser@example.com
-- tapOn: { id: signUpPasswordField }
+- tapOn: { id: "SignUpScreen:passwordField" }
 - inputText: New-User-Account-Password
-- tapOn: { id: signUpSubmitButton }
-- assertVisible: { id: verifyEmailScreen }
-- tapOn: { id: verifyEmailResendButton }
+- tapOn: { id: "SignUpScreen:submitButton" }
+- assertVisible: { id: "VerifyEmailScreen:screen" }
+- tapOn: { id: "VerifyEmailScreen:resendButton" }
 # The button is disabled until the resend request finishes, and the app clears
 # the code field then. Wait for it so that the code typed below is kept.
 - extendedWaitUntil:
-    visible: { id: verifyEmailResendButton, enabled: true }
+    visible: { id: "VerifyEmailScreen:resendButton", enabled: true }
     timeout: 20000
 - runScript:
     file: scripts/read_mail_otp.js
     env:
       ADDRESS: newuser@example.com
       NTH: 2
-- tapOn: { id: verifyEmailCodeField }
+- tapOn: { id: "VerifyEmailScreen:codeField" }
 - inputText: ${output.code}
-- tapOn: { id: verifyEmailSubmitButton }
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
+- tapOn: { id: "VerifyEmailScreen:submitButton" }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }

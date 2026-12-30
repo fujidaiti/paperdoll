@@ -14,10 +14,14 @@ import 'package:paperdoll/core/ui/widgets/app_divider.dart';
 import 'package:paperdoll/core/ui/widgets/async_value_view.dart';
 import 'package:paperdoll/core/ui/widgets/empty_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/scrollable_fill.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/reading_list/domain/reading_list_item.dart';
 import 'package:paperdoll/features/reading_list/presentation/providers/reading_list_providers.dart';
 import 'package:paperdoll/features/reading_list/presentation/widgets/reading_list_row.dart';
+
+abstract final class ReadingListScreenId {
+  static const screen = 'ReadingListScreen:screen';
+  static const archivedButton = 'ReadingListScreen:archivedButton';
+}
 
 /// Reading list home: the saved, unarchived articles, newest first.
 class const ReadingListScreen({super.key}) extends ConsumerWidget {
@@ -25,29 +29,23 @@ class const ReadingListScreen({super.key}) extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final itemsAsync = ref.watch(readingListProvider);
     return Semantics(
-      identifier: AppDebugKey.readingListScreen.value,
+      identifier: ReadingListScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.readingListScreen,
         appBar: AppBar(
           actions: [
             Semantics(
-              identifier: AppDebugKey.archivedButton.value,
+              identifier: ReadingListScreenId.archivedButton,
               child: IconButton(
-                key: AppDebugKey.archivedButton,
                 tooltip: 'Archived',
                 icon: const Icon(Icons.archive_outlined),
                 onPressed: () =>
                     context.pushNamed(routeArchivedReadingListName),
               ),
             ),
-            Semantics(
-              identifier: AppDebugKey.settingsButton.value,
-              child: IconButton(
-                key: AppDebugKey.settingsButton,
-                tooltip: 'Settings',
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: () => context.pushNamed(routeSettingsName),
-              ),
+            IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.pushNamed(routeSettingsName),
             ),
           ],
         ),
@@ -132,7 +130,6 @@ class _ReadingListState extends ConsumerState<_ReadingList> {
     // Optimistically update UI first
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        key: AppDebugKey.archiveSuccessSnackBar,
         persist: false,
         content: Text(
           'Archived "${item.title}"',

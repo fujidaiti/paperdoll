@@ -26,10 +26,6 @@ Before running, check that:
 - Maestro is installed: `maestro --version`. The runner is tested with Maestro
   **2.13.0**. It relies on `maestro test --no-reinstall-driver`, which is listed
   only in `maestro test --help`, so check that option after upgrading.
-- Nothing else is bound to these host ports: 1026 (mail server, SMTP), 8026
-  (mail server, HTTP API, read by flow scripts), 8080 (API server) and 8081
-  (stub HTTP server). 1026 and 8026 are one above the ports `docker-compose.yml`
-  uses, so the development mail server can stay up.
 - On Android, Chrome has been opened once on the emulator, so it shows no
   first-run screens (needed by `reading_list/save_from_browser`).
 - On iOS, `reading_list/save_from_browser` taps the app's cell at a fixed point
@@ -38,36 +34,63 @@ Before running, check that:
 
 ## Running
 
-From `client/e2e`:
+To run every flow with a fixed set of ports, run this command from the project
+root:
 
 ```sh
-go run ./runner --device <id>                                # every flow
-go run ./runner --device <id> flows/auth/sign_out.yaml       # one flow
-go run ./runner --device <id> flows/reading_list             # every flow in a directory
-go run ./runner --device <id> 'flows/**/read_*.yaml'         # a glob; ** also matches "/"
+make e2e D=<device-id>
 ```
 
-Options go before the flow paths:
+To choose the ports or other options, call the runner directly from
+`client/e2e`:
 
-| Option          | Default  | Meaning                                                                                                               |
-| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
-| `--device <id>` | Required | Android emulator or iOS simulator to install on and run flows on. The runner detects the platform from it.            |
-| `--profile`     | Off      | Builds the app in profile mode instead of debug mode. Android only, because the iOS simulator runs only debug builds. |
-| `--reuse-app`   | Off      | Skips the build and installs the app that an earlier run built for the same platform and build mode.                  |
+```sh
+go run ./runner --device <id> --api-port 8084 \
+    --db-port 5434 --smtp-port 1027 --mail-port 8027 --stub-port 8083
+```
+
+To run only some of the flows, add their paths after the options:
+
+```sh
+go run ./runner <options> flows/auth/sign_out.yaml       # one flow
+go run ./runner <options> flows/reading_list             # every flow in a directory
+go run ./runner <options> 'flows/**/read_*.yaml'         # a glob; ** also matches "/"
+```
+
+| Option               | Default  | Meaning                                                                                                                                                                               |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--device <id>`      | Required | Android emulator or iOS simulator to install on and run flows on. The runner detects the platform from it.                                                                            |
+| `--api-port <port>`  | Required | Host port of the API server. It is built into the app. Choose a number below 32768, because the OS hands out higher ones to other processes, which could take the port between flows. |
+| `--db-port <port>`   | Required | Host port of Postgres.                                                                                                                                                                |
+| `--smtp-port <port>` | Required | Host port of the mail server's SMTP listener.                                                                                                                                         |
+| `--mail-port <port>` | Required | Host port of the mail server's HTTP API, which flow scripts read.                                                                                                                     |
+| `--stub-port <port>` | Required | Host port of the stub HTTP server.                                                                                                                                                    |
+| `--profile`          | Off      | Builds the app in profile mode instead of debug mode. Android only, because the iOS simulator runs only debug builds.                                                                 |
+| `--reuse-app`        | Off      | Skips the build and installs the app that an earlier run built for the same platform and build mode.                                                                                  |
+
+Any free ports work. To run the suite from two worktrees at the same time, give
+each run its own ports and its own device. Two runs from the same worktree at
+the same time are not supported, because they would overwrite each other's
+build.
 
 Use `--reuse-app` when only flows, seeders or runner code changed since the last
 build. The runner doesn't check that the app is up to date, so run without the
-option after changing the app's code.
+option after changing the app's code or `--api-port`.
 
 A flow can't be run with `maestro test` directly: the runner seeds the DB,
-starts the API server, and passes `E2E_AUTH_TOKEN` to the flow.
+starts the API server, and passes these variables to the flow:
+
+- `E2E_AUTH_TOKEN`: the test account's token, or empty if the flow starts signed
+  out.
+- `MAIL_API`: the URL of the mail server, such as `http://127.0.0.1:8027`.
+- `STUB_PORT`: the port of the stub HTTP server.
 
 On both platforms, the app and the browser reach the API server and the stub
-HTTP server at `localhost`. On Android, the runner forwards ports 8080 and 8081
-of the emulator to the host with `adb reverse`, and removes the forwarding at
-the end. Pages that a flow opens in the browser use
-`http://blog.localhost:8081`, because the Android share screen ignores a URL
-whose host has no dot.
+HTTP server at `localhost`. On Android, the runner forwards the ports given as
+`--api-port` and `--stub-port` from the emulator to the host with `adb reverse`,
+and removes the forwarding at the end. Pages that a flow opens in the browser
+use `http://blog.localhost:${STUB_PORT}`, because the Android share screen
+ignores a URL whose host has no dot.
 
 At the end, the runner prints a summary with one line per flow (pass or fail,
 the `name` in its header, duration, path), and exits non-zero if any flow
@@ -91,8 +114,8 @@ properties:
   state: signedIn # fresh (signed out) or signedIn (the test account)
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
-- tapOn: { id: settingsButton }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "TodayAppBar:settingsButton" }
 ```
 
 The runner checks every selected flow's header before it starts anything, and
@@ -113,12 +136,11 @@ properties:
   runner creates the test account before every seeder runs and passes its user
   ID, so a seeder can add data for it. `state` only decides whether the app
   starts signed in as that account.
-- **Selectors.** Maestro can't see Flutter keys. Wrap each widget a flow targets
-  in `Semantics(identifier: AppDebugKey.<name>.value, ...)`, so widget tests (by
-  key) and flows (by `id:`) use the same name. To match an id together with
-  state, such as `{id: ..., enabled: true}`, wrap it in `MergeSemantics` too.
-  Escape regular expression characters in titles used in ids, such as
-  `readingList:<title>`.
+- **Selectors.** Select widgets by semantics identifier (`id:`). Widget tests
+  use the same identifiers; see "Defining identifiers" in
+  `client/test/README.md`. To match an id together with state, such as
+  `{id: ..., enabled: true}`, wrap the widget in `MergeSemantics` too. Escape
+  regular expression characters in titles used in ids.
 - **Waiting.** Use `extendedWaitUntil` with an explicit `timeout` for slow
   steps, such as the first screen after launch. Check the result of an action
   where it lands (a list after a refresh, a screen, an email), not a snackbar:

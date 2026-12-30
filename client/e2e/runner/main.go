@@ -13,21 +13,20 @@ import (
 	"log"
 	"net"
 	"net/http"
-	"net/netip"
-	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
 
 	"github.com/fujidaiti/paperdoll/server/api"
 	"github.com/fujidaiti/paperdoll/server/infra"
-	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 	"github.com/gobwas/glob"
 	"go.yaml.in/yaml/v3"
 )
@@ -43,54 +42,23 @@ import (
 //  3. stops the API server and clears the DB, the mailbox and the stub rules.
 //
 // Flows never call the runner. They read emails straight from the mail
-// server's HTTP API, which testenv binds to a fixed port (mailServerAPIPort).
+// server's HTTP API, whose URL they get as MAIL_API. Flows that open a page in
+// the browser get the stub HTTP server's port as STUB_PORT.
 //
 // Usage, from client/e2e:
 //
-//	go run ./runner --device <id> [--profile] [--reuse-app] [<flow paths or globs>]
+//	go run ./runner --device <id> --api-port <port> --db-port <port>
+//	    --smtp-port <port> --mail-port <port> --stub-port <port>
+//	    [--profile] [--reuse-app] [<flow paths or globs>]
 //
-// Examples:
-//
-//	# Run every flow on an Android emulator.
-//	go run ./runner --device emulator-5554
-//
-//	# Run one flow, with the app built in profile mode.
-//	go run ./runner --device emulator-5554 --profile flows/auth/sign_out.yaml
-//
-//	# Run one flow with the app that an earlier run built.
-//	go run ./runner --device emulator-5554 --reuse-app flows/auth/sign_out.yaml
-//
-//	# Run every flow in a directory on an iOS simulator.
-//	go run ./runner --device 030FFDCF-5961-4EC8-A8E7-EF8079F635BF flows/reading_list
-//
-//	# Run the flows that match a glob. Quote it so that the shell doesn't expand it.
-//	go run ./runner --device emulator-5554 'flows/**/read_*.yaml'
+// Every port is required, so that runs from different worktrees can use
+// different ones at the same time. See client/e2e/README.md for examples.
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
-
-const (
-	// The API server's port, which is the one api.NewServer listens on.
-	apiServerPort = "8080"
-
-	stubServerHost = "127.0.0.1"
-	// Flows open pages at http://blog.localhost:8081, so this must not change
-	// without updating flows/reading_list/subflows.
-	stubServerPort = "8081"
-
-	mailServerHost     = "127.0.0.1"
-	mailServerSMTPPort = "1026"
-	// Flow scripts read emails from http://localhost:8026, so this must not change
-	// without updating flows/auth/scripts/read_mail_otp.js.
-	mailServerAPIPort = "8026"
-)
-
-// The stub HTTP server's URL on the host. The API server uses it as its
-// outbound HTTP proxy.
-var stubServerAddr = must(url.Parse("http://" + net.JoinHostPort(stubServerHost, stubServerPort)))
 
 // Directories of the runner itself, of client/e2e and of client. They are
 // derived from this source file's path, so the runner finds its files (test
@@ -124,14 +92,41 @@ func run(args []string) error {
 	reuseApp := fset.Bool(
 		"reuse-app",
 		false,
-		"install the app that an earlier run built, without checking that it is up to date",
+		"install the app that an earlier run built with the same --api-port, without checking that it is up to date",
 	)
+	apiPort := fset.Int(
+		"api-port",
+		0,
+		"host port of the API server, which is built into the app; choose one below 32768 (required)",
+	)
+	dbPort := fset.Int("db-port", 0, "host port of Postgres (required)")
+	smtpPort := fset.Int("smtp-port", 0, "host port of the mail server's SMTP listener (required)")
+	mailPort := fset.Int("mail-port", 0, "host port of the mail server's HTTP API (required)")
+	stubPort := fset.Int("stub-port", 0, "host port of the stub HTTP server (required)")
 	if err := fset.Parse(args); err != nil {
 		return err
 	}
 
 	if *device == "" {
 		return errors.New("--device is required")
+	}
+	var portErrs []error
+	for _, p := range []struct {
+		option string
+		port   int
+	}{
+		{"--api-port", *apiPort},
+		{"--db-port", *dbPort},
+		{"--smtp-port", *smtpPort},
+		{"--mail-port", *mailPort},
+		{"--stub-port", *stubPort},
+	} {
+		if p.port == 0 {
+			portErrs = append(portErrs, fmt.Errorf("%s is required", p.option))
+		}
+	}
+	if len(portErrs) > 0 {
+		return errors.Join(portErrs...)
 	}
 
 	flows, err := selectFlows(fset.Args())
@@ -155,8 +150,10 @@ func run(args []string) error {
 	}
 
 	if platform == platformAndroid {
-		defer stopAndroidPortForwarding(*device)
-		if err := startAndroidPortForwarding(ctx, *device); err != nil {
+		// The app and the browser on the device reach these servers on the host.
+		ports := []int{*apiPort, *stubPort}
+		defer stopAndroidPortForwarding(*device, ports)
+		if err := startAndroidPortForwarding(ctx, *device, ports); err != nil {
 			return err
 		}
 	}
@@ -168,17 +165,17 @@ func run(args []string) error {
 			fmt.Fprintln(os.Stderr, err)
 		}
 	}()
-	err = testenv.SetUp(ctx, netip.MustParseAddr(stubServerHost), stubServerPort, testenv.LaunchOption{
-		EnableMailServer:   true,
-		MailServerHost:     netip.MustParseAddr(mailServerHost),
-		MailServerSMTPPort: mailServerSMTPPort,
-		MailServerAPIPort:  mailServerAPIPort,
+	err = testenv.SetUp(ctx, testenv.LaunchOption{
+		DBPort:   *dbPort,
+		SMTPPort: *smtpPort,
+		MailPort: *mailPort,
+		StubPort: *stubPort,
 	})
 	if err != nil {
 		return err
 	}
 
-	if err := buildAndInstall(ctx, platform, *device, mode, *reuseApp); err != nil {
+	if err := buildAndInstall(ctx, platform, *device, mode, *apiPort, *reuseApp); err != nil {
 		return err
 	}
 
@@ -202,6 +199,7 @@ func run(args []string) error {
 		outDir := filepath.Join(resultsDir, f.relPath)
 		err := runFlow(ctx, f, flowOptions{
 			device:          *device,
+			apiPort:         *apiPort,
 			outDir:          outDir,
 			reinstallDriver: i == 0,
 		})
@@ -294,31 +292,28 @@ func detectPlatform(ctx context.Context, device string) (devicePlatform, error) 
 	return "", fmt.Errorf("device %q is not found", device)
 }
 
-// Ports of an Android device that are forwarded to the same ports of the host,
-// so that the app can reaches servers running on the host machiene.
-var forwardedAndroidPorts = []string{apiServerPort, stubServerPort}
-
-func startAndroidPortForwarding(ctx context.Context, device string) error {
-	for _, port := range forwardedAndroidPorts {
-		out, err := exec.CommandContext(
-			ctx, "adb", "-s", device, "reverse", "tcp:"+port, "tcp:"+port,
-		).CombinedOutput()
+// startAndroidPortForwarding forwards the given ports of an Android device to
+// the same ports of the host.
+func startAndroidPortForwarding(ctx context.Context, device string, ports []int) error {
+	for _, port := range ports {
+		addr := "tcp:" + strconv.Itoa(port)
+		out, err := exec.CommandContext(ctx, "adb", "-s", device, "reverse", addr, addr).CombinedOutput()
 		if err != nil {
-			return fmt.Errorf("failed to forward port %s: %w: %s", port, err, out)
+			return fmt.Errorf("failed to forward port %d: %w: %s", port, err, out)
 		}
 	}
 	return nil
 }
 
-func stopAndroidPortForwarding(device string) {
+func stopAndroidPortForwarding(device string, ports []int) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	for _, port := range forwardedAndroidPorts {
+	for _, port := range ports {
 		out, err := exec.CommandContext(
-			ctx, "adb", "-s", device, "reverse", "--remove", "tcp:"+port,
+			ctx, "adb", "-s", device, "reverse", "--remove", "tcp:"+strconv.Itoa(port),
 		).CombinedOutput()
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "failed to stop forwarding port %s: %v: %s\n", port, err, out)
+			fmt.Fprintf(os.Stderr, "failed to stop forwarding port %d: %v: %s\n", port, err, out)
 		}
 	}
 }
@@ -493,10 +488,11 @@ func readFlowHeader(path string) (flowHeader, error) {
 }
 
 // buildAndInstall builds the e2e flavor of the app and installs it on the device.
+// apiPort, the API server's port, is built into the app.
 // If reuseApp is true, it skips the build and installs the app that an earlier
-// run built. It doesn't check that the app matches the current code.
+// run built. It doesn't check that the app matches the current code or apiPort.
 func buildAndInstall(
-	ctx context.Context, platform devicePlatform, device string, mode buildMode, reuseApp bool,
+	ctx context.Context, platform devicePlatform, device string, mode buildMode, apiPort int, reuseApp bool,
 ) error {
 	runCmd := func(name string, args ...string) error {
 		fmt.Printf("$ %s %s\n", name, strings.Join(args, " "))
@@ -527,9 +523,11 @@ func buildAndInstall(
 		if _, err := os.Stat(app); err != nil {
 			return fmt.Errorf("no app to reuse, run without --reuse-app to build it: %w", err)
 		}
-		fmt.Printf("Reusing %s\n", app)
+		fmt.Printf("Reusing %s, which must have been built with --api-port %d\n", app, apiPort)
 	} else {
-		env, err := json.MarshalIndent(map[string]string{"API_BASE_URL": "http://localhost:" + apiServerPort}, "", "  ")
+		env, err := json.MarshalIndent(
+			map[string]string{"API_BASE_URL": "http://localhost:" + strconv.Itoa(apiPort)}, "", "  ",
+		)
 		if err != nil {
 			return err
 		}
@@ -556,6 +554,8 @@ func buildAndInstall(
 
 type flowOptions struct {
 	device string
+	// The host port the API server listens on.
+	apiPort int
 	// Where Maestro's output and the API server's log go.
 	outDir string
 	// Whether Maestro reinstalls its driver on the device. Only the first flow
@@ -587,13 +587,14 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 		return fmt.Errorf("failed to seed the DB with %s: %w", f.seeder, err)
 	}
 
+	env := testenv.Endpoints()
 	srv := api.NewServer(
 		testenv.DB(),
-		stubServerAddr,
+		env.StubURL,
 		&infra.DebugSMTPClient{
 			From: "e2e-runner@paperdoll.test",
-			Host: mailServerHost,
-			Port: mailServerSMTPPort,
+			Host: env.SMTPHost,
+			Port: env.SMTPPort,
 		},
 	)
 	logger := log.New(apiLog, "", log.Ltime|log.Lmicroseconds)
@@ -605,7 +606,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 		handler.ServeHTTP(rec, r)
 		logger.Printf("%s %s -> %d (%s)", r.Method, r.URL, rec.status, time.Since(start).Round(time.Millisecond))
 	})
-	ln, err := net.Listen("tcp", srv.Addr)
+	ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(opt.apiPort)))
 	if err != nil {
 		return fmt.Errorf("failed to start the API server: %w", err)
 	}
@@ -639,6 +640,8 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 		"--no-ansi",
 		"--test-output-dir", filepath.Join(opt.outDir, "maestro"),
 		"-e", "E2E_AUTH_TOKEN=" + authToken,
+		"-e", "MAIL_API=" + env.MailURL,
+		"-e", "STUB_PORT=" + env.StubURL.Port(),
 	}
 	if !opt.reinstallDriver {
 		args = append(args, "--no-reinstall-driver")

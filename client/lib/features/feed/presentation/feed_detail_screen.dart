@@ -17,11 +17,14 @@ import 'package:paperdoll/core/ui/widgets/error_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/gap.dart';
 import 'package:paperdoll/core/ui/widgets/loading_indicator.dart';
 import 'package:paperdoll/core/util/link_launcher.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed/domain/feed.dart';
 import 'package:paperdoll/features/feed/presentation/providers/feed_providers.dart';
 import 'package:paperdoll/features/feed_entry/domain/feed_entry.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/feed_entry_row.dart';
+
+abstract final class FeedDetailScreenId {
+  static const screen = 'FeedDetailScreen:screen';
+}
 
 /// Feed Detail (Timeline): a feed's header and its full stream of entries.
 class const FeedDetailScreen({required final int id, super.key})
@@ -31,9 +34,8 @@ class const FeedDetailScreen({required final int id, super.key})
     final feedAsync = ref.watch(feedDetailControllerProvider(id: id));
     final timelineAsync = ref.watch(feedTimelineProvider(id: id));
     return Semantics(
-      identifier: AppDebugKey.feedDetailScreen.value,
+      identifier: FeedDetailScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.feedDetailScreen,
         body: RefreshIndicator(
           onRefresh: () {
             ref.invalidate(feedDetailControllerProvider(id: id));
@@ -62,6 +64,10 @@ class const FeedDetailScreen({required final int id, super.key})
       ),
     );
   }
+}
+
+abstract final class FeedDetailBodyId {
+  static String entryRow(String title) => 'FeedDetailBody:entryRow:$title';
 }
 
 class const _FeedDetailBody({
@@ -126,9 +132,8 @@ class const _FeedDetailBody({
         itemBuilder: (context, index) {
           final entry = entries[index];
           return Semantics(
-            identifier: AppDebugKey.feedEntryRow(entry.title).value,
+            identifier: FeedDetailBodyId.entryRow(entry.title),
             child: FeedEntryRow(
-              key: AppDebugKey.feedEntryRow(entry.title),
               entry: entry,
               onTap: () => onOpenEntry(entry.id),
             ),
@@ -145,6 +150,12 @@ class const _FeedDetailBody({
         ),
     ];
   }
+}
+
+abstract final class SubscriptionMenuId {
+  static const menuButton = 'SubscriptionMenu:menuButton';
+  static const subscribeMenuItem = 'SubscriptionMenu:subscribeMenuItem';
+  static const unsubscribeMenuItem = 'SubscriptionMenu:unsubscribeMenuItem';
 }
 
 /// The app bar's overflow menu, offering the single subscription action that
@@ -171,23 +182,17 @@ class _SubscriptionMenuState extends ConsumerState<_SubscriptionMenu> {
   Widget build(BuildContext context) {
     final subscribed = widget.feed.subscribed;
     return Semantics(
-      identifier: AppDebugKey.feedDetailMenuButton.value,
+      identifier: SubscriptionMenuId.menuButton,
       child: PopupMenuButton<void>(
-        key: AppDebugKey.feedDetailMenuButton,
         icon: const Icon(Icons.more_vert),
         itemBuilder: (context) => [
           PopupMenuItem<void>(
-            key: subscribed
-                ? AppDebugKey.unsubscribeMenuItem
-                : AppDebugKey.subscribeMenuItem,
             enabled: !_busy,
             onTap: () => unawaited(subscribed ? _unsubscribe() : _subscribe()),
             child: Semantics(
-              identifier:
-                  (subscribed
-                          ? AppDebugKey.unsubscribeMenuItem
-                          : AppDebugKey.subscribeMenuItem)
-                      .value,
+              identifier: subscribed
+                  ? SubscriptionMenuId.unsubscribeMenuItem
+                  : SubscriptionMenuId.subscribeMenuItem,
               child: Text(subscribed ? 'Unsubscribe' : 'Subscribe'),
             ),
           ),
@@ -223,17 +228,11 @@ class _SubscriptionMenuState extends ConsumerState<_SubscriptionMenu> {
     }
   }
 
-  Future<void> _subscribe() => _run(
-    const SnackBar(
-      key: AppDebugKey.subscribeSuccessSnackBar,
-      content: Text('Subscribed'),
-    ),
-    _controller.subscribe,
-  );
+  Future<void> _subscribe() =>
+      _run(const SnackBar(content: Text('Subscribed')), _controller.subscribe);
 
   Future<void> _unsubscribe() => _run(
     SnackBar(
-      key: AppDebugKey.unsubscribeSuccessSnackBar,
       persist: false,
       content: const Text('Unsubscribed'),
       action: SnackBarAction(

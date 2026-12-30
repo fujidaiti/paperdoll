@@ -7,7 +7,6 @@ import 'package:paperdoll/core/error/domain_error.dart';
 import 'package:paperdoll/core/router/routes.dart';
 import 'package:paperdoll/core/ui/tokens/app_spacing.dart';
 import 'package:paperdoll/core/ui/widgets/gap.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/auth/presentation/providers/auth_providers.dart';
 
 /// Why the pending attempt can no longer be verified. Both ends stop the
@@ -21,6 +20,15 @@ enum _DeadEnd {
   /// `409` — someone else registered the address in the meantime. The user's
   /// way forward is signing in.
   addressTaken,
+}
+
+abstract final class VerifyEmailScreenId {
+  static const screen = 'VerifyEmailScreen:screen';
+  static const codeField = 'VerifyEmailScreen:codeField';
+  static const submitButton = 'VerifyEmailScreen:submitButton';
+  static const resendButton = 'VerifyEmailScreen:resendButton';
+  static const startOverButton = 'VerifyEmailScreen:startOverButton';
+  static const goToSignInButton = 'VerifyEmailScreen:goToSignInButton';
 }
 
 /// Finishes the sign-up attempt held by [signUpFlowProvider]: takes the
@@ -136,10 +144,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       _codeController.clear();
       setState(() => _inlineError = null);
       messenger.showSnackBar(
-        SnackBar(
-          key: AppDebugKey.verifyEmailCodeSentSnackBar,
-          content: Text('A new code was sent to ${attempt.email}'),
-        ),
+        SnackBar(content: Text('A new code was sent to ${attempt.email}')),
       );
     } on DomainError catch (error) {
       if (!mounted || _handleDeadEnd(error)) {
@@ -162,9 +167,8 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       return const SizedBox.shrink();
     }
     return Semantics(
-      identifier: AppDebugKey.verifyEmailScreen.value,
+      identifier: VerifyEmailScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.verifyEmailScreen,
         appBar: AppBar(
           title: const Text('Verify your email'),
           leading: IconButton(
@@ -197,9 +201,8 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         !_submitting && _codeController.text.length == _codeLength;
     return [
       Semantics(
-        identifier: AppDebugKey.verifyEmailCodeField.value,
+        identifier: VerifyEmailScreenId.codeField,
         child: TextField(
-          key: AppDebugKey.verifyEmailCodeField,
           controller: _codeController,
           keyboardType: TextInputType.number,
           maxLength: _codeLength,
@@ -211,12 +214,13 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         ),
       ),
       const Gap(spacingMd),
-      Semantics(
-        identifier: AppDebugKey.verifyEmailSubmitButton.value,
-        child: FilledButton(
-          key: AppDebugKey.verifyEmailSubmitButton,
-          onPressed: canSubmit ? () => unawaited(_submit(attempt)) : null,
-          child: const Text('Continue'),
+      MergeSemantics(
+        child: Semantics(
+          identifier: VerifyEmailScreenId.submitButton,
+          child: FilledButton(
+            onPressed: canSubmit ? () => unawaited(_submit(attempt)) : null,
+            child: const Text('Continue'),
+          ),
         ),
       ),
       const Gap(spacingMd),
@@ -224,9 +228,8 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       const Gap(spacingSm),
       MergeSemantics(
         child: Semantics(
-          identifier: AppDebugKey.verifyEmailResendButton.value,
+          identifier: VerifyEmailScreenId.resendButton,
           child: TextButton(
-            key: AppDebugKey.verifyEmailResendButton,
             onPressed: _submitting ? null : () => unawaited(_resend(attempt)),
             child: const Text('Send another code'),
           ),
@@ -240,19 +243,23 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       _DeadEnd.attemptGone => [
         const Text('This code is no longer valid.'),
         const Gap(spacingMd),
-        FilledButton(
-          key: AppDebugKey.verifyEmailStartOverButton,
-          onPressed: () => _leaveFor(routeSignUpName),
-          child: const Text('Back to sign up'),
+        Semantics(
+          identifier: VerifyEmailScreenId.startOverButton,
+          child: FilledButton(
+            onPressed: () => _leaveFor(routeSignUpName),
+            child: const Text('Back to sign up'),
+          ),
         ),
       ],
       _DeadEnd.addressTaken => [
         const Text('This email address is already registered.'),
         const Gap(spacingMd),
-        FilledButton(
-          key: AppDebugKey.verifyEmailGoToSignInButton,
-          onPressed: () => _leaveFor(routeSignInName),
-          child: const Text('Go to sign in'),
+        Semantics(
+          identifier: VerifyEmailScreenId.goToSignInButton,
+          child: FilledButton(
+            onPressed: () => _leaveFor(routeSignInName),
+            child: const Text('Go to sign in'),
+          ),
         ),
       ],
     };

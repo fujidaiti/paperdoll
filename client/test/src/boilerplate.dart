@@ -7,7 +7,6 @@ import 'package:paperdoll/core/network/dio_provider.dart';
 import 'package:paperdoll/core/platform/device.dart';
 import 'package:paperdoll/core/platform/secure_storage.dart';
 import 'package:paperdoll/features/auth/presentation/providers/auth_providers.dart';
-import 'package:patrol_finders/patrol_finders.dart';
 
 import 'fake_webview.dart';
 import 'stub_server.dart';
@@ -27,7 +26,11 @@ import 'stub_server.dart';
 ///
 /// Starts signed out unless [token] is given; [pumpAppWithAuth] is the
 /// signed-in shortcut for feature tests that aren't about the auth flow.
-Future<void> pumpApp(PatrolTester $, StubServer server, {String? token}) async {
+Future<void> pumpApp(
+  WidgetTester tester,
+  StubServer server, {
+  String? token,
+}) async {
   installFakeWebViewPlatform();
 
   final container = createPaperdollContainer(
@@ -52,7 +55,7 @@ Future<void> pumpApp(PatrolTester $, StubServer server, {String? token}) async {
     await container.read(authRepositoryProvider).writeAuthToken(token);
   }
 
-  await $.pumpWidget(
+  await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
       child: const PaperdollApp(),
@@ -60,13 +63,13 @@ Future<void> pumpApp(PatrolTester $, StubServer server, {String? token}) async {
   );
   // The splash screen outlives the first settle: reading the token and the
   // redirect that follows land a frame later.
-  await $.pumpAndTrySettle();
+  await tester.pumpAndSettle();
 }
 
 /// [pumpApp] pre-seeded with a signed-in session, so feature tests land
 /// straight on Today instead of the sign-in screen.
-Future<void> pumpAppWithAuth(PatrolTester $, StubServer server) =>
-    pumpApp($, server, token: 'test-token');
+Future<void> pumpAppWithAuth(WidgetTester tester, StubServer server) =>
+    pumpApp(tester, server, token: 'test-token');
 
 class _InMemorySecureStorage implements SecureStorage {
   String? _token;

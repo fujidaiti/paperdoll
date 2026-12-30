@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/original_page_webview.dart';
+
+abstract final class ReaderTabViewId {
+  static const articleTab = 'ReaderTabView:articleTab';
+  static const webTab = 'ReaderTabView:webTab';
+}
 
 /// Reader body shared by the Story, Feed Entry, and Web Clip Readers: an
 /// "Article" tab with the parsed content and a "Web" tab with the original
@@ -28,10 +32,16 @@ class const ReaderTabView({
       initialIndex: startOnWeb ? 1 : 0,
       child: Column(
         children: [
-          const TabBar(
+          TabBar(
             tabs: [
-              Tab(key: AppDebugKey.readerArticleTab, text: 'Article'),
-              Tab(key: AppDebugKey.readerWebTab, text: 'Web'),
+              Semantics(
+                identifier: ReaderTabViewId.articleTab,
+                child: const Tab(text: 'Article'),
+              ),
+              Semantics(
+                identifier: ReaderTabViewId.webTab,
+                child: const Tab(text: 'Web'),
+              ),
             ],
           ),
           ?banner,
