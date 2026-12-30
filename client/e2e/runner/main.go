@@ -121,8 +121,8 @@ func run(args []string) error {
 		{"--mail-port", *mailPort},
 		{"--stub-port", *stubPort},
 	} {
-		if p.port < 1 || p.port > 65535 {
-			portErrs = append(portErrs, fmt.Errorf("%s is required and must be between 1 and 65535", p.option))
+		if p.port == 0 {
+			portErrs = append(portErrs, fmt.Errorf("%s is required", p.option))
 		}
 	}
 	if len(portErrs) > 0 {

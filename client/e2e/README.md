@@ -34,15 +34,22 @@ Before running, check that:
 
 ## Running
 
-From `client/e2e`:
+To run every flow with a fixed set of ports, run this command from the project
+root:
+
+```sh
+make e2e D=<device-id>
+```
+
+To choose the ports or other options, call the runner directly from
+`client/e2e`:
 
 ```sh
 go run ./runner --device <id> --api-port 8084 \
     --db-port 5434 --smtp-port 1027 --mail-port 8027 --stub-port 8083
 ```
 
-This runs every flow. To run only some of them, add their paths after the
-options:
+To run only some of the flows, add their paths after the options:
 
 ```sh
 go run ./runner <options> flows/auth/sign_out.yaml       # one flow
