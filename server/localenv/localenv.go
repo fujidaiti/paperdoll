@@ -5,8 +5,6 @@
 // it with [SetUp]. A process can own only one environment at a time. The
 // containers are removed by [ShutDown], or by the testcontainers' reaper (Ryuk)
 // if the process dies without calling it.
-//
-// Every service is published on 127.0.0.1 only.
 package localenv
 
 import (
@@ -58,8 +56,7 @@ const (
 
 type LaunchOption struct {
 	// The host ports of Postgres, Mailpit's SMTP listener, Mailpit's UI and
-	// HTTP API, and the stub HTTP server. Zero picks a free port. [Endpoints]
-	// returns the ports in use.
+	// HTTP API, and the stub HTTP server. Zero picks a free port.
 	DBPort, SMTPPort, MailPort, StubPort int
 
 	// The name of a Docker volume that keeps the DB across launches. It is
@@ -75,6 +72,7 @@ type LaunchOption struct {
 
 // SetUp starts Postgres, Mailpit and the stub HTTP server, and migrates the
 // database. It fails if a given port is already taken.
+//
 // Make sure to always call [ShutDown] even if this returns a non-nil error.
 func SetUp(ctx context.Context, opt LaunchOption) error {
 	if stubServer != nil || dbServer != nil || mailServer != nil {
@@ -139,7 +137,7 @@ func ShutDown(ctx context.Context) error {
 // TODO(#156): return an error if any
 func TearDown() {
 	if !hasSnapshot {
-		panic("localenv.TearDown needs a DB snapshot to restore: call localenv.Snapshot after localenv.SetUp")
+		panic("localenv.TearDown needs a DB snapshot to restore")
 	}
 
 	// container.Restore force-kills open connections to the db, so a later
@@ -215,8 +213,9 @@ func startDBServer(ctx context.Context, opt LaunchOption) error {
 			}
 		}
 		opts = append(opts,
-			// Don't use testcontainers.WithMounts here. It labels the volume as a
-			// part of the session, so Ryuk would delete it with the containers.
+			// Don't use testcontainers.WithMounts here. If the volume doesn't exist yet,
+			// it is created with the session's labels, so Ryuk would delete it with the
+			// containers.
 			testcontainers.WithHostConfigModifier(func(hc *container.HostConfig) {
 				hc.Binds = append(hc.Binds, opt.DBVolume+":/var/lib/postgresql")
 			}),
@@ -307,7 +306,6 @@ func startMailServer(ctx context.Context, opt LaunchOption) error {
 
 // clearMailbox deletes every email the mail server has stored.
 func clearMailbox(ctx context.Context) error {
-	// A DELETE with no message IDs in the body deletes them all.
 	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, endpoints.MailURL+"/api/v1/messages", nil)
 	if err != nil {
 		return err
