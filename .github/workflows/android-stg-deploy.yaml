@@ -2,7 +2,10 @@
 # Distribution's tester group.
 #
 # Triggered by the android-stg-* tags that version-tagging.yaml pushes.
-# The version the app ships as comes from client/android/version.json at the tagged commit.
+# The version name the app ships as comes from client/android/version.json at
+# the tagged commit. The build number (versionCode) is this workflow's
+# github.run_number, which increases with every new run and stays the same on a
+# re-run. Renaming this file resets it, so the versionCode would go backwards.
 #
 # Everything secret comes from the protected `staging` environment:
 #
@@ -78,17 +81,17 @@ jobs:
           keystore_path=$(grep '^keystore.path=' client/android/signing.properties | cut -d= -f2-)
           echo "$ANDROID_KEYSTORE" | base64 -d > "client/android/app/$keystore_path"
 
-      - name: Resolve version to build
+      - name: Resolve version name to build
         id: version
         run: |
-          jq -r '"name=\(.versionName)", "number=\(.buildNumber)"' \
+          jq -r '"name=\(.versionName)"' \
             client/android/version.json >> "$GITHUB_OUTPUT"
 
       - name: Build release APK
         working-directory: client
         env:
           BUILD_NAME: ${{ steps.version.outputs.name }}
-          BUILD_NUMBER: ${{ steps.version.outputs.number }}
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           flutter build apk --release \
             --flavor stg \
