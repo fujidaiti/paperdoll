@@ -9,8 +9,11 @@ import 'package:paperdoll/core/ui/widgets/caption_text.dart';
 import 'package:paperdoll/core/ui/widgets/gap.dart';
 import 'package:paperdoll/core/ui/widgets/heading_text.dart';
 import 'package:paperdoll/core/util/date_format.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/reading_list/domain/reading_list_item.dart';
+
+abstract final class ReadingListRowId {
+  static String row(String title) => 'ReadingListRow:row:$title';
+}
 
 /// A saved article in the reading list: title, optional description, and the
 /// date it was saved. Tapping opens the reader for the item's kind.
@@ -21,9 +24,8 @@ class const ReadingListRow({required final ReadingListItem item, super.key})
     final description = item.description;
     final title = item.title.isEmpty ? 'NO TITLE' : item.title;
     return Semantics(
-      identifier: AppDebugKey.readingListRow(title).value,
+      identifier: ReadingListRowId.row(title),
       child: ListTile(
-        key: AppDebugKey.readingListRow(title),
         onTap: () => _open(context),
         title: HeadingText(title, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Column(

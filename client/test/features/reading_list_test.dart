@@ -1,15 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:openapi/api.dart' as api;
-import 'package:paperdoll/debug_keys.dart';
-import 'package:patrol_finders/patrol_finders.dart';
+import 'package:paperdoll/core/router/app_router.dart';
+import 'package:paperdoll/features/feed/presentation/feed_detail_screen.dart';
+import 'package:paperdoll/features/feed/presentation/feeds_screen.dart';
+import 'package:paperdoll/features/feed_entry/presentation/feed_entry_reader_screen.dart';
+import 'package:paperdoll/features/feed_entry/presentation/widgets/reader_tab_view.dart';
+import 'package:paperdoll/features/reading_list/presentation/archived_reading_list_screen.dart';
+import 'package:paperdoll/features/reading_list/presentation/reading_list_screen.dart';
+import 'package:paperdoll/features/reading_list/presentation/widgets/reading_list_row.dart';
+import 'package:paperdoll/features/web_clip/presentation/web_clip_reader_screen.dart';
 
 import '../src/boilerplate.dart';
 import '../src/fixture.dart';
+import '../src/semantics.dart';
 import '../src/stub_server.dart';
 
 void main() {
-  patrolWidgetTest('Read a saved web clip in reading list', (t) async {
+  testWidgets('Read a saved web clip in reading list', (tester) async {
     final item = fixture.readingList.buildingEffectiveAgents;
     final webClip = fixture.webClips.buildingEffectiveAgents;
     final server = StubServer.withDefaultResponses()
@@ -18,20 +25,22 @@ void main() {
         body: api.GetReadingList200Response(items: [item]).toJson(),
       )
       ..stubGet('/web-clips/${webClip.id}', body: webClip.toJson());
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.readingListNavDestination).tap();
-    expect(t(AppDebugKey.readingListScreen), findsOneWidget);
-    await t(AppDebugKey.readingListRow(item.title)).tap();
-    expect(t(AppDebugKey.webClipReaderScreen), findsOneWidget);
-    expect(t(AppDebugKey.readerTitle(item.title)), findsOneWidget);
+    await tester.tapAndSettle(
+      byId(ScaffoldWithNavBarId.readingListNavDestination),
+    );
+    expect(byId(ReadingListScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(ReadingListRowId.row(item.title)));
+    expect(byId(WebClipReaderScreenId.screen), findsOneWidget);
+    expect(byId(WebClipReaderScreenId.title(item.title)), findsOneWidget);
     expect(
-      t.tester.getSemantics(find.byKey(AppDebugKey.readerArticleTab)),
+      tester.getSemantics(byId(ReaderTabViewId.articleTab)),
       isSemantics(isSelected: true),
     );
   });
 
-  patrolWidgetTest('Read a saved feed entry in reading list', (t) async {
+  testWidgets('Read a saved feed entry in reading list', (tester) async {
     final item = fixture.readingList.nuclearDeal;
     final entry = fixture.entries.nuclearDeal;
     final server = StubServer.withDefaultResponses()
@@ -40,20 +49,22 @@ void main() {
         body: api.GetReadingList200Response(items: [item]).toJson(),
       )
       ..stubGet('/feed-entries/${entry.id}', body: entry.toJson());
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.readingListNavDestination).tap();
-    expect(t(AppDebugKey.readingListScreen), findsOneWidget);
-    await t(AppDebugKey.readingListRow(item.title)).tap();
-    expect(t(AppDebugKey.feedEntryReaderScreen), findsOneWidget);
-    expect(t(AppDebugKey.readerTitle(item.title)), findsOneWidget);
+    await tester.tapAndSettle(
+      byId(ScaffoldWithNavBarId.readingListNavDestination),
+    );
+    expect(byId(ReadingListScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(ReadingListRowId.row(item.title)));
+    expect(byId(FeedEntryReaderScreenId.screen), findsOneWidget);
+    expect(byId(FeedEntryReaderScreenId.title(item.title)), findsOneWidget);
     expect(
-      t.tester.getSemantics(find.byKey(AppDebugKey.readerArticleTab)),
+      tester.getSemantics(byId(ReaderTabViewId.articleTab)),
       isSemantics(isSelected: true),
     );
   });
 
-  patrolWidgetTest('Read a web clip without content on the web', (t) async {
+  testWidgets('Read a web clip without content on the web', (tester) async {
     final item = fixture.readingList.claudeCodeBestPractices;
     final webClip = fixture.webClips.claudeCodeBestPractices;
     final server = StubServer.withDefaultResponses()
@@ -62,21 +73,23 @@ void main() {
         body: api.GetReadingList200Response(items: [item]).toJson(),
       )
       ..stubGet('/web-clips/${webClip.id}', body: webClip.toJson());
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.readingListNavDestination).tap();
-    await t(AppDebugKey.readingListRow(item.title)).tap();
-    expect(t(AppDebugKey.webClipReaderScreen), findsOneWidget);
+    await tester.tapAndSettle(
+      byId(ScaffoldWithNavBarId.readingListNavDestination),
+    );
+    await tester.tapAndSettle(byId(ReadingListRowId.row(item.title)));
+    expect(byId(WebClipReaderScreenId.screen), findsOneWidget);
     expect(
-      t.tester.getSemantics(find.byKey(AppDebugKey.readerWebTab)),
+      tester.getSemantics(byId(ReaderTabViewId.webTab)),
       isSemantics(isSelected: true),
     );
 
-    await t(AppDebugKey.readerArticleTab).tap();
-    expect(t("This clip's content isn't available."), findsOneWidget);
+    await tester.tapAndSettle(byId(ReaderTabViewId.articleTab));
+    expect(find.text("This clip's content isn't available."), findsOneWidget);
   });
 
-  patrolWidgetTest('Read a saved feed entry on the web', (t) async {
+  testWidgets('Read a saved feed entry on the web', (tester) async {
     final item = fixture.readingList.nuclearDeal;
     final entry = fixture.entries.nuclearDeal;
     final server = StubServer.withDefaultResponses()
@@ -85,24 +98,26 @@ void main() {
         body: api.GetReadingList200Response(items: [item]).toJson(),
       )
       ..stubGet('/feed-entries/${entry.id}', body: entry.toJson());
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.readingListNavDestination).tap();
-    await t(AppDebugKey.readingListRow(item.title)).tap();
-    expect(t(AppDebugKey.feedEntryReaderScreen), findsOneWidget);
+    await tester.tapAndSettle(
+      byId(ScaffoldWithNavBarId.readingListNavDestination),
+    );
+    await tester.tapAndSettle(byId(ReadingListRowId.row(item.title)));
+    expect(byId(FeedEntryReaderScreenId.screen), findsOneWidget);
     expect(
-      t.tester.getSemantics(find.byKey(AppDebugKey.readerArticleTab)),
+      tester.getSemantics(byId(ReaderTabViewId.articleTab)),
       isSemantics(isSelected: true),
     );
 
-    await t(AppDebugKey.readerWebTab).tap();
+    await tester.tapAndSettle(byId(ReaderTabViewId.webTab));
     expect(
-      t.tester.getSemantics(find.byKey(AppDebugKey.readerWebTab)),
+      tester.getSemantics(byId(ReaderTabViewId.webTab)),
       isSemantics(isSelected: true),
     );
   });
 
-  patrolWidgetTest('Archive a reading list item by swiping', (t) async {
+  testWidgets('Archive a reading list item by swiping', (tester) async {
     final item = fixture.readingList.buildingEffectiveAgents;
     final server = StubServer.withDefaultResponses()
       ..stubGet(
@@ -116,20 +131,23 @@ void main() {
         bodyMatcher: api.SetReadingListItemArchivedStatusRequest(archived: true)
             .toJson(),
       );
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.readingListNavDestination).tap();
-    expect(t(AppDebugKey.readingListRow(item.title)), findsOneWidget);
-    await t.tester.fling(
-      t(AppDebugKey.readingListRow(item.title)).finder,
+    await tester.tapAndSettle(
+      byId(ScaffoldWithNavBarId.readingListNavDestination),
+    );
+    expect(byId(ReadingListRowId.row(item.title)), findsOneWidget);
+    await tester.fling(
+      byId(ReadingListRowId.row(item.title)),
       const Offset(100, 0),
       1000,
     );
-    await t(AppDebugKey.archiveSuccessSnackBar).waitUntilVisible();
-    expect(t(AppDebugKey.readingListRow(item.title)), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('Archived "${item.title}"'), findsOneWidget);
+    expect(byId(ReadingListRowId.row(item.title)), findsNothing);
   });
 
-  patrolWidgetTest('Read an archived item from the archived screen', (t) async {
+  testWidgets('Read an archived item from the archived screen', (tester) async {
     final item = fixture.readingList.buildingEffectiveAgents;
     final webClip = fixture.webClips.buildingEffectiveAgents;
     final server = StubServer.withDefaultResponses()
@@ -142,19 +160,21 @@ void main() {
         body: api.GetReadingList200Response(items: [item]).toJson(),
       )
       ..stubGet('/web-clips/${webClip.id}', body: webClip.toJson());
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.readingListNavDestination).tap();
-    expect(t(AppDebugKey.readingListScreen), findsOneWidget);
-    await t(AppDebugKey.archivedButton).tap();
-    expect(t(AppDebugKey.archivedReadingListScreen), findsOneWidget);
-    await t(AppDebugKey.readingListRow(item.title)).tap();
-    expect(t(AppDebugKey.webClipReaderScreen), findsOneWidget);
-    expect(t(AppDebugKey.readerTitle(item.title)), findsOneWidget);
+    await tester.tapAndSettle(
+      byId(ScaffoldWithNavBarId.readingListNavDestination),
+    );
+    expect(byId(ReadingListScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(ReadingListScreenId.archivedButton));
+    expect(byId(ArchivedReadingListScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(ReadingListRowId.row(item.title)));
+    expect(byId(WebClipReaderScreenId.screen), findsOneWidget);
+    expect(byId(WebClipReaderScreenId.title(item.title)), findsOneWidget);
   });
 
-  patrolWidgetTest('Read an archived feed entry from the archived screen', (
-    t,
+  testWidgets('Read an archived feed entry from the archived screen', (
+    tester,
   ) async {
     final item = fixture.readingList.nuclearDeal;
     final entry = fixture.entries.nuclearDeal;
@@ -168,19 +188,21 @@ void main() {
         body: api.GetReadingList200Response(items: [item]).toJson(),
       )
       ..stubGet('/feed-entries/${entry.id}', body: entry.toJson());
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.readingListNavDestination).tap();
-    expect(t(AppDebugKey.readingListScreen), findsOneWidget);
-    await t(AppDebugKey.archivedButton).tap();
-    expect(t(AppDebugKey.archivedReadingListScreen), findsOneWidget);
-    await t(AppDebugKey.readingListRow(item.title)).tap();
-    expect(t(AppDebugKey.feedEntryReaderScreen), findsOneWidget);
-    expect(t(AppDebugKey.readerTitle(item.title)), findsOneWidget);
+    await tester.tapAndSettle(
+      byId(ScaffoldWithNavBarId.readingListNavDestination),
+    );
+    expect(byId(ReadingListScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(ReadingListScreenId.archivedButton));
+    expect(byId(ArchivedReadingListScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(ReadingListRowId.row(item.title)));
+    expect(byId(FeedEntryReaderScreenId.screen), findsOneWidget);
+    expect(byId(FeedEntryReaderScreenId.title(item.title)), findsOneWidget);
   });
 
-  patrolWidgetTest('Save a feed entry to the reading list in reader', (
-    t,
+  testWidgets('Save a feed entry to the reading list in reader', (
+    tester,
   ) async {
     final feed = fixture.feeds.bbcNews;
     final entry = fixture.entries.nuclearDeal;
@@ -206,20 +228,25 @@ void main() {
         bodyMatcher: api.SaveToReadingListRequestOneOf1(feedEntryId: entry.id)
             .toJson(),
       );
-    await pumpAppWithAuth(t, server);
+    await pumpAppWithAuth(tester, server);
 
-    await t(AppDebugKey.feedsNavDestination).tap();
-    expect(t(AppDebugKey.feedsScreen), findsOneWidget);
-    await t(AppDebugKey.feedRow(feed.title)).tap();
-    expect(t(AppDebugKey.feedDetailScreen), findsOneWidget);
-    await t(AppDebugKey.feedEntryRow(entry.title)).tap();
-    expect(t(AppDebugKey.feedEntryReaderScreen), findsOneWidget);
-    expect(find.byIcon(Icons.bookmark_border), findsOneWidget);
-    await t(AppDebugKey.feedEntryReaderBookmarkButton).tap();
-    expect(find.byIcon(Icons.bookmark), findsOneWidget);
+    await tester.tapAndSettle(byId(ScaffoldWithNavBarId.feedsNavDestination));
+    expect(byId(FeedsScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(FeedsListId.feedRow(feed.title)));
+    expect(byId(FeedDetailScreenId.screen), findsOneWidget);
+    await tester.tapAndSettle(byId(FeedDetailBodyId.entryRow(entry.title)));
+    expect(byId(FeedEntryReaderScreenId.screen), findsOneWidget);
     expect(
-      find.byKey(AppDebugKey.saveToReadingListSuccessSnackBar),
-      findsOneWidget,
+      tester.getSemantics(byId(FeedEntryReadingListActionsId.bookmarkButton)),
+      isSemantics(tooltip: 'Save to reading list'),
     );
+    await tester.tapAndSettle(
+      byId(FeedEntryReadingListActionsId.bookmarkButton),
+    );
+    expect(
+      tester.getSemantics(byId(FeedEntryReadingListActionsId.bookmarkButton)),
+      isSemantics(tooltip: 'Remove from reading list'),
+    );
+    expect(find.text('Saved to reading list'), findsOneWidget);
   });
 }

@@ -9,10 +9,14 @@ import 'package:paperdoll/core/ui/widgets/app_divider.dart';
 import 'package:paperdoll/core/ui/widgets/async_value_view.dart';
 import 'package:paperdoll/core/ui/widgets/empty_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/scrollable_fill.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed/domain/feed.dart';
 import 'package:paperdoll/features/feed/presentation/providers/feed_providers.dart';
 import 'package:paperdoll/features/feed/presentation/widgets/feed_row.dart';
+
+abstract final class FeedsScreenId {
+  static const screen = 'FeedsScreen:screen';
+  static const addFeedButton = 'FeedsScreen:addFeedButton';
+}
 
 /// Feeds (Subscriptions) home: the list of subscribed feeds.
 class const FeedsScreen({super.key}) extends ConsumerWidget {
@@ -20,28 +24,22 @@ class const FeedsScreen({super.key}) extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final feedsAsync = ref.watch(feedsProvider);
     return Semantics(
-      identifier: AppDebugKey.feedsScreen.value,
+      identifier: FeedsScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.feedsScreen,
         appBar: AppBar(
           actions: [
             Semantics(
-              identifier: AppDebugKey.addFeedButton.value,
+              identifier: FeedsScreenId.addFeedButton,
               child: IconButton(
-                key: AppDebugKey.addFeedButton,
                 tooltip: 'Add feed',
                 icon: const Icon(Icons.add),
                 onPressed: () => context.pushNamed(routeFeedSearchName),
               ),
             ),
-            Semantics(
-              identifier: AppDebugKey.settingsButton.value,
-              child: IconButton(
-                key: AppDebugKey.settingsButton,
-                tooltip: 'Settings',
-                icon: const Icon(Icons.settings_outlined),
-                onPressed: () => context.pushNamed(routeSettingsName),
-              ),
+            IconButton(
+              tooltip: 'Settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.pushNamed(routeSettingsName),
             ),
           ],
         ),
@@ -59,6 +57,10 @@ class const FeedsScreen({super.key}) extends ConsumerWidget {
       ),
     );
   }
+}
+
+abstract final class FeedsListId {
+  static String feedRow(String title) => 'FeedsList:feedRow:$title';
 }
 
 class const _FeedsList({
@@ -94,9 +96,8 @@ class const _FeedsList({
           }
           final feed = feeds[index];
           return Semantics(
-            identifier: AppDebugKey.feedRow(feed.title).value,
+            identifier: FeedsListId.feedRow(feed.title),
             child: FeedRow(
-              key: AppDebugKey.feedRow(feed.title),
               feed: feed,
               onTap: () => context.pushNamed(
                 routeFeedDetailName,

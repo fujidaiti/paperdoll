@@ -3,10 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openapi/api.dart' as api;
 import 'package:paperdoll/core/router/routes.dart';
-import 'package:paperdoll/debug_keys.dart';
-import 'package:patrol_finders/patrol_finders.dart';
+import 'package:paperdoll/features/auth/presentation/sign_in_screen.dart';
+import 'package:paperdoll/features/auth/presentation/sign_up_screen.dart';
+import 'package:paperdoll/features/auth/presentation/verify_email_screen.dart';
+import 'package:paperdoll/features/newspaper/presentation/today_screen.dart';
 
 import '../src/boilerplate.dart';
+import '../src/semantics.dart';
 import '../src/stub_server.dart';
 
 const _email = 'newuser@example.com';
@@ -17,66 +20,68 @@ const _token = 'issued-token';
 
 void main() {
   group('Sign up', () {
-    patrolWidgetTest('Sign up to get a verification code', (t) async {
-      await pumpApp(t, serverStubbingSignUp(status: 202));
-      await startSignUp(t);
-      expect(t(AppDebugKey.verifyEmailScreen), findsOneWidget);
-      expect(t(_email), findsOneWidget);
+    testWidgets('Sign up to get a verification code', (tester) async {
+      await pumpApp(tester, serverStubbingSignUp(status: 202));
+      await startSignUp(tester);
+      expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
+      expect(find.text(_email), findsOneWidget);
     });
 
-    patrolWidgetTest('Sign up with an invalid address keeps the form open', (
-      t,
-    ) async {
-      await pumpApp(t, serverStubbingSignUp(status: 400, message: 'Bad email'));
-      await startSignUp(t);
-      expect(t('Bad email'), findsOneWidget);
-      expect(t(AppDebugKey.signUpScreen), findsOneWidget);
-    });
-
-    patrolWidgetTest('Sign up with a taken address offers signing in', (
-      t,
+    testWidgets('Sign up with an invalid address keeps the form open', (
+      tester,
     ) async {
       await pumpApp(
-        t,
+        tester,
+        serverStubbingSignUp(status: 400, message: 'Bad email'),
+      );
+      await startSignUp(tester);
+      expect(find.text('Bad email'), findsOneWidget);
+      expect(byId(SignUpScreenId.screen), findsOneWidget);
+    });
+
+    testWidgets('Sign up with a taken address offers signing in', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
         serverStubbingSignUp(status: 409, message: 'Email already registered'),
       );
-      await startSignUp(t);
-      expect(t('Email already registered'), findsOneWidget);
-      expect(t(AppDebugKey.signUpScreen), findsOneWidget);
+      await startSignUp(tester);
+      expect(find.text('Email already registered'), findsOneWidget);
+      expect(byId(SignUpScreenId.screen), findsOneWidget);
 
-      await t('Sign in').tap();
-      expect(t(AppDebugKey.signInScreen), findsOneWidget);
+      await tester.tapAndSettle(find.text('Sign in'));
+      expect(byId(SignInScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest(
-      'Sign up refused by the send throttle keeps the form open',
-      (t) async {
-        await pumpApp(
-          t,
-          serverStubbingSignUp(status: 429, message: 'Too many codes sent'),
-        );
-        await startSignUp(t);
-        expect(t('Too many codes sent'), findsOneWidget);
-        expect(t(AppDebugKey.signUpScreen), findsOneWidget);
-      },
-    );
-
-    patrolWidgetTest('Sign up failing on the server keeps the form open', (
-      t,
+    testWidgets('Sign up refused by the send throttle keeps the form open', (
+      tester,
     ) async {
       await pumpApp(
-        t,
+        tester,
+        serverStubbingSignUp(status: 429, message: 'Too many codes sent'),
+      );
+      await startSignUp(tester);
+      expect(find.text('Too many codes sent'), findsOneWidget);
+      expect(byId(SignUpScreenId.screen), findsOneWidget);
+    });
+
+    testWidgets('Sign up failing on the server keeps the form open', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
         serverStubbingSignUp(status: 500, message: 'Server down'),
       );
-      await startSignUp(t);
-      expect(t('Server down'), findsOneWidget);
-      expect(t(AppDebugKey.signUpScreen), findsOneWidget);
+      await startSignUp(tester);
+      expect(find.text('Server down'), findsOneWidget);
+      expect(byId(SignUpScreenId.screen), findsOneWidget);
     });
   });
 
   group('Verify email', () {
-    patrolWidgetTest('Verify the email address to finish signing up', (
-      t,
+    testWidgets('Verify the email address to finish signing up', (
+      tester,
     ) async {
       final server = serverStubbingSignUp()
         ..stubPost(
@@ -88,16 +93,16 @@ void main() {
             device: 'TestDevice',
           ).toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, _code);
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
+      await startSignUp(tester);
+      await enterCode(tester, _code);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
 
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
+      expect(byId(TodayScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Verify a code that starts with a zero', (t) async {
+    testWidgets('Verify a code that starts with a zero', (tester) async {
       final server = serverStubbingSignUp()
         ..stubPost(
           '/signup/verify-email',
@@ -105,16 +110,16 @@ void main() {
           // A String, not a number: the leading zero is part of the code.
           bodyMatcher: {'verification_code': '042931'},
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, '042931');
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
+      await startSignUp(tester);
+      await enterCode(tester, '042931');
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
+      expect(byId(TodayScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Verify with a wrong code to correct it in place', (
-      t,
+    testWidgets('Verify with a wrong code to correct it in place', (
+      tester,
     ) async {
       final server = serverStubbingSignUp()
         ..stubPost(
@@ -122,19 +127,19 @@ void main() {
           status: 401,
           body: api.Error(message: 'The code is wrong').toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, '000000');
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
+      await startSignUp(tester);
+      await enterCode(tester, '000000');
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
 
-      expect(t('The code is wrong'), findsOneWidget);
-      expect(t(AppDebugKey.verifyEmailScreen), findsOneWidget);
+      expect(find.text('The code is wrong'), findsOneWidget);
+      expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
       // The code stays put so the user edits it rather than retyping it.
-      expect(codeFieldText(t), '000000');
+      expect(codeFieldText(tester), '000000');
     });
 
-    patrolWidgetTest('Retry after a wrong code finishes signing up', (t) async {
+    testWidgets('Retry after a wrong code finishes signing up', (tester) async {
       final server = serverStubbingSignUp()
         ..stubPost(
           '/signup/verify-email',
@@ -147,18 +152,18 @@ void main() {
           body: api.AuthToken(token: _token).toJson(),
           bodyMatcher: {'verification_code': _code},
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, '000000');
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
-      await enterCode(t, _code);
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
+      await startSignUp(tester);
+      await enterCode(tester, '000000');
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
+      await enterCode(tester, _code);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
+      expect(byId(TodayScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Verify with a malformed code keeps the screen open', (
-      t,
+    testWidgets('Verify with a malformed code keeps the screen open', (
+      tester,
     ) async {
       final server = serverStubbingSignUp()
         ..stubPost(
@@ -166,37 +171,37 @@ void main() {
           status: 400,
           body: api.Error(message: 'Malformed code').toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, _code);
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
-      expect(t('Malformed code'), findsOneWidget);
-      expect(t(AppDebugKey.verifyEmailScreen), findsOneWidget);
+      await startSignUp(tester);
+      await enterCode(tester, _code);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
+      expect(find.text('Malformed code'), findsOneWidget);
+      expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Verify a dead attempt to start over', (t) async {
+    testWidgets('Verify a dead attempt to start over', (tester) async {
       final server = serverStubbingSignUp()
         ..stubPost(
           '/signup/verify-email',
           status: 404,
           body: api.Error(message: 'No live attempt').toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, _code);
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
+      await startSignUp(tester);
+      await enterCode(tester, _code);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
 
       // Further codes are refused, so the screen stops taking them.
-      expect(t(AppDebugKey.verifyEmailCodeField), findsNothing);
-      expect(t(AppDebugKey.verifyEmailSubmitButton), findsNothing);
-      await t(AppDebugKey.verifyEmailStartOverButton).tap();
-      expect(t(AppDebugKey.signUpScreen), findsOneWidget);
+      expect(byId(VerifyEmailScreenId.codeField), findsNothing);
+      expect(byId(VerifyEmailScreenId.submitButton), findsNothing);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.startOverButton));
+      expect(byId(SignUpScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Verify an address taken meanwhile to sign in instead', (
-      t,
+    testWidgets('Verify an address taken meanwhile to sign in instead', (
+      tester,
     ) async {
       final server = serverStubbingSignUp()
         ..stubPost(
@@ -204,19 +209,19 @@ void main() {
           status: 409,
           body: api.Error(message: 'Email already registered').toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, _code);
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
+      await startSignUp(tester);
+      await enterCode(tester, _code);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
 
       // The user is told, not moved: leaving the screen is their choice.
-      expect(t(AppDebugKey.verifyEmailScreen), findsOneWidget);
-      await t(AppDebugKey.verifyEmailGoToSignInButton).tap();
-      expect(t(AppDebugKey.signInScreen), findsOneWidget);
+      expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.goToSignInButton));
+      expect(byId(SignInScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Verify again after the server fails', (t) async {
+    testWidgets('Verify again after the server fails', (tester) async {
       final server = serverStubbingSignUp()
         ..stubPost(
           '/signup/verify-email',
@@ -229,33 +234,42 @@ void main() {
           body: api.AuthToken(token: _token).toJson(),
           bodyMatcher: {'verification_code': _code},
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, '111111');
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
-      expect(t('Server down'), findsOneWidget);
+      await startSignUp(tester);
+      await enterCode(tester, '111111');
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
+      expect(find.text('Server down'), findsOneWidget);
 
       // The attempt is still live, so the screen stays usable.
-      await enterCode(t, _code);
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
+      await enterCode(tester, _code);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
+      expect(byId(TodayScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Submit stays disabled below six digits', (t) async {
-      await pumpApp(t, serverStubbingSignUp());
-      await startSignUp(t);
+    testWidgets('Submit stays disabled below six digits', (tester) async {
+      await pumpApp(tester, serverStubbingSignUp());
+      await startSignUp(tester);
 
-      expect(submitEnabled(t), isFalse);
-      await enterCode(t, '12345');
-      expect(submitEnabled(t), isFalse);
-      await enterCode(t, _code);
-      expect(submitEnabled(t), isTrue);
+      expect(
+        tester.getSemantics(byId(VerifyEmailScreenId.submitButton)),
+        isSemantics(hasEnabledState: true, isEnabled: false),
+      );
+      await enterCode(tester, '12345');
+      expect(
+        tester.getSemantics(byId(VerifyEmailScreenId.submitButton)),
+        isSemantics(hasEnabledState: true, isEnabled: false),
+      );
+      await enterCode(tester, _code);
+      expect(
+        tester.getSemantics(byId(VerifyEmailScreenId.submitButton)),
+        isSemantics(hasEnabledState: true, isEnabled: true),
+      );
     });
   });
 
   group('Resend verification', () {
-    patrolWidgetTest('Send another code and verify with it', (t) async {
+    testWidgets('Send another code and verify with it', (tester) async {
       const newTicket = 'ticket-from-resend';
       final server = serverStubbingSignUp()
         ..stubPost(
@@ -272,23 +286,23 @@ void main() {
           body: api.AuthToken(token: _token).toJson(),
           bodyMatcher: {'ticket': newTicket},
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await enterCode(t, '111111');
-      await t(AppDebugKey.verifyEmailResendButton).tap();
+      await startSignUp(tester);
+      await enterCode(tester, '111111');
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
 
-      expect(t(AppDebugKey.verifyEmailCodeSentSnackBar), findsOneWidget);
+      expect(find.text('A new code was sent to $_email'), findsOneWidget);
       // The old code no longer verifies, so keeping it on screen would mislead.
-      expect(codeFieldText(t), isEmpty);
+      expect(codeFieldText(tester), isEmpty);
 
-      await enterCode(t, _code);
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
+      await enterCode(tester, _code);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
+      expect(byId(TodayScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Send another code for a dead attempt to start over', (
-      t,
+    testWidgets('Send another code for a dead attempt to start over', (
+      tester,
     ) async {
       final server = serverStubbingSignUp()
         ..stubPost(
@@ -296,16 +310,16 @@ void main() {
           status: 404,
           body: api.Error(message: 'No live attempt').toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await t(AppDebugKey.verifyEmailResendButton).tap();
-      await t(AppDebugKey.verifyEmailStartOverButton).tap();
-      expect(t(AppDebugKey.signUpScreen), findsOneWidget);
+      await startSignUp(tester);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.startOverButton));
+      expect(byId(SignUpScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Send another code to an address taken meanwhile', (
-      t,
+    testWidgets('Send another code to an address taken meanwhile', (
+      tester,
     ) async {
       final server = serverStubbingSignUp()
         ..stubPost(
@@ -313,17 +327,17 @@ void main() {
           status: 409,
           body: api.Error(message: 'Email already registered').toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await t(AppDebugKey.verifyEmailResendButton).tap();
-      expect(t(AppDebugKey.verifyEmailScreen), findsOneWidget);
-      await t(AppDebugKey.verifyEmailGoToSignInButton).tap();
-      expect(t(AppDebugKey.signInScreen), findsOneWidget);
+      await startSignUp(tester);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
+      expect(byId(VerifyEmailScreenId.screen), findsOneWidget);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.goToSignInButton));
+      expect(byId(SignInScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Send another code refused by the send throttle', (
-      t,
+    testWidgets('Send another code refused by the send throttle', (
+      tester,
     ) async {
       final server = serverStubbingSignUp()
         ..stubPost(
@@ -336,20 +350,20 @@ void main() {
           body: api.AuthToken(token: _token).toJson(),
           bodyMatcher: {'ticket': _ticket},
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await t(AppDebugKey.verifyEmailResendButton).tap();
-      expect(t('Too many codes sent'), findsOneWidget);
+      await startSignUp(tester);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
+      expect(find.text('Too many codes sent'), findsOneWidget);
 
       // The earlier code may still be valid, so the screen stays usable.
-      await enterCode(t, _code);
-      await t(AppDebugKey.verifyEmailSubmitButton).tap();
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
+      await enterCode(tester, _code);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.submitButton));
+      expect(byId(TodayScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Send another code again after the server fails', (
-      t,
+    testWidgets('Send another code again after the server fails', (
+      tester,
     ) async {
       var resends = 0;
       final server = serverStubbingSignUp()
@@ -360,31 +374,30 @@ void main() {
             return (500, api.Error(message: 'Server down').toJson());
           },
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await startSignUp(t);
-      await t(AppDebugKey.verifyEmailResendButton).tap();
-      expect(t('Server down'), findsOneWidget);
-      await t(AppDebugKey.verifyEmailResendButton).tap();
+      await startSignUp(tester);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
+      expect(find.text('Server down'), findsOneWidget);
+      await tester.tapAndSettle(byId(VerifyEmailScreenId.resendButton));
       expect(resends, 2);
     });
   });
 
   group('Router', () {
-    patrolWidgetTest(
-      'Opening verification without an attempt goes to sign up',
-      (t) async {
-        await pumpApp(t, StubServer.withDefaultResponses());
-        GoRouter.of(t.tester.element(t(AppDebugKey.signInScreen)))
-            .goNamed(routeVerifyEmailName);
-        await t.pumpAndSettle();
-        expect(t(AppDebugKey.signUpScreen), findsOneWidget);
-      },
-    );
+    testWidgets('Opening verification without an attempt goes to sign up', (
+      tester,
+    ) async {
+      await pumpApp(tester, StubServer.withDefaultResponses());
+      GoRouter.of(tester.element(byId(SignInScreenId.screen)))
+          .goNamed(routeVerifyEmailName);
+      await tester.pumpAndSettle();
+      expect(byId(SignUpScreenId.screen), findsOneWidget);
+    });
   });
 
   group('Sign in', () {
-    patrolWidgetTest('Sign in to an existing account', (t) async {
+    testWidgets('Sign in to an existing account', (tester) async {
       final server = StubServer.withDefaultResponses()
         ..stubPost(
           '/signin',
@@ -395,14 +408,14 @@ void main() {
             device: 'TestDevice',
           ).toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      expect(t(AppDebugKey.signInScreen), findsOneWidget);
-      await signIn(t, 'alice@example.com', 'correct-password');
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
+      expect(byId(SignInScreenId.screen), findsOneWidget);
+      await signIn(tester, 'alice@example.com', 'correct-password');
+      expect(byId(TodayScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Sign in with a padded email address', (t) async {
+    testWidgets('Sign in with a padded email address', (tester) async {
       final server = StubServer.withDefaultResponses()
         ..stubPost(
           '/signin',
@@ -413,14 +426,14 @@ void main() {
             device: 'TestDevice',
           ).toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await signIn(t, '  user@example.com  ', 'a-password');
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
+      await signIn(tester, '  user@example.com  ', 'a-password');
+      expect(byId(TodayScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Signing in with wrong credentials keeps the form open', (
-      t,
+    testWidgets('Signing in with wrong credentials keeps the form open', (
+      tester,
     ) async {
       final server = StubServer.withDefaultResponses()
         ..stubPost(
@@ -433,40 +446,40 @@ void main() {
             device: 'TestDevice',
           ).toJson(),
         );
-      await pumpApp(t, server);
+      await pumpApp(tester, server);
 
-      await signIn(t, 'alice@example.com', 'wrong-password');
-      expect(t('Email or password is incorrect'), findsOneWidget);
-      expect(t(AppDebugKey.signInScreen), findsOneWidget);
+      await signIn(tester, 'alice@example.com', 'wrong-password');
+      expect(find.text('Email or password is incorrect'), findsOneWidget);
+      expect(byId(SignInScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Submitting empty credentials does nothing', (t) async {
-      await pumpApp(t, StubServer.withDefaultResponses());
-      await t(AppDebugKey.signInSubmitButton).tap();
+    testWidgets('Submitting empty credentials does nothing', (tester) async {
+      await pumpApp(tester, StubServer.withDefaultResponses());
+      await tester.tapAndSettle(byId(SignInScreenId.submitButton));
       // The screen guards on empty input, so it stays put without asking the
       // server — `/signin` is left unstubbed, and a request would surface an
       // error snackbar.
       expect(find.byType(SnackBar), findsNothing);
-      expect(t(AppDebugKey.signInScreen), findsOneWidget);
+      expect(byId(SignInScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Switch between sign-in and sign-up', (t) async {
-      await pumpApp(t, StubServer.withDefaultResponses());
-      await t(AppDebugKey.signInGoToSignUpButton).tap();
-      expect(t(AppDebugKey.signUpScreen), findsOneWidget);
-      await t(AppDebugKey.signUpGoToSignInButton).tap();
-      expect(t(AppDebugKey.signInScreen), findsOneWidget);
+    testWidgets('Switch between sign-in and sign-up', (tester) async {
+      await pumpApp(tester, StubServer.withDefaultResponses());
+      await tester.tapAndSettle(byId(SignInScreenId.goToSignUpButton));
+      expect(byId(SignUpScreenId.screen), findsOneWidget);
+      await tester.tapAndSettle(byId(SignUpScreenId.goToSignInButton));
+      expect(byId(SignInScreenId.screen), findsOneWidget);
     });
 
-    patrolWidgetTest('Open the app with a stored token', (t) async {
+    testWidgets('Open the app with a stored token', (tester) async {
       await pumpApp(
-        t,
+        tester,
         StubServer.withDefaultResponses(),
         token: 'stored-token',
       );
-      expect(t(AppDebugKey.todayScreen), findsOneWidget);
-      expect(t(AppDebugKey.signInScreen), findsNothing);
-      expect(t(AppDebugKey.signUpScreen), findsNothing);
+      expect(byId(TodayScreenId.screen), findsOneWidget);
+      expect(byId(SignInScreenId.screen), findsNothing);
+      expect(byId(SignUpScreenId.screen), findsNothing);
     });
   });
 }
@@ -488,29 +501,24 @@ StubServer serverStubbingSignUp({int status = 202, String? message}) {
 /// Walks from the sign-in screen through the sign-up form with the fixed
 /// credentials, landing on the verification screen when the server answered
 /// 202.
-Future<void> startSignUp(PatrolTester t) async {
-  await t(AppDebugKey.signInGoToSignUpButton).tap();
-  await t(AppDebugKey.signUpEmailField).enterText(_email);
-  await t(AppDebugKey.signUpPasswordField).enterText(_password);
-  await t(AppDebugKey.signUpSubmitButton).tap();
+Future<void> startSignUp(WidgetTester tester) async {
+  await tester.tapAndSettle(byId(SignInScreenId.goToSignUpButton));
+  await tester.enterTextAndSettle(byId(SignUpScreenId.emailField), _email);
+  await tester.enterTextAndSettle(
+    byId(SignUpScreenId.passwordField),
+    _password,
+  );
+  await tester.tapAndSettle(byId(SignUpScreenId.submitButton));
 }
 
-Future<void> enterCode(PatrolTester t, String code) =>
-    t(AppDebugKey.verifyEmailCodeField).enterText(code);
+Future<void> enterCode(WidgetTester tester, String code) =>
+    tester.enterTextAndSettle(byId(VerifyEmailScreenId.codeField), code);
 
-String codeFieldText(PatrolTester t) => t.tester
-    .widget<TextField>(find.byKey(AppDebugKey.verifyEmailCodeField))
-    .controller!
-    .text;
+String codeFieldText(WidgetTester tester) =>
+    tester.getSemantics(byId(VerifyEmailScreenId.codeField)).value;
 
-bool submitEnabled(PatrolTester t) =>
-    t.tester
-        .widget<FilledButton>(find.byKey(AppDebugKey.verifyEmailSubmitButton))
-        .onPressed !=
-    null;
-
-Future<void> signIn(PatrolTester t, String email, String password) async {
-  await t(AppDebugKey.signInEmailField).enterText(email);
-  await t(AppDebugKey.signInPasswordField).enterText(password);
-  await t(AppDebugKey.signInSubmitButton).tap();
+Future<void> signIn(WidgetTester tester, String email, String password) async {
+  await tester.enterTextAndSettle(byId(SignInScreenId.emailField), email);
+  await tester.enterTextAndSettle(byId(SignInScreenId.passwordField), password);
+  await tester.tapAndSettle(byId(SignInScreenId.submitButton));
 }
