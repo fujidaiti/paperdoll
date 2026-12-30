@@ -137,7 +137,7 @@ func TestFeed_Subscribe(t *testing.T) {
 		testenv.StubHTTP(tt.host, tt.path, tt.fixture)
 		t.Run(tt.name, func(t *testing.T) {
 			feedURL := must(url.Parse(tt.feedURL))
-			s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+			s := feed.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 			fd, err := s.Subscribe(t.Context(), uid, *feedURL)
 			if err != nil {
 				t.Fatalf("got %q, want a nil error", err)
@@ -190,7 +190,7 @@ func TestFeed_Subscribe_StoresEntriesOfNewFeed(t *testing.T) {
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	testenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_new_feed.xml")
 
-	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := feed.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 	fd, err := s.Subscribe(t.Context(), uid, *must(url.Parse("http://subscribe.test/rss")))
 	if err != nil {
 		t.Fatalf("got %q, want a nil error", err)
@@ -246,7 +246,7 @@ func TestFeed_Subscribe_StoresNewEntriesOfExistingFeed(t *testing.T) {
 		mustTimeUTC("2026-07-15 10:00:00"),
 	)
 	feedURL := must(url.Parse("http://subscribe.test/rss"))
-	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := feed.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 
 	testenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_new_feed.xml")
 	if _, err := s.Subscribe(t.Context(), uidAlice, *feedURL); err != nil {
@@ -283,7 +283,7 @@ func TestFeed_Unsubscribe(t *testing.T) {
 		"other-subscriber@example.com", "test#password$1234", "Pixel9a/Android",
 		mustTimeUTC("2026-07-01 13:30:00"))
 
-	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := feed.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 	fd := must(s.Subscribe(t.Context(), uid, *feedURL))
 	must(s.Subscribe(t.Context(), otherUID, *feedURL))
 
@@ -356,7 +356,7 @@ func TestFeed_SearchFeeds(t *testing.T) {
 	for _, tt := range tests {
 		testenv.StubHTTP(tt.host, tt.path, tt.fixture)
 		t.Run(tt.name, func(t *testing.T) {
-			s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+			s := feed.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 			got, err := s.SearchFeeds(t.Context(), tt.query)
 			if err != nil {
 				t.Fatalf("got %v, want a nil error", err)

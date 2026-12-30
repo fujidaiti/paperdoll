@@ -5,17 +5,12 @@ package itest
 import (
 	"context"
 	"log"
-	"net/url"
 	"os"
 	"testing"
 	"time"
 
 	"github.com/fujidaiti/paperdoll/server/testenv"
 )
-
-// The URL of the stub HTTP server, which the code under test uses as its
-// outbound HTTP proxy.
-var stubServerAddr *url.URL
 
 func TestMain(m *testing.M) {
 	code := func() int {
@@ -34,7 +29,6 @@ func TestMain(m *testing.M) {
 			log.Println(err)
 			return 1
 		}
-		stubServerAddr = testenv.Endpoints().StubURL
 
 		return m.Run()
 	}()

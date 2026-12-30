@@ -39,7 +39,7 @@ func TestReadingList_SaveFeedEntry(t *testing.T) {
 	uid := provisionDefaultTestAccount(t, now)
 	entryID := seedFeedEntry(t, "save-me", "Save Me", "An entry worth saving.")
 
-	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 	item, err := s.SaveFeedEntry(t.Context(), uid, entryID)
 	if err != nil {
 		t.Fatalf("SaveFeedEntry returned an unexpected error: %v", err)
@@ -165,7 +165,7 @@ func TestReadingList_SaveWebClip(t *testing.T) {
 			clipURL := must(url.Parse("http://clip.test" + tt.path))
 			testenv.StubHTTP(clipURL.Host, clipURL.Path, tt.fixture)
 
-			s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+			s := readinglist.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 			item, err := s.SaveWebClip(t.Context(), uid, *clipURL, "Placeholder Title")
 			if err != nil {
 				t.Fatalf("SaveWebClip returned an unexpected error: %v", err)
@@ -293,7 +293,7 @@ func TestReadingList_SaveWebClipByID(t *testing.T) {
 		INSERT INTO web_clips (url, title, description) VALUES ($1, $2, $3) RETURNING id
 	`, "http://clip.test/existing", "Existing Clip", "An existing clip.")
 
-	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 	item, err := s.SaveWebClipByID(t.Context(), uid, clipID)
 	if err != nil {
 		t.Fatalf("SaveWebClipByID returned an unexpected error: %v", err)
@@ -373,7 +373,7 @@ func TestReadingList_SaveWebClipByID_UntitledClip(t *testing.T) {
 		INSERT INTO web_clips (url) VALUES ($1) RETURNING id
 	`, "http://clip.test/untitled")
 
-	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 	item, err := s.SaveWebClipByID(t.Context(), uid, clipID)
 	if err != nil {
 		t.Fatalf("SaveWebClipByID returned an unexpected error: %v", err)
@@ -399,7 +399,7 @@ func TestReadingList_DeleteRequiresOwnership(t *testing.T) {
 		"bob@example.com", "bob#password$123", "Pixel9a", now)
 	entryID := seedFeedEntry(t, "delete-me", "Delete Me", "An entry worth deleting.")
 
-	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 	item := must(s.SaveFeedEntry(t.Context(), uidAlice, entryID))
 
 	deleted, err := s.DeleteItem(t.Context(), uidBob, item.ID)
@@ -445,7 +445,7 @@ func TestReadingList_ArchiveAndUnarchiveRequireOwnership(t *testing.T) {
 		"bob@example.com", "bob#password$123", "Pixel9a", now)
 	entryID := seedFeedEntry(t, "archive-me", "Archive Me", "An entry worth archiving.")
 
-	s := readinglist.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := readinglist.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 	item := must(s.SaveFeedEntry(t.Context(), uidAlice, entryID))
 	isArchived := func() bool {
 		return scanValOrFatal[bool](t, `SELECT archived FROM reading_list_items WHERE id = $1`, item.ID)

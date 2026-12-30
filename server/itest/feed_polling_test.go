@@ -29,7 +29,7 @@ func seedFeed(t *testing.T, uid user.UserID, feedURL, fixturePath string) int {
 	t.Helper()
 	u := must(url.Parse(feedURL))
 	testenv.StubHTTP(u.Host, u.Path, fixturePath)
-	s := feed.NewService(testenv.DB(), scraper.NewService(stubServerAddr))
+	s := feed.NewService(testenv.DB(), scraper.NewService(testenv.Endpoints().StubURL))
 	f, err := s.Subscribe(t.Context(), uid, *u)
 	if err != nil {
 		t.Fatalf("failed to seed feed %q: %v", feedURL, err)
@@ -48,7 +48,7 @@ func TestCollectJobs_OneJobPerFeed(t *testing.T) {
 	jobs, err := feed.CollectJobs(
 		t.Context(),
 		testenv.DB(),
-		scraper.NewService(stubServerAddr),
+		scraper.NewService(testenv.Endpoints().StubURL),
 		time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local),
 	)
 	if err != nil {
@@ -76,7 +76,7 @@ func TestCollectJobs_NoFeeds(t *testing.T) {
 	jobs, err := feed.CollectJobs(
 		t.Context(),
 		testenv.DB(),
-		scraper.NewService(stubServerAddr),
+		scraper.NewService(testenv.Endpoints().StubURL),
 		time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local),
 	)
 	if err != nil {
@@ -112,7 +112,7 @@ func TestCollectJobs_IntervalFromSchedule(t *testing.T) {
 	jobs, err := feed.CollectJobs(
 		t.Context(),
 		testenv.DB(),
-		scraper.NewService(stubServerAddr),
+		scraper.NewService(testenv.Endpoints().StubURL),
 		now,
 	)
 	if err != nil {
@@ -139,7 +139,7 @@ func TestCollectJobs_FailSoftWithoutSchedule(t *testing.T) {
 	jobs, err := feed.CollectJobs(
 		t.Context(),
 		testenv.DB(),
-		scraper.NewService(stubServerAddr),
+		scraper.NewService(testenv.Endpoints().StubURL),
 		time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local),
 	)
 	if err != nil {
@@ -170,7 +170,7 @@ func TestFeedPolling_HappyPath(t *testing.T) {
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
 			Next: mustTimeUTC("2026-07-15 10:05:00"),
 		},
-		ScrpSvc: scraper.NewService(stubServerAddr),
+		ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL),
 	}
 	if err := j.Do(t.Context()); err != nil {
 		t.Fatalf("job.Do returned an unexpected error: %v", err)
@@ -262,7 +262,7 @@ func TestFeedPolling_RePoll(t *testing.T) {
 					Last: mustTimeUTC("2026-07-15 09:55:00"),
 					Next: mustTimeUTC("2026-07-15 10:05:00"),
 				},
-				ScrpSvc: scraper.NewService(stubServerAddr),
+				ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL),
 			}
 
 			testenv.StubHTTP("feed.test", "/rss", tt.firstFixture)
@@ -307,7 +307,7 @@ func TestFeedPolling_NoSubscribers(t *testing.T) {
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
 			Next: mustTimeUTC("2026-07-15 10:05:00"),
 		},
-		ScrpSvc: scraper.NewService(stubServerAddr),
+		ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL),
 	}
 	if err := j.Do(t.Context()); err != nil {
 		t.Fatalf("job.Do returned an unexpected error: %v", err)
@@ -334,7 +334,7 @@ func TestFeedPolling_ArticleFetchFails(t *testing.T) {
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
 			Next: mustTimeUTC("2026-07-15 10:05:00"),
 		},
-		ScrpSvc: scraper.NewService(stubServerAddr),
+		ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL),
 	}
 	if err := j.Do(t.Context()); err != nil {
 		t.Errorf("job.Do returned %v, want nil (article fetch failures are fail-soft)", err)
@@ -365,7 +365,7 @@ func TestFeedPolling_FeedFetchFailure(t *testing.T) {
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
 			Next: mustTimeUTC("2026-07-15 10:05:00"),
 		},
-		ScrpSvc: scraper.NewService(stubServerAddr),
+		ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL),
 	}
 	if err := j.Do(t.Context()); err == nil {
 		t.Error("want an error when the feed itself fails to fetch, got nil")
@@ -391,7 +391,7 @@ func TestFeedPolling_EmptyFeed(t *testing.T) {
 			Last: mustTimeUTC("2026-07-15 09:55:00"),
 			Next: mustTimeUTC("2026-07-15 10:05:00"),
 		},
-		ScrpSvc: scraper.NewService(stubServerAddr),
+		ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL),
 	}
 	if err := j.Do(t.Context()); err == nil {
 		t.Error("want an error for a feed with zero items, got nil")
