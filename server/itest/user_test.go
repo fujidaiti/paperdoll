@@ -13,7 +13,7 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/feature/user"
 	"github.com/fujidaiti/paperdoll/server/infra"
-	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 	"github.com/google/go-cmp/cmp"
 )
 

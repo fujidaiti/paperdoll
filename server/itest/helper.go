@@ -8,7 +8,7 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/feature/user"
 	"github.com/fujidaiti/paperdoll/server/infra"
-	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 )
 
 // isDistinct checks if all comparable elements in v are uniqueue.

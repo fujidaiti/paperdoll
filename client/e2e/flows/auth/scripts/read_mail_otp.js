@@ -2,9 +2,9 @@
 // sent to ADDRESS (1 = the first one sent, the default), waiting until it
 // arrives.
 //
-// It reads the emails from the mail server's HTTP API, which the runner binds
-// to localhost:8026, and empties after each flow.
-const api = "http://localhost:8026/api/v1";
+// It reads the emails from the mail server's HTTP API, whose URL the runner
+// passes as MAIL_API. The runner empties the mailbox after each flow.
+const api = `${MAIL_API}/api/v1`;
 const nth = typeof NTH === "undefined" ? 1 : Number(NTH);
 const query = encodeURIComponent(`to:"${ADDRESS}"`);
 

@@ -10,7 +10,7 @@ import (
 
 	"github.com/fujidaiti/paperdoll/server/api"
 	"github.com/fujidaiti/paperdoll/server/feature/user"
-	"github.com/fujidaiti/paperdoll/server/itest/testenv"
+	"github.com/fujidaiti/paperdoll/server/testenv"
 )
 
 func TestAuthMiddleware_Success(t *testing.T) {
