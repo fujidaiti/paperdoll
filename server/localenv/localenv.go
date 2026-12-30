@@ -166,14 +166,14 @@ func TearDown() {
 
 // EndpointSet holds the addresses of the services in an environment.
 type EndpointSet struct {
-	// The connection string for Postgres.
-	DSN string
+	// The connection string for Postgres, and its port.
+	DSN, DBPort string
 
 	// The address of Mailpit's SMTP listener.
 	SMTPHost, SMTPPort string
 
-	// The base URL of Mailpit's UI and HTTP API.
-	MailURL string
+	// The base URL of Mailpit's UI and HTTP API, and its port.
+	MailURL, MailPort string
 
 	// The URL of the stub HTTP server. Use it as an HTTP proxy.
 	StubURL *url.URL
@@ -236,6 +236,7 @@ func startDBServer(ctx context.Context, opt LaunchOption) error {
 		return fmt.Errorf("failed to resolve the Postgres port: %w", err)
 	}
 	endpoints.DSN = dsn(port)
+	endpoints.DBPort = port.Port()
 
 	if err := openDB(ctx); err != nil {
 		return fmt.Errorf("failed to open the DB for migration: %w", err)
@@ -300,6 +301,7 @@ func startMailServer(ctx context.Context, opt LaunchOption) error {
 	endpoints.SMTPHost = hostIP
 	endpoints.SMTPPort = smtpPort.Port()
 	endpoints.MailURL = "http://" + net.JoinHostPort(hostIP, mailPort.Port())
+	endpoints.MailPort = mailPort.Port()
 	return nil
 }
 

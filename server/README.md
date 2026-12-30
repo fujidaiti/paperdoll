@@ -32,8 +32,8 @@ without relaunching, run `make db-migrate`.
 
 ### Ports
 
-`localenv` prints the ports it uses, under the variable names of `server/.env`.
-A port that is left out is picked automatically:
+`localenv` prints the ports it uses. A port that is left out is picked
+automatically:
 
 | Option        | Service                  | Variable in `server/.env` |
 | ------------- | ------------------------ | ------------------------- |
@@ -49,12 +49,12 @@ to the new `APP_PORT`.
 
 ### Mailpit
 
-Sent emails are visible in Mailpit's UI. `localenv` prints its URL. The mailbox
-is empty after every launch.
+Sent emails are visible in Mailpit's UI, at `http://127.0.0.1:<port>` with the
+port that `localenv` prints. The mailbox is empty after every launch.
 
 ### Postgres
 
-Connect with any tool, using the `DB_DSN` that `localenv` prints:
+Connect with any tool, using the `DB_DSN` in `server/.env`:
 
 ```sh
 psql "postgres://app:app@127.0.0.1:5432/app"

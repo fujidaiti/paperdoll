@@ -6,7 +6,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"io/fs"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -82,22 +81,13 @@ func run(args []string) (err error) {
 	if err := localenv.Mount(pages); err != nil {
 		return err
 	}
-	pageCount, err := countFiles(pages)
-	if err != nil {
-		return err
-	}
 
 	env := localenv.Endpoints()
 	fmt.Printf("localenv: ready (worktree %s, volume %s)\n", filepath.Base(root), opt.DBVolume)
-	// The names are those of the variables in server/.env, so that the lines can
-	// be copied there.
-	fmt.Printf("  DB_DSN=%s\n", env.DSN)
-	fmt.Printf("  APP_SMTP_HOST=%s\n", env.SMTPHost)
-	fmt.Printf("  APP_SMTP_PORT=%s\n", env.SMTPPort)
-	fmt.Printf("  APP_HTTP_PROXY=%s\n", env.StubURL)
-	fmt.Printf("  Mailpit UI: %s\n", env.MailURL)
-	fmt.Printf("  Stub pages: %s (%d files)\n", pagesDir, pageCount)
-	fmt.Println("Press Ctrl-C to stop.")
+	fmt.Printf("  Postgres: %s\n", env.DBPort)
+	fmt.Printf("  Mailpit SMTP: %s\n", env.SMTPPort)
+	fmt.Printf("  Mailpit UI: %s\n", env.MailPort)
+	fmt.Printf("  Stub HTTP server: %s\n", env.StubURL.Port())
 
 	<-ctx.Done()
 	return nil
@@ -152,16 +142,4 @@ func checkVolumeUnused(ctx context.Context, volume string) error {
 		)
 	}
 	return nil
-}
-
-// countFiles returns the number of files under root, at any depth.
-func countFiles(root string) (int, error) {
-	var n int
-	err := filepath.WalkDir(root, func(_ string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() {
-			n++
-		}
-		return err
-	})
-	return n, err
 }
