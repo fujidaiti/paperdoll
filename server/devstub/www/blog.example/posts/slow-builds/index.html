@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why our build got slower every week</title>
+    <meta name="description" content="A cache that never dropped old entries made each build a little slower." />
+    <meta property="og:site_name" content="Example Engineering" />
+  </head>
+  <body>
+    <article>
+      <h1>Why our build got slower every week</h1>
+      <p>For three months, our build got a little slower every week. No single change explained it, so nobody looked closely until a full build took twice as long as it had in the summer.</p>
+      <p>The cause was the cache that was supposed to make builds faster. Every build added entries, and nothing ever removed them. Each build first listed the whole cache, and the list kept growing.</p>
+      <p>We now delete entries that no build has used for two weeks. The listing step went from forty seconds to less than one, and the cache takes a tenth of the space on disk.</p>
+      <p>We also record how long each step takes and compare it with the previous week. A slow increase is hard to notice from one build to the next, but it is obvious in a table with one row per week.</p>
+    </article>
+  </body>
+</html>

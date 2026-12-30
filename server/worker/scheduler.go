@@ -7,6 +7,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/fujidaiti/paperdoll/server/cfg"
 	"github.com/fujidaiti/paperdoll/server/feature/feed"
 	"github.com/fujidaiti/paperdoll/server/feature/newspaper"
 	"github.com/fujidaiti/paperdoll/server/feature/scraper"
@@ -33,7 +34,12 @@ func StartScheduler(ctx context.Context) {
 		panic(err)
 	}
 
-	scraperSvc := scraper.NewService(nil)
+	config, err := cfg.Read()
+	if err != nil {
+		panic(err)
+	}
+
+	scraperSvc := scraper.NewService(config.HTTPProxy)
 
 	p := &pool{}
 	p.start(ctx, 16)

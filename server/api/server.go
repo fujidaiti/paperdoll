@@ -54,7 +54,8 @@ func StartServer(ctx context.Context) {
 		panic(err)
 	}
 
-	srv := NewServer(db, nil, emailSender)
+	srv := NewServer(db, config.HTTPProxy, emailSender)
+	srv.Addr = fmt.Sprintf(":%d", config.Port)
 	srv.BaseContext = func(_ net.Listener) context.Context { return ctx }
 	defer func() {
 		fmt.Println("Shutting down API server...")
