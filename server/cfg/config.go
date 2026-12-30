@@ -3,6 +3,7 @@ package cfg
 import (
 	"errors"
 	"fmt"
+	"net/url"
 
 	"github.com/caarlos0/env/v11"
 )
@@ -10,6 +11,14 @@ import (
 // Config holds the app's configuration. All environment variable names must start with
 // the prefix "APP_" followed by the name given in the env tags, e.g., APP_EMAIL_HOST.
 type Config struct {
+	// The port the API server listens on.
+	Port uint16 `env:"PORT,required,notEmpty"`
+
+	// The HTTP proxy that external pages and feeds are fetched through.
+	// If nil, they are fetched directly. In development, this is the stub HTTP
+	// server of the localenv command.
+	HTTPProxy *url.URL `env:"HTTP_PROXY"`
+
 	// The method used to send emails. Possible values are:
 	//
 	//  - [EmailTransportDebug], which uses SMTP to communicate with a development

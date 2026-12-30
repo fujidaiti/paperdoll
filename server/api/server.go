@@ -54,7 +54,8 @@ func StartServer(ctx context.Context) {
 		panic(err)
 	}
 
-	srv := NewServer(db, nil, emailSender)
+	srv := NewServer(db, config.HTTPProxy, emailSender)
+	srv.Addr = fmt.Sprintf(":%d", config.Port)
 	srv.BaseContext = func(_ net.Listener) context.Context { return ctx }
 	defer func() {
 		fmt.Println("Shutting down API server...")
@@ -82,6 +83,9 @@ func StartServer(ctx context.Context) {
 	}
 }
 
+// NewServer creates the API server. The caller decides the address to listen on.
+// httpProxy is the proxy that external pages and feeds are fetched through, or
+// nil to fetch them directly.
 func NewServer(db *sql.DB, httpProxy *url.URL, emailSender infra.EmailSender) *http.Server {
 	scrp := scraper.NewService(httpProxy)
 	h := &Handler{
@@ -119,7 +123,6 @@ func NewServer(db *sql.DB, httpProxy *url.URL, emailSender infra.EmailSender) *h
 	mux.HandleFunc("POST /signin", h.signIn)
 
 	return &http.Server{
-		Addr:    ":8080",
 		Handler: mux,
 		// Slowloris attack prevention
 		ReadHeaderTimeout: 5 * time.Second,

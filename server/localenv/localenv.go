@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -23,6 +24,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -31,6 +33,7 @@ import (
 
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/client"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 	"github.com/testcontainers/testcontainers-go/wait"
@@ -58,6 +61,16 @@ type LaunchOption struct {
 	// HTTP API, and the stub HTTP server. Zero picks a free port. [Endpoints]
 	// returns the ports in use.
 	DBPort, SMTPPort, MailPort, StubPort int
+
+	// The name of a Docker volume that keeps the DB across launches. It is
+	// created if it doesn't exist. If empty, the DB is gone with the container.
+	//
+	// The caller must make sure that no other container uses the volume,
+	// because two Postgres servers on the same data would corrupt it.
+	DBVolume string
+
+	// Whether to delete DBVolume before launching.
+	Fresh bool
 }
 
 // SetUp starts Postgres, Mailpit and the stub HTTP server, and migrates the
@@ -182,19 +195,39 @@ var (
 )
 
 func startDBServer(ctx context.Context, opt LaunchOption) error {
-	var err error
-	dbServer, err = postgres.Run(ctx,
-		"postgres:18-alpine",
+	opts := []testcontainers.ContainerCustomizer{
 		postgres.WithSQLDriver("pgx"),
 		postgres.WithDatabase(dbName),
 		postgres.WithUsername(dbUser),
 		postgres.WithPassword(dbPassword),
 		withPortBindings(map[string]int{dbContainerPort: opt.DBPort}),
+		// Wait for a connection rather than for a log message: how many times
+		// Postgres logs that it is ready depends on whether the volume has data.
 		testcontainers.WithWaitStrategy(
-			wait.ForLog("database system is ready to accept connections").
-				WithOccurrence(2).WithStartupTimeout(5*time.Second),
+			wait.ForSQL(dbContainerPort, "pgx", func(_ string, port network.Port) string { return dsn(port) }).
+				WithStartupTimeout(60 * time.Second),
 		),
-	)
+	}
+	if opt.DBVolume != "" {
+		if opt.Fresh {
+			if err := removeVolume(ctx, opt.DBVolume); err != nil {
+				return err
+			}
+		}
+		opts = append(opts,
+			// Don't use testcontainers.WithMounts here. It labels the volume as a
+			// part of the session, so Ryuk would delete it with the containers.
+			testcontainers.WithHostConfigModifier(func(hc *container.HostConfig) {
+				hc.Binds = append(hc.Binds, opt.DBVolume+":/var/lib/postgresql")
+			}),
+			// The postgres module turns fsync off by default, which could corrupt
+			// the volume if Docker or the machine stops abruptly.
+			testcontainers.WithCmd("postgres"),
+		)
+	}
+
+	var err error
+	dbServer, err = postgres.Run(ctx, "postgres:18-alpine", opts...)
 	if err != nil {
 		return fmt.Errorf("failed to launch the Postgres container (host port: %s): %w", describePort(opt.DBPort), err)
 	}
@@ -209,6 +242,21 @@ func startDBServer(ctx context.Context, opt LaunchOption) error {
 	}
 	if err := migration.Run(ctx, db, "up", nil); err != nil {
 		return fmt.Errorf("failed to migrate DB: %w", err)
+	}
+	return nil
+}
+
+// removeVolume deletes a Docker volume. It does nothing if the volume doesn't
+// exist, and fails if a container uses it.
+func removeVolume(ctx context.Context, name string) error {
+	docker, err := testcontainers.NewDockerClientWithOpts(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to connect to Docker: %w", err)
+	}
+	defer func() { _ = docker.Close() }()
+	// Force only makes Docker ignore a volume that doesn't exist.
+	if _, err := docker.VolumeRemove(ctx, name, client.VolumeRemoveOptions{Force: true}); err != nil {
+		return fmt.Errorf("failed to delete the volume %s: %w", name, err)
 	}
 	return nil
 }
@@ -352,7 +400,8 @@ var (
 // its outbound HTTP proxy) replies with the file at fp for requests to
 // host+path, replacing the existing rule for them if any. The host includes the
 // port if the URL has one. The query string of a request is ignored. The
-// content type is inferred from fp's extension:
+// content type is inferred from fp's extension, or from the file's content if
+// the extension is not .html, .json or .xml:
 //
 //	localenv.StubHTTP("en.wikipedia.org", "/w/api.php", "./testdata/wikipedia_feed.xml")
 //
@@ -362,6 +411,41 @@ func StubHTTP(host, path, fp string) {
 	stubRulesMu.Lock()
 	defer stubRulesMu.Unlock()
 	stubRules[host+path] = fp
+}
+
+// Mount registers a rule for every file under root, as [StubHTTP] does. The
+// first directory in root is the host, and the rest is the path. For example,
+// the file root/www.news.com/path/to/file answers
+// http://www.news.com/path/to/file.
+//
+// A file named index.html also answers the path of its directory, which ends
+// with a slash: root/www.news.com/index.html answers http://www.news.com/ too.
+//
+// Existing rules for other URLs are kept. Files added to root later need
+// another call.
+func Mount(root string) error {
+	return filepath.WalkDir(root, func(fp string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return fmt.Errorf("failed to mount %s: %w", root, err)
+		}
+		if d.IsDir() {
+			return nil
+		}
+		rel, err := filepath.Rel(root, fp)
+		if err != nil {
+			return fmt.Errorf("failed to mount %s: %w", root, err)
+		}
+		host, path, ok := strings.Cut(filepath.ToSlash(rel), "/")
+		if !ok {
+			// The file is directly in root, so it belongs to no host.
+			return nil
+		}
+		StubHTTP(host, "/"+path, fp)
+		if d.Name() == "index.html" {
+			StubHTTP(host, "/"+strings.TrimSuffix(path, "index.html"), fp)
+		}
+		return nil
+	})
 }
 
 func clearStubRules() {
@@ -380,8 +464,14 @@ func handleHTTPRequest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	data, err := os.ReadFile(fp)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("request matched rule %q, but fixture not found in %q", key, fp), http.StatusNotFound)
+		return
+	}
+
 	var mime string
-	switch ext := filepath.Ext(fp); ext {
+	switch filepath.Ext(fp) {
 	case ".html":
 		mime = "text/html; charset=utf-8"
 	case ".json":
@@ -389,13 +479,7 @@ func handleHTTPRequest(w http.ResponseWriter, r *http.Request) {
 	case ".xml":
 		mime = "application/xml; charset=utf-8"
 	default:
-		panic(fmt.Sprintf("unsupported stub file extension: %q", ext))
-	}
-
-	data, err := os.ReadFile(fp)
-	if err != nil {
-		http.Error(w, fmt.Sprintf("request matched rule %q, but fixture not found in %q", key, fp), http.StatusNotFound)
-		return
+		mime = http.DetectContentType(data)
 	}
 
 	w.Header().Set("Content-Type", mime)
