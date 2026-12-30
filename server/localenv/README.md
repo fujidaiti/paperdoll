@@ -10,10 +10,11 @@ credentials.
 The central concept is an **environment**, which consists of three services:
 
 - A Postgres container.
-- A [Mailpit](https://mailpit.axllent.org/) container, which receives the emails
-  that the server sends.
+- A [Mailpit] container, which receives the emails that the server sends.
 - A stub HTTP server, which answers the server's requests to external sites from
   local files.
+
+[Mailpit]: https://mailpit.axllent.org/
 
 ```mermaid
 flowchart LR
