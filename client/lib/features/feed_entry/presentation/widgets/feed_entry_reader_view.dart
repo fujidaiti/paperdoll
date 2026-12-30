@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperdoll/core/ui/tokens/app_spacing.dart';
 import 'package:paperdoll/core/ui/widgets/archived_banner.dart';
 import 'package:paperdoll/core/ui/widgets/body_text.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed_entry/domain/feed_entry.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/feed_entry_content_webview.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/reader_tab_view.dart';
@@ -27,9 +26,7 @@ class const FeedEntryReaderView({required final FeedEntry entry, super.key})
       banner: (entry.archived ?? false)
           ? Semantics(
               identifier: FeedEntryReaderViewId.archivedBanner,
-              child: const ArchivedBanner(
-                key: AppDebugKey.feedEntryReaderArchivedBanner,
-              ),
+              child: const ArchivedBanner(),
             )
           : null,
       article: hasContent

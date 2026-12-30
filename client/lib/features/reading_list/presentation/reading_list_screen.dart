@@ -14,7 +14,6 @@ import 'package:paperdoll/core/ui/widgets/app_divider.dart';
 import 'package:paperdoll/core/ui/widgets/async_value_view.dart';
 import 'package:paperdoll/core/ui/widgets/empty_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/scrollable_fill.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/reading_list/domain/reading_list_item.dart';
 import 'package:paperdoll/features/reading_list/presentation/providers/reading_list_providers.dart';
 import 'package:paperdoll/features/reading_list/presentation/widgets/reading_list_row.dart';
@@ -33,13 +32,11 @@ class const ReadingListScreen({super.key}) extends ConsumerWidget {
     return Semantics(
       identifier: ReadingListScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.readingListScreen,
         appBar: AppBar(
           actions: [
             Semantics(
               identifier: ReadingListScreenId.archivedButton,
               child: IconButton(
-                key: AppDebugKey.archivedButton,
                 tooltip: 'Archived',
                 icon: const Icon(Icons.archive_outlined),
                 onPressed: () =>
@@ -49,7 +46,6 @@ class const ReadingListScreen({super.key}) extends ConsumerWidget {
             Semantics(
               identifier: ReadingListScreenId.settingsButton,
               child: IconButton(
-                key: AppDebugKey.settingsButton,
                 tooltip: 'Settings',
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () => context.pushNamed(routeSettingsName),
@@ -138,7 +134,6 @@ class _ReadingListState extends ConsumerState<_ReadingList> {
     // Optimistically update UI first
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        key: AppDebugKey.archiveSuccessSnackBar,
         persist: false,
         content: Text(
           'Archived "${item.title}"',

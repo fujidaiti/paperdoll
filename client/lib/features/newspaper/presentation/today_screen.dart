@@ -15,7 +15,6 @@ import 'package:paperdoll/core/ui/widgets/error_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/heading_text.dart';
 import 'package:paperdoll/core/ui/widgets/loading_indicator.dart';
 import 'package:paperdoll/core/util/date_format.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/newspaper/domain/story.dart';
 import 'package:paperdoll/features/newspaper/presentation/providers/newspaper_providers.dart';
 import 'package:paperdoll/features/newspaper/presentation/widgets/newer_issue_banner.dart';
@@ -74,7 +73,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     return Semantics(
       identifier: TodayScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.todayScreen,
         body: RefreshIndicator(
           key: _refreshIndicatorKey,
           onRefresh: () => ref.refresh(todayNewspaperProvider.future),
@@ -127,7 +125,6 @@ class const _TodayAppBar({required final DateTime? publishedAt})
         Semantics(
           identifier: TodayAppBarId.settingsButton,
           child: IconButton(
-            key: AppDebugKey.settingsButton,
             tooltip: 'Settings',
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => context.pushNamed(routeSettingsName),
@@ -166,10 +163,7 @@ List<Widget> _storySlivers(
       SliverToBoxAdapter(
         child: Semantics(
           identifier: TodayScreenId.newerIssueBanner,
-          child: NewerIssueBanner(
-            key: AppDebugKey.newerIssueBanner,
-            onTap: onShowNewerIssue,
-          ),
+          child: NewerIssueBanner(onTap: onShowNewerIssue),
         ),
       ),
     if (stories.isEmpty)
@@ -186,7 +180,6 @@ List<Widget> _storySlivers(
           return Semantics(
             identifier: TodayScreenId.storyCard(story.title),
             child: StoryCard(
-              key: AppDebugKey.storyCard(story.title),
               story: story,
               onTap: () => _openStory(context, story),
             ),

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/original_page_webview.dart';
 
 abstract final class ReaderTabViewId {
@@ -37,14 +36,11 @@ class const ReaderTabView({
             tabs: [
               Semantics(
                 identifier: ReaderTabViewId.articleTab,
-                child: const Tab(
-                  key: AppDebugKey.readerArticleTab,
-                  text: 'Article',
-                ),
+                child: const Tab(text: 'Article'),
               ),
               Semantics(
                 identifier: ReaderTabViewId.webTab,
-                child: const Tab(key: AppDebugKey.readerWebTab, text: 'Web'),
+                child: const Tab(text: 'Web'),
               ),
             ],
           ),

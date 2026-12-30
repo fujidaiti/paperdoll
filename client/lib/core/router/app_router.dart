@@ -1,7 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:paperdoll/core/router/routes.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/auth/presentation/providers/auth_providers.dart';
 import 'package:paperdoll/features/auth/presentation/sign_in_screen.dart';
 import 'package:paperdoll/features/auth/presentation/sign_up_screen.dart';
@@ -224,7 +223,6 @@ class const _ScaffoldWithNavBar({
         onDestinationSelected: navigationShell.goBranch,
         destinations: [
           const NavigationDestination(
-            key: AppDebugKey.todayNavDestination,
             icon: Icon(Icons.article_outlined),
             selectedIcon: Icon(Icons.article),
             label: 'Today',
@@ -232,7 +230,6 @@ class const _ScaffoldWithNavBar({
           Semantics(
             identifier: ScaffoldWithNavBarId.readingListNavDestination,
             child: const NavigationDestination(
-              key: AppDebugKey.readingListNavDestination,
               icon: Icon(Icons.bookmark_outline),
               selectedIcon: Icon(Icons.bookmark),
               label: 'Reading list',
@@ -241,7 +238,6 @@ class const _ScaffoldWithNavBar({
           Semantics(
             identifier: ScaffoldWithNavBarId.feedsNavDestination,
             child: const NavigationDestination(
-              key: AppDebugKey.feedsNavDestination,
               icon: Icon(Icons.rss_feed),
               label: 'Feeds',
             ),

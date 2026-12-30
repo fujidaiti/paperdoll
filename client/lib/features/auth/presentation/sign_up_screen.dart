@@ -7,7 +7,6 @@ import 'package:paperdoll/core/error/domain_error.dart';
 import 'package:paperdoll/core/router/routes.dart';
 import 'package:paperdoll/core/ui/tokens/app_spacing.dart';
 import 'package:paperdoll/core/ui/widgets/gap.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/auth/presentation/providers/auth_providers.dart';
 import 'package:paperdoll/features/auth/presentation/verify_email_screen.dart';
 
@@ -81,7 +80,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return Semantics(
       identifier: SignUpScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.signUpScreen,
         appBar: AppBar(title: const Text('Sign up')),
         body: Padding(
           padding: const EdgeInsets.all(spacingMd),
@@ -92,7 +90,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               Semantics(
                 identifier: SignUpScreenId.emailField,
                 child: TextField(
-                  key: AppDebugKey.signUpEmailField,
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
@@ -105,7 +102,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               Semantics(
                 identifier: SignUpScreenId.passwordField,
                 child: TextField(
-                  key: AppDebugKey.signUpPasswordField,
                   controller: _passwordController,
                   obscureText: true,
                   decoration: const InputDecoration(
@@ -119,7 +115,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               Semantics(
                 identifier: SignUpScreenId.submitButton,
                 child: FilledButton(
-                  key: AppDebugKey.signUpSubmitButton,
                   onPressed: _submitting ? null : () => unawaited(_submit()),
                   child: const Text('Sign up'),
                 ),
@@ -128,7 +123,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               Semantics(
                 identifier: SignUpScreenId.goToSignInButton,
                 child: TextButton(
-                  key: AppDebugKey.signUpGoToSignInButton,
                   onPressed: () => context.goNamed(routeSignInName),
                   child: const Text('Already have an account? Sign in'),
                 ),

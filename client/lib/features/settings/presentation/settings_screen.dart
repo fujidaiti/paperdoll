@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:paperdoll/core/platform/app_version.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/auth/presentation/providers/auth_providers.dart';
 
 abstract final class SettingsScreenId {
@@ -32,14 +31,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Semantics(
       identifier: SettingsScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.settingsScreen,
         appBar: AppBar(title: const Text('Settings')),
         body: ListView(
           children: [
             Semantics(
               identifier: SettingsScreenId.signOutButton,
               child: ListTile(
-                key: AppDebugKey.signOutButton,
                 leading: const Icon(Icons.logout),
                 title: const Text('Sign out'),
                 enabled: !_submitting,

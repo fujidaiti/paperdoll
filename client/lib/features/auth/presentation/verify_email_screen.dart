@@ -7,7 +7,6 @@ import 'package:paperdoll/core/error/domain_error.dart';
 import 'package:paperdoll/core/router/routes.dart';
 import 'package:paperdoll/core/ui/tokens/app_spacing.dart';
 import 'package:paperdoll/core/ui/widgets/gap.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/auth/presentation/providers/auth_providers.dart';
 
 /// Why the pending attempt can no longer be verified. Both ends stop the
@@ -145,10 +144,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       _codeController.clear();
       setState(() => _inlineError = null);
       messenger.showSnackBar(
-        SnackBar(
-          key: AppDebugKey.verifyEmailCodeSentSnackBar,
-          content: Text('A new code was sent to ${attempt.email}'),
-        ),
+        SnackBar(content: Text('A new code was sent to ${attempt.email}')),
       );
     } on DomainError catch (error) {
       if (!mounted || _handleDeadEnd(error)) {
@@ -173,7 +169,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     return Semantics(
       identifier: VerifyEmailScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.verifyEmailScreen,
         appBar: AppBar(
           title: const Text('Verify your email'),
           leading: IconButton(
@@ -208,7 +203,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       Semantics(
         identifier: VerifyEmailScreenId.codeField,
         child: TextField(
-          key: AppDebugKey.verifyEmailCodeField,
           controller: _codeController,
           keyboardType: TextInputType.number,
           maxLength: _codeLength,
@@ -224,7 +218,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         child: Semantics(
           identifier: VerifyEmailScreenId.submitButton,
           child: FilledButton(
-            key: AppDebugKey.verifyEmailSubmitButton,
             onPressed: canSubmit ? () => unawaited(_submit(attempt)) : null,
             child: const Text('Continue'),
           ),
@@ -237,7 +230,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         child: Semantics(
           identifier: VerifyEmailScreenId.resendButton,
           child: TextButton(
-            key: AppDebugKey.verifyEmailResendButton,
             onPressed: _submitting ? null : () => unawaited(_resend(attempt)),
             child: const Text('Send another code'),
           ),
@@ -254,7 +246,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         Semantics(
           identifier: VerifyEmailScreenId.startOverButton,
           child: FilledButton(
-            key: AppDebugKey.verifyEmailStartOverButton,
             onPressed: () => _leaveFor(routeSignUpName),
             child: const Text('Back to sign up'),
           ),
@@ -266,7 +257,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         Semantics(
           identifier: VerifyEmailScreenId.goToSignInButton,
           child: FilledButton(
-            key: AppDebugKey.verifyEmailGoToSignInButton,
             onPressed: () => _leaveFor(routeSignInName),
             child: const Text('Go to sign in'),
           ),

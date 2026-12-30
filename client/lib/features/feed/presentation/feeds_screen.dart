@@ -9,7 +9,6 @@ import 'package:paperdoll/core/ui/widgets/app_divider.dart';
 import 'package:paperdoll/core/ui/widgets/async_value_view.dart';
 import 'package:paperdoll/core/ui/widgets/empty_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/scrollable_fill.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed/domain/feed.dart';
 import 'package:paperdoll/features/feed/presentation/providers/feed_providers.dart';
 import 'package:paperdoll/features/feed/presentation/widgets/feed_row.dart';
@@ -28,13 +27,11 @@ class const FeedsScreen({super.key}) extends ConsumerWidget {
     return Semantics(
       identifier: FeedsScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.feedsScreen,
         appBar: AppBar(
           actions: [
             Semantics(
               identifier: FeedsScreenId.addFeedButton,
               child: IconButton(
-                key: AppDebugKey.addFeedButton,
                 tooltip: 'Add feed',
                 icon: const Icon(Icons.add),
                 onPressed: () => context.pushNamed(routeFeedSearchName),
@@ -43,7 +40,6 @@ class const FeedsScreen({super.key}) extends ConsumerWidget {
             Semantics(
               identifier: FeedsScreenId.settingsButton,
               child: IconButton(
-                key: AppDebugKey.settingsButton,
                 tooltip: 'Settings',
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () => context.pushNamed(routeSettingsName),
@@ -106,7 +102,6 @@ class const _FeedsList({
           return Semantics(
             identifier: FeedsListId.feedRow(feed.title),
             child: FeedRow(
-              key: AppDebugKey.feedRow(feed.title),
               feed: feed,
               onTap: () => context.pushNamed(
                 routeFeedDetailName,

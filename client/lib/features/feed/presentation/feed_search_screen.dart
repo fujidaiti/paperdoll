@@ -9,7 +9,6 @@ import 'package:paperdoll/core/ui/widgets/app_divider.dart';
 import 'package:paperdoll/core/ui/widgets/async_value_view.dart';
 import 'package:paperdoll/core/ui/widgets/empty_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/gap.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed/domain/feed_candidate.dart';
 import 'package:paperdoll/features/feed/presentation/providers/feed_providers.dart';
 import 'package:paperdoll/features/feed/presentation/widgets/feed_candidate_tile.dart';
@@ -56,10 +55,7 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
           .read(feedSearchControllerProvider.notifier)
           .subscribe(candidate.url);
       messenger.showSnackBar(
-        SnackBar(
-          key: AppDebugKey.subscribeSuccessSnackBar,
-          content: Text('Subscribed to ${candidate.title}'),
-        ),
+        SnackBar(content: Text('Subscribed to ${candidate.title}')),
       );
       router.pop();
     } on DomainError catch (error) {
@@ -77,7 +73,6 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
     return Semantics(
       identifier: FeedSearchScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.feedSearchScreen,
         appBar: AppBar(title: const Text('Add feed')),
         body: Column(
           children: [
@@ -89,7 +84,6 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
                     child: Semantics(
                       identifier: FeedSearchScreenId.textField,
                       child: TextField(
-                        key: AppDebugKey.feedSearchTextField,
                         controller: _queryController,
                         keyboardType: TextInputType.url,
                         decoration: const InputDecoration(
@@ -104,7 +98,6 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
                   Semantics(
                     identifier: FeedSearchScreenId.searchButton,
                     child: FilledButton(
-                      key: AppDebugKey.feedSearchButton,
                       onPressed: () => unawaited(_search()),
                       child: const Text('Search'),
                     ),
@@ -137,7 +130,6 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
         return Semantics(
           identifier: FeedSearchScreenId.candidateTile(candidate.title),
           child: FeedCandidateTile(
-            key: AppDebugKey.feedCandidateTile(candidate.title),
             candidate: candidate,
             isSubscribing: _subscribingIndex == index,
             onSubscribe: () => unawaited(_subscribe(candidate, index)),

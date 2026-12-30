@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:paperdoll/core/ui/widgets/async_value_view.dart';
 import 'package:paperdoll/core/ui/widgets/heading_text.dart';
 import 'package:paperdoll/core/util/link_launcher.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/feed_entry/domain/feed_entry.dart';
 import 'package:paperdoll/features/feed_entry/presentation/providers/feed_entry_providers.dart';
 import 'package:paperdoll/features/feed_entry/presentation/widgets/feed_entry_reader_view.dart';
@@ -25,22 +24,17 @@ class const FeedEntryReaderScreen({required final int id, super.key})
     return Semantics(
       identifier: FeedEntryReaderScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.feedEntryReaderScreen,
         appBar: AppBar(
           title: Semantics(
             identifier: entry != null
                 ? FeedEntryReaderScreenId.title(entry.title)
                 : null,
-            child: HeadingText(
-              entry?.title ?? '',
-              key: entry != null ? AppDebugKey.readerTitle(entry.title) : null,
-            ),
+            child: HeadingText(entry?.title ?? ''),
           ),
           actions: [
             if (entry != null) _ReadingListActions(id: id, entry: entry),
             if (entry != null)
               IconButton(
-                key: AppDebugKey.feedEntryReaderOpenOriginalButton,
                 tooltip: 'Open original',
                 icon: const Icon(Icons.open_in_new),
                 onPressed: () =>
@@ -103,7 +97,6 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
           child: Semantics(
             identifier: ReadingListActionsId.bookmarkButton,
             child: IconButton(
-              key: AppDebugKey.feedEntryReaderBookmarkButton,
               tooltip: entry.saved
                   ? 'Remove from reading list'
                   : 'Save to reading list',
@@ -122,7 +115,6 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
             child: Semantics(
               identifier: ReadingListActionsId.archiveButton,
               child: IconButton(
-                key: AppDebugKey.feedEntryReaderArchiveButton,
                 tooltip: archived ? 'Unarchive' : 'Archive',
                 icon: Icon(
                   archived ? Icons.unarchive_outlined : Icons.archive_outlined,
@@ -158,34 +150,18 @@ class _ReadingListActionsState extends ConsumerState<_ReadingListActions> {
   }
 
   Future<void> _save() => _run(
-    const SnackBar(
-      key: AppDebugKey.saveToReadingListSuccessSnackBar,
-      content: Text('Saved to reading list'),
-    ),
+    const SnackBar(content: Text('Saved to reading list')),
     _controller.save,
   );
 
   Future<void> _unsave() => _run(
-    const SnackBar(
-      key: AppDebugKey.removeFromReadingListSuccessSnackBar,
-      content: Text('Removed from reading list'),
-    ),
+    const SnackBar(content: Text('Removed from reading list')),
     _controller.remove,
   );
 
-  Future<void> _archive() => _run(
-    const SnackBar(
-      key: AppDebugKey.archiveSuccessSnackBar,
-      content: Text('Archived'),
-    ),
-    _controller.archive,
-  );
+  Future<void> _archive() =>
+      _run(const SnackBar(content: Text('Archived')), _controller.archive);
 
-  Future<void> _unarchive() => _run(
-    const SnackBar(
-      key: AppDebugKey.unarchiveSuccessSnackBar,
-      content: Text('Unarchived'),
-    ),
-    _controller.unarchive,
-  );
+  Future<void> _unarchive() =>
+      _run(const SnackBar(content: Text('Unarchived')), _controller.unarchive);
 }

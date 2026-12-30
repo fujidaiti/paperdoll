@@ -91,8 +91,8 @@ properties:
   state: signedIn # fresh (signed out) or signedIn (the test account)
 ---
 - runFlow: ../common/start.yaml
-- extendedWaitUntil: { visible: { id: todayScreen }, timeout: 20000 }
-- tapOn: { id: settingsButton }
+- extendedWaitUntil: { visible: { id: "TodayScreen:screen" }, timeout: 20000 }
+- tapOn: { id: "TodayAppBar:settingsButton" }
 ```
 
 The runner checks every selected flow's header before it starts anything, and
@@ -113,12 +113,14 @@ properties:
   runner creates the test account before every seeder runs and passes its user
   ID, so a seeder can add data for it. `state` only decides whether the app
   starts signed in as that account.
-- **Selectors.** Maestro can't see Flutter keys. Wrap each widget a flow targets
-  in `Semantics(identifier: AppDebugKey.<name>.value, ...)`, so widget tests (by
-  key) and flows (by `id:`) use the same name. To match an id together with
-  state, such as `{id: ..., enabled: true}`, wrap it in `MergeSemantics` too.
-  Escape regular expression characters in titles used in ids, such as
-  `readingList:<title>`.
+- **Selectors.** Select widgets by semantics identifier (`id:`). Each identifier
+  is a member of the `...Id` class above the widget that uses it, such as
+  `FeedsScreenId.addFeedButton`, and its value is `<widget name>:<member name>`,
+  such as `FeedsScreen:addFeedButton`. List items end with their title:
+  `ReadingListRow:row:<title>`. Widget tests use the same identifiers; see
+  `client/test/README.md` for how to define one. To match an id together with
+  state, such as `{id: ..., enabled: true}`, wrap the widget in `MergeSemantics`
+  too. Escape regular expression characters in titles used in ids.
 - **Waiting.** Use `extendedWaitUntil` with an explicit `timeout` for slow
   steps, such as the first screen after launch. Check the result of an action
   where it lands (a list after a refresh, a screen, an email), not a snackbar:

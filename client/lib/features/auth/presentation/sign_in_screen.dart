@@ -7,7 +7,6 @@ import 'package:paperdoll/core/error/domain_error.dart';
 import 'package:paperdoll/core/router/routes.dart';
 import 'package:paperdoll/core/ui/tokens/app_spacing.dart';
 import 'package:paperdoll/core/ui/widgets/gap.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/auth/presentation/providers/auth_providers.dart';
 
 abstract final class SignInScreenId {
@@ -63,7 +62,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return Semantics(
       identifier: SignInScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.signInScreen,
         appBar: AppBar(title: const Text('Sign in')),
         body: Padding(
           padding: const EdgeInsets.all(spacingMd),
@@ -74,7 +72,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Semantics(
                 identifier: SignInScreenId.emailField,
                 child: TextField(
-                  key: AppDebugKey.signInEmailField,
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
@@ -87,7 +84,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Semantics(
                 identifier: SignInScreenId.passwordField,
                 child: TextField(
-                  key: AppDebugKey.signInPasswordField,
                   controller: _passwordController,
                   obscureText: true,
                   decoration: const InputDecoration(
@@ -101,7 +97,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Semantics(
                 identifier: SignInScreenId.submitButton,
                 child: FilledButton(
-                  key: AppDebugKey.signInSubmitButton,
                   onPressed: _submitting ? null : () => unawaited(_submit()),
                   child: const Text('Sign in'),
                 ),
@@ -110,7 +105,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Semantics(
                 identifier: SignInScreenId.goToSignUpButton,
                 child: TextButton(
-                  key: AppDebugKey.signInGoToSignUpButton,
                   onPressed: () => context.goNamed(routeSignUpName),
                   child: const Text("Don't have an account? Sign up"),
                 ),

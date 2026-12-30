@@ -7,7 +7,6 @@ import 'package:paperdoll/core/ui/widgets/app_divider.dart';
 import 'package:paperdoll/core/ui/widgets/async_value_view.dart';
 import 'package:paperdoll/core/ui/widgets/empty_placeholder.dart';
 import 'package:paperdoll/core/ui/widgets/scrollable_fill.dart';
-import 'package:paperdoll/debug_keys.dart';
 import 'package:paperdoll/features/reading_list/domain/reading_list_item.dart';
 import 'package:paperdoll/features/reading_list/presentation/providers/reading_list_providers.dart';
 import 'package:paperdoll/features/reading_list/presentation/widgets/reading_list_row.dart';
@@ -25,7 +24,6 @@ class const ArchivedReadingListScreen({super.key}) extends ConsumerWidget {
     return Semantics(
       identifier: ArchivedReadingListScreenId.screen,
       child: Scaffold(
-        key: AppDebugKey.archivedReadingListScreen,
         appBar: AppBar(title: const Text('Archived')),
         body: RefreshIndicator(
           onRefresh: () => ref.refresh(archivedReadingListProvider.future),
