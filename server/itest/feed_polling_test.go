@@ -353,9 +353,9 @@ func TestFeedPolling_FeedFetchFailure(t *testing.T) {
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	// Force the feed's own re-fetch during polling to 404: seeding above
-	// already consumed a successful fetch of this URL, so point w3stub at
-	// a nonexistent (but still .xml, to avoid w3stub's extension
-	// check) file to make job.Do's fetch fail.
+	// already consumed a successful fetch of this URL, so point w3stub at a
+	// nonexistent (but still .xml, to avoid w3stub's extension check) file to
+	// make job.Do's fetch fail.
 	testenv.StubHTTP("feed.test", "/rss", "./testdata/nonexistent.xml")
 
 	j := &feed.Job{

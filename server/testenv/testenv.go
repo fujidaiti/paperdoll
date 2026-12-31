@@ -126,7 +126,8 @@ type EndpointSet struct {
 	// The base URL of Mailpit's UI and HTTP API.
 	MailURL string
 
-	// The URL of w3stub. Use it as an HTTP proxy.
+	// The URL of w3stub, the HTTP server that answers requests to external
+	// sites from local files. Use it as an HTTP proxy.
 	W3StubURL *url.URL
 }
 
@@ -277,7 +278,6 @@ func openDB(ctx context.Context) error {
 	return nil
 }
 
-// w3stub, the HTTP server that answers requests to external sites from local files.
 var w3stubServer *http.Server
 
 func startW3Stub(ctx context.Context, port int) error {

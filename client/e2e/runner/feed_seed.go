@@ -16,9 +16,9 @@ import (
 
 // seedFeedSuit_BbcNews subscribes the test account to BBC News through the
 // real [feed.Service.Subscribe] (fetching the fixture via w3stub, same as
-// the API server does) rather than inserting feeds/
-// feed_subscriptions rows directly, so the seeded state matches what a real
-// subscription flow produces, including the fixture's entries.
+// the API server does) rather than inserting feeds/feed_subscriptions rows
+// directly, so the seeded state matches what a real subscription flow
+// produces, including the fixture's entries.
 //
 // The entry the flows open also gets its content, as the polling job would
 // store it after scraping the article. Without content, the reader shows the

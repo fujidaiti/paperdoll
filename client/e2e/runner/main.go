@@ -32,8 +32,8 @@ import (
 )
 
 // The E2E runner. It owns the test environment (a test DB, a mail server and
-// w3stub, see [testenv]), builds and installs the app, and runs
-// each Maestro flow in its own session:
+// w3stub, see [testenv]), builds and installs the app, and runs each Maestro
+// flow in its own session:
 //
 //  1. creates the test account, seeds the DB with the flow's seeder, and
 //     starts a fresh API server;
