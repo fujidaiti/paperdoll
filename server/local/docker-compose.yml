@@ -2,8 +2,8 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
-      - "127.0.0.1:${SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${DEV_MAILPIT_PORT:-8025}:8025"
+      - "127.0.0.1:${APP_SMTP_PORT:-1025}:1025"
 
   postgres:
     image: postgres:18
@@ -12,7 +12,7 @@ services:
       POSTGRES_PASSWORD: app
       POSTGRES_DB: app
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${DEV_POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
@@ -25,10 +25,10 @@ services:
   stub:
     image: nginx:alpine
     ports:
-      - "127.0.0.1:${STUB_PORT:-8081}:80"
+      - "${APP_HTTP_PROXY:-127.0.0.1:8081}:80"
     volumes:
-      - ./server/devstub/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./server/devstub/www:/www:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./www:/www:ro
 
 volumes:
   postgres-data:

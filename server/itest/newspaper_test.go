@@ -401,7 +401,7 @@ func getNewspaperSummaryOrFatal(t *testing.T, path string, token user.Token) (in
 	req := httptest.NewRequest(http.MethodGet, path, nil)
 	req.Header.Set("Authorization", "Bearer "+token.Encode())
 	rec := httptest.NewRecorder()
-	api.NewServer(testenv.DB(), nil, noOpEmailSender).Handler.ServeHTTP(rec, req)
+	api.NewServer(0, testenv.DB(), nil, noOpEmailSender).Handler.ServeHTTP(rec, req)
 
 	var body api.NewspaperSummaryRes
 	if rec.Code == http.StatusOK {

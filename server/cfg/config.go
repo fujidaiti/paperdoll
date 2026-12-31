@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"reflect"
+	"strings"
 
 	"github.com/caarlos0/env/v11"
 )
@@ -14,8 +16,8 @@ type Config struct {
 	// The port the API server listens on.
 	Port uint16 `env:"PORT,required,notEmpty"`
 
-	// The HTTP proxy that external pages and feeds are fetched through.
-	// If nil, they are fetched directly.
+	// The HTTP proxy for requests to external websites, given as "host:port" or a URL.
+	// If nil, the requests are sent directly.
 	HTTPProxy *url.URL `env:"HTTP_PROXY"`
 
 	// The method used to send emails. Possible values are:
@@ -45,13 +47,29 @@ type Config struct {
 
 func Read() (Config, error) {
 	cfg := Config{}
-	if err := env.ParseWithOptions(&cfg, env.Options{Prefix: "APP_"}); err != nil {
+	opts := env.Options{
+		Prefix:  "APP_",
+		FuncMap: map[reflect.Type]env.ParserFunc{reflect.TypeFor[url.URL](): parseURL},
+	}
+	if err := env.ParseWithOptions(&cfg, opts); err != nil {
 		return Config{}, err
 	}
 	if err := validateEmailTransport(&cfg); err != nil {
 		return Config{}, err
 	}
 	return cfg, nil
+}
+
+// parseURL parses v as a URL, whose scheme is http if omitted.
+func parseURL(v string) (any, error) {
+	if !strings.Contains(v, "://") {
+		v = "http://" + v
+	}
+	u, err := url.Parse(v)
+	if err != nil {
+		return nil, err
+	}
+	return *u, nil
 }
 
 type EmailTransport string

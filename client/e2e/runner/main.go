@@ -589,6 +589,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 
 	env := testenv.Endpoints()
 	srv := api.NewServer(
+		opt.apiPort,
 		testenv.DB(),
 		env.StubURL,
 		&infra.DebugSMTPClient{
