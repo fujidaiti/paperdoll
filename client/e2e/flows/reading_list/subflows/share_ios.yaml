@@ -8,7 +8,7 @@ properties:
   subflow: true
 ---
 - openLink:
-    link: http://blog.localhost:${STUB_PORT}/clips/shared
+    link: http://blog.localhost:${W3STUB_PORT}/clips/shared
     browser: true
 - extendedWaitUntil:
     visible:

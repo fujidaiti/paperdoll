@@ -15,8 +15,8 @@ import (
 )
 
 // seedFeedSuit_BbcNews subscribes the test account to BBC News through the
-// real [feed.Service.Subscribe] (fetching the fixture via the stub HTTP
-// server, same as the API server does) rather than inserting feeds/
+// real [feed.Service.Subscribe] (fetching the fixture via w3stub, same as
+// the API server does) rather than inserting feeds/
 // feed_subscriptions rows directly, so the seeded state matches what a real
 // subscription flow produces, including the fixture's entries.
 //
@@ -27,7 +27,7 @@ import (
 func seedFeedSuit_BbcNews(ctx context.Context, db *sql.DB, uid int) error {
 	stubHTTP("feeds.bbci.co.uk", "/news/rss.xml", "testdata/bbc_news_rss.xml")
 
-	svc := feed.NewService(db, scraper.NewService(testenv.Endpoints().StubURL))
+	svc := feed.NewService(db, scraper.NewService(testenv.Endpoints().W3StubURL))
 	if _, err := svc.Subscribe(ctx, uid, *must(url.Parse("http://feeds.bbci.co.uk/news/rss.xml"))); err != nil {
 		return err
 	}

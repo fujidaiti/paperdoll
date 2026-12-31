@@ -32,7 +32,7 @@ import (
 )
 
 // The E2E runner. It owns the test environment (a test DB, a mail server and
-// a stub HTTP server, see [testenv]), builds and installs the app, and runs
+// w3stub, see [testenv]), builds and installs the app, and runs
 // each Maestro flow in its own session:
 //
 //  1. creates the test account, seeds the DB with the flow's seeder, and
@@ -43,12 +43,12 @@ import (
 //
 // Flows never call the runner. They read emails straight from the mail
 // server's HTTP API, whose URL they get as MAIL_API. Flows that open a page in
-// the browser get the stub HTTP server's port as STUB_PORT.
+// the browser get w3stub's port as W3STUB_PORT.
 //
 // Usage, from client/e2e:
 //
 //	go run ./runner --device <id> --api-port <port> --db-port <port>
-//	    --smtp-port <port> --mail-port <port> --stub-port <port>
+//	    --smtp-port <port> --mail-port <port> --w3stub-port <port>
 //	    [--profile] [--reuse-app] [<flow paths or globs>]
 //
 // Every port is required, so that runs from different worktrees can use
@@ -102,7 +102,7 @@ func run(args []string) error {
 	dbPort := fset.Int("db-port", 0, "host port of Postgres (required)")
 	smtpPort := fset.Int("smtp-port", 0, "host port of the mail server's SMTP listener (required)")
 	mailPort := fset.Int("mail-port", 0, "host port of the mail server's HTTP API (required)")
-	stubPort := fset.Int("stub-port", 0, "host port of the stub HTTP server (required)")
+	w3stubPort := fset.Int("w3stub-port", 0, "host port of w3stub (required)")
 	if err := fset.Parse(args); err != nil {
 		return err
 	}
@@ -119,7 +119,7 @@ func run(args []string) error {
 		{"--db-port", *dbPort},
 		{"--smtp-port", *smtpPort},
 		{"--mail-port", *mailPort},
-		{"--stub-port", *stubPort},
+		{"--w3stub-port", *w3stubPort},
 	} {
 		if p.port == 0 {
 			portErrs = append(portErrs, fmt.Errorf("%s is required", p.option))
@@ -151,7 +151,7 @@ func run(args []string) error {
 
 	if platform == platformAndroid {
 		// The app and the browser on the device reach these servers on the host.
-		ports := []int{*apiPort, *stubPort}
+		ports := []int{*apiPort, *w3stubPort}
 		defer stopAndroidPortForwarding(*device, ports)
 		if err := startAndroidPortForwarding(ctx, *device, ports); err != nil {
 			return err
@@ -166,10 +166,10 @@ func run(args []string) error {
 		}
 	}()
 	err = testenv.SetUp(ctx, testenv.LaunchOption{
-		DBPort:   *dbPort,
-		SMTPPort: *smtpPort,
-		MailPort: *mailPort,
-		StubPort: *stubPort,
+		DBPort:     *dbPort,
+		SMTPPort:   *smtpPort,
+		MailPort:   *mailPort,
+		W3StubPort: *w3stubPort,
 	})
 	if err != nil {
 		return err
@@ -590,7 +590,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	env := testenv.Endpoints()
 	srv := api.NewServer(
 		testenv.DB(),
-		env.StubURL,
+		env.W3StubURL,
 		&infra.DebugSMTPClient{
 			From: "e2e-runner@paperdoll.test",
 			Host: env.SMTPHost,
@@ -641,7 +641,7 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 		"--test-output-dir", filepath.Join(opt.outDir, "maestro"),
 		"-e", "E2E_AUTH_TOKEN=" + authToken,
 		"-e", "MAIL_API=" + env.MailURL,
-		"-e", "STUB_PORT=" + env.StubURL.Port(),
+		"-e", "W3STUB_PORT=" + env.W3StubURL.Port(),
 	}
 	if !opt.reinstallDriver {
 		args = append(args, "--no-reinstall-driver")
