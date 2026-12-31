@@ -10,6 +10,14 @@ setup:
 	go mod tidy
 	npm ci
 
+# Start the development infrastructure, or run another Docker Compose command on
+# it, given by C. The Compose project is named after the directory of the
+# worktree, so that each worktree has its own database.
+.PHONY: dev-infra
+dev-infra: C = up -d --wait
+dev-infra:
+	docker compose -p $(notdir $(CURDIR)) -f server/local/docker-compose.yml $(C)
+
 .PHONY: db-migrate
 db-migrate:
 	go run ./server/cmd/app/main.go migrate up
