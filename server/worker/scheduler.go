@@ -15,6 +15,15 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
+// The time limit for running jobs to finish during a shutdown. It must be longer
+// than the longest job, which is [newspaper.Job] with 1 minute of timeout and 10
+// seconds of cleanup. It must also be shorter than the time process managers
+// wait before killing the process, which is 90 seconds by default in systemd,
+// minus the 12 seconds that the scheduler can take to stop before the workers.
+const shutdownTimeout = 75 * time.Second
+
+// StartScheduler runs the periodic jobs until ctx is cancelled, and then waits
+// for the running ones to finish.
 func StartScheduler(ctx context.Context) {
 	dsn := os.Getenv("DB_DSN")
 	if len(dsn) == 0 {
@@ -45,7 +54,12 @@ func StartScheduler(ctx context.Context) {
 	p.start(ctx, 16)
 	defer func() {
 		fmt.Println("Shutting down workers...")
-		p.shutdown()
+		ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+		defer cancel()
+		if err := p.shutdown(ctx); err != nil {
+			fmt.Println("Graceful shutdown failed:")
+			fmt.Println(err)
+		}
 	}()
 
 	scheduler, err := gocron.NewScheduler()
