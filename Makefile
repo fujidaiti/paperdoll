@@ -10,8 +10,9 @@ setup:
 	go mod tidy
 	npm ci
 
-# Run a Docker Compose command, given by C, on the development infrastructure.
-# The project is named after the worktree, so that each one has its own database.
+# Start the development infrastructure, or run another Docker Compose command on
+# it, given by C. The Compose project is named after the directory of the
+# worktree, so that each worktree has its own database.
 .PHONY: dev-infra
 dev-infra: C = up -d --wait
 dev-infra:
