@@ -46,21 +46,21 @@ const (
 
 type LaunchOption struct {
 	// The host ports of Postgres, Mailpit's SMTP listener, Mailpit's UI and
-	// HTTP API, and the stub HTTP server. Zero picks a free port.
-	DBPort, SMTPPort, MailPort, StubPort int
+	// HTTP API, and w3stub. Zero picks a free port.
+	DBPort, SMTPPort, MailPort, W3StubPort int
 }
 
-// SetUp starts Postgres, Mailpit and the stub HTTP server, migrates the
-// database, and takes the snapshot of it that [TearDown] restores. It fails if a
-// given port is already taken.
+// SetUp starts Postgres, Mailpit and w3stub, migrates the database, and takes
+// the snapshot of it that [TearDown] restores. It fails if a given port is
+// already taken.
 //
 // Make sure to always call [ShutDown] even if this returns a non-nil error.
 func SetUp(ctx context.Context, opt LaunchOption) error {
-	if stubServer != nil || dbServer != nil || mailServer != nil {
+	if w3stubServer != nil || dbServer != nil || mailServer != nil {
 		panic("do not call SetUp twice")
 	}
-	// The stub goes first because it is the quickest one to fail.
-	if err := startStubServer(ctx, opt.StubPort); err != nil {
+	// w3stub goes first because it is the quickest one to fail.
+	if err := startW3Stub(ctx, opt.W3StubPort); err != nil {
 		return err
 	}
 	if err := startDBServer(ctx, opt); err != nil {
@@ -83,9 +83,9 @@ func ShutDown(ctx context.Context) error {
 		err3 = mailServer.Terminate(ctx)
 		mailServer = nil
 	}
-	if stubServer != nil {
-		err4 = stubServer.Shutdown(ctx)
-		stubServer = nil
+	if w3stubServer != nil {
+		err4 = w3stubServer.Shutdown(ctx)
+		w3stubServer = nil
 	}
 	endpoints = EndpointSet{}
 	return errors.Join(err1, err2, err3, err4)
@@ -126,8 +126,9 @@ type EndpointSet struct {
 	// The base URL of Mailpit's UI and HTTP API.
 	MailURL string
 
-	// The URL of the stub HTTP server. Use it as an HTTP proxy.
-	StubURL *url.URL
+	// The URL of w3stub, the HTTP server that answers requests to external
+	// sites from local files. Use it as an HTTP proxy.
+	W3StubURL *url.URL
 }
 
 var endpoints EndpointSet
@@ -277,25 +278,25 @@ func openDB(ctx context.Context) error {
 	return nil
 }
 
-var stubServer *http.Server
+var w3stubServer *http.Server
 
-func startStubServer(ctx context.Context, port int) error {
+func startW3Stub(ctx context.Context, port int) error {
 	var lc net.ListenConfig
 	ln, err := lc.Listen(ctx, "tcp", net.JoinHostPort(hostIP, strconv.Itoa(port)))
 	if err != nil {
-		return fmt.Errorf("failed to open a socket for the stub HTTP server: %w", err)
+		return fmt.Errorf("failed to open a socket for w3stub: %w", err)
 	}
-	endpoints.StubURL = &url.URL{Scheme: "http", Host: ln.Addr().String()}
+	endpoints.W3StubURL = &url.URL{Scheme: "http", Host: ln.Addr().String()}
 
 	srv := &http.Server{
 		Handler: http.HandlerFunc(handleHTTPRequest),
 		// Slowloris attack prevention
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	stubServer = srv
+	w3stubServer = srv
 	go func() {
 		if err := srv.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
-			panic(fmt.Sprintf("stub HTTP server exited abnormally: %v", err))
+			panic(fmt.Sprintf("w3stub exited abnormally: %v", err))
 		}
 	}()
 	return nil
@@ -303,15 +304,15 @@ func startStubServer(ctx context.Context, port int) error {
 
 var (
 	// Maps a host and a path, such as "www.news.com/path/to/file", to the path
-	// of the file that the stub server replies with.
+	// of the file that w3stub replies with.
 	stubRules = map[string]string{}
 
-	// Guards stubRules, which the stub server reads while tests edit it.
+	// Guards stubRules, which w3stub reads while tests edit it.
 	stubRulesMu sync.RWMutex
 )
 
-// StubHTTP registers a rule so the stub server (which the API server uses as
-// its outbound HTTP proxy) replies with the file at fp for requests to
+// StubHTTP registers a rule so w3stub (which the API server uses as its
+// outbound HTTP proxy) replies with the file at fp for requests to
 // host+path, replacing the existing rule for them if any. The host includes the
 // port if the URL has one. The query string of a request is ignored. The
 // content type is inferred from fp's extension, which must be .html, .json or
@@ -319,7 +320,7 @@ var (
 //
 //	testenv.StubHTTP("en.wikipedia.org", "/w/api.php", "./testdata/wikipedia_feed.xml")
 //
-// The stub only handles plain HTTP; it can't tunnel HTTPS, so stubbed requests
+// w3stub only handles plain HTTP; it can't tunnel HTTPS, so stubbed requests
 // must be made over http://.
 func StubHTTP(host, path, fp string) {
 	stubRulesMu.Lock()

@@ -31,7 +31,7 @@ dev-server:
 .PHONY: e2e
 e2e:
 	cd client/e2e && go run ./runner --api-port 8084 --db-port 5434 \
-		--smtp-port 1027 --mail-port 8027 --stub-port 8083 --device $(D)
+		--smtp-port 1027 --mail-port 8027 --w3stub-port 8083 --device $(D)
 
 .PHONY: build-server-linux-amd64
 build-server-linux-amd64:

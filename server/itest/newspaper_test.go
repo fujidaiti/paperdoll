@@ -172,7 +172,7 @@ func TestNewspaperAssemble_DraftsStoriesFromSubscribedFeeds(t *testing.T) {
 		{ID: feedAID, URL: "http://feed-a.test/rss", Title: "Feed A"},
 		{ID: feedBID, URL: "http://feed-b.test/rss", Title: "Feed B"},
 	} {
-		j := &feed.Job{DB: testenv.DB(), Feed: f, ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL)}
+		j := &feed.Job{DB: testenv.DB(), Feed: f, ScrpSvc: scraper.NewService(testenv.Endpoints().W3StubURL)}
 		if err := j.Do(t.Context()); err != nil {
 			t.Fatalf("polling feed %d: job.Do returned an unexpected error: %v", f.ID, err)
 		}
@@ -239,7 +239,7 @@ func TestNewspaperAssemble_LaterSubscriberGetsStories(t *testing.T) {
 	j := &feed.Job{
 		DB:      testenv.DB(),
 		Feed:    feed.FeedRecord{ID: feedID, URL: "http://feed-b.test/rss", Title: "Feed B"},
-		ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL),
+		ScrpSvc: scraper.NewService(testenv.Endpoints().W3StubURL),
 	}
 	if err := j.Do(t.Context()); err != nil {
 		t.Fatalf("job.Do returned an unexpected error: %v", err)
@@ -316,7 +316,7 @@ func TestNewspaperAssemble_CoversOwnIntervalOnly(t *testing.T) {
 	j := &feed.Job{
 		DB:      testenv.DB(),
 		Feed:    feed.FeedRecord{ID: feedID, URL: "http://feed-a.test/rss", Title: "Feed A"},
-		ScrpSvc: scraper.NewService(testenv.Endpoints().StubURL),
+		ScrpSvc: scraper.NewService(testenv.Endpoints().W3StubURL),
 	}
 	if err := j.Do(t.Context()); err != nil {
 		t.Fatalf("job.Do returned an unexpected error: %v", err)

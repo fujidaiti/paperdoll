@@ -58,7 +58,7 @@ func seedReadingListSuit_WebClip(ctx context.Context, db *sql.DB, uid int) error
 		return err
 	}
 
-	rl := readinglist.NewService(db, scraper.NewService(testenv.Endpoints().StubURL))
+	rl := readinglist.NewService(db, scraper.NewService(testenv.Endpoints().W3StubURL))
 	_, err = rl.SaveWebClipByID(ctx, uid, clipID)
 	return err
 }
@@ -95,7 +95,7 @@ func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int) erro
 		return err
 	}
 
-	rl := readinglist.NewService(db, scraper.NewService(testenv.Endpoints().StubURL))
+	rl := readinglist.NewService(db, scraper.NewService(testenv.Endpoints().W3StubURL))
 	entryItem, err := rl.SaveFeedEntry(ctx, uid, entryID)
 	if err != nil {
 		return err
@@ -116,11 +116,11 @@ func seedReadingListSuit_Archived(ctx context.Context, db *sql.DB, uid int) erro
 //
 // The rule is registered under the address the browser opens, because the page
 // is fetched twice over that same URL — once by the browser as an ordinary
-// origin request, and once by the API server through the stub-as-proxy when it
+// origin request, and once by the API server through w3stub as a proxy when it
 // clips the shared URL. The host is blog.localhost rather than localhost because
 // the Android share screen ignores a URL whose host has no dot.
 func seedReadingListSuit_ShareSheet(_ context.Context, _ *sql.DB, _ int) error {
-	stubHTTP("blog.localhost:"+testenv.Endpoints().StubURL.Port(), "/clips/shared", "testdata/shared_article.html")
+	stubHTTP("blog.localhost:"+testenv.Endpoints().W3StubURL.Port(), "/clips/shared", "testdata/shared_article.html")
 	return nil
 }
 

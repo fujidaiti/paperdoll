@@ -4,7 +4,7 @@ properties:
   subflow: true
 ---
 - openLink:
-    link: http://blog.localhost:${STUB_PORT}/clips/shared
+    link: http://blog.localhost:${W3STUB_PORT}/clips/shared
     browser: true
 # Wait on the URL bar rather than the page text: Chrome builds the
 # accessibility tree for web contents lazily. Match only the start of its text:
@@ -23,7 +23,7 @@ properties:
       - extendedWaitUntil:
           visible:
             id: com.android.chrome:id/url_bar
-            text: blog.localhost:${STUB_PORT}/clips/shared.*
+            text: blog.localhost:${W3STUB_PORT}/clips/shared.*
           timeout: 10000
 # For about a second after Chrome comes to the front, it ignores taps on the
 # menu button, and no view state shows when that period ends. Therefore, tap

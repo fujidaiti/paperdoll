@@ -5,8 +5,9 @@ Android emulator (or an iOS simulator) against a real API server and DB. Unlike
 the widget tests in `client/test/`, nothing is stubbed inside the app.
 
 - `runner/` is the Go runner, the suite's entry point. It owns the test DB, the
-  mail server and the stub HTTP server, builds and installs the app, and runs
-  each flow in a fresh session (see the doc comment in `runner/main.go`).
+  mail server and w3stub (the HTTP server that answers requests to external
+  sites from local files), builds and installs the app, and runs each flow in a
+  fresh session (see the doc comment in `runner/main.go`).
 - `flows/` holds the Maestro flows and the subflows they run. A subflow has
   `subflow: true` in its header's `properties`, can be in any directory, and is
   never run on its own. JavaScript that flows run with `runScript` is in a
@@ -46,7 +47,7 @@ To choose the ports or other options, call the runner directly from
 
 ```sh
 go run ./runner --device <id> --api-port 8084 \
-    --db-port 5434 --smtp-port 1027 --mail-port 8027 --stub-port 8083
+    --db-port 5434 --smtp-port 1027 --mail-port 8027 --w3stub-port 8083
 ```
 
 To run only some of the flows, add their paths after the options:
@@ -57,16 +58,16 @@ go run ./runner <options> flows/reading_list             # every flow in a direc
 go run ./runner <options> 'flows/**/read_*.yaml'         # a glob; ** also matches "/"
 ```
 
-| Option               | Default  | Meaning                                                                                                                                                                               |
-| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--device <id>`      | Required | Android emulator or iOS simulator to install on and run flows on. The runner detects the platform from it.                                                                            |
-| `--api-port <port>`  | Required | Host port of the API server. It is built into the app. Choose a number below 32768, because the OS hands out higher ones to other processes, which could take the port between flows. |
-| `--db-port <port>`   | Required | Host port of Postgres.                                                                                                                                                                |
-| `--smtp-port <port>` | Required | Host port of the mail server's SMTP listener.                                                                                                                                         |
-| `--mail-port <port>` | Required | Host port of the mail server's HTTP API, which flow scripts read.                                                                                                                     |
-| `--stub-port <port>` | Required | Host port of the stub HTTP server.                                                                                                                                                    |
-| `--profile`          | Off      | Builds the app in profile mode instead of debug mode. Android only, because the iOS simulator runs only debug builds.                                                                 |
-| `--reuse-app`        | Off      | Skips the build and installs the app that an earlier run built for the same platform and build mode.                                                                                  |
+| Option                 | Default  | Meaning                                                                                                                                                                               |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--device <id>`        | Required | Android emulator or iOS simulator to install on and run flows on. The runner detects the platform from it.                                                                            |
+| `--api-port <port>`    | Required | Host port of the API server. It is built into the app. Choose a number below 32768, because the OS hands out higher ones to other processes, which could take the port between flows. |
+| `--db-port <port>`     | Required | Host port of Postgres.                                                                                                                                                                |
+| `--smtp-port <port>`   | Required | Host port of the mail server's SMTP listener.                                                                                                                                         |
+| `--mail-port <port>`   | Required | Host port of the mail server's HTTP API, which flow scripts read.                                                                                                                     |
+| `--w3stub-port <port>` | Required | Host port of w3stub.                                                                                                                                                                  |
+| `--profile`            | Off      | Builds the app in profile mode instead of debug mode. Android only, because the iOS simulator runs only debug builds.                                                                 |
+| `--reuse-app`          | Off      | Skips the build and installs the app that an earlier run built for the same platform and build mode.                                                                                  |
 
 Any free ports work. To run the suite from two worktrees at the same time, give
 each run its own ports and its own device. Two runs from the same worktree at
@@ -83,14 +84,14 @@ starts the API server, and passes these variables to the flow:
 - `E2E_AUTH_TOKEN`: the test account's token, or empty if the flow starts signed
   out.
 - `MAIL_API`: the URL of the mail server, such as `http://127.0.0.1:8027`.
-- `STUB_PORT`: the port of the stub HTTP server.
+- `W3STUB_PORT`: the port of w3stub.
 
-On both platforms, the app and the browser reach the API server and the stub
-HTTP server at `localhost`. On Android, the runner forwards the ports given as
-`--api-port` and `--stub-port` from the emulator to the host with `adb reverse`,
-and removes the forwarding at the end. Pages that a flow opens in the browser
-use `http://blog.localhost:${STUB_PORT}`, because the Android share screen
-ignores a URL whose host has no dot.
+On both platforms, the app and the browser reach the API server and w3stub at
+`localhost`. On Android, the runner forwards the ports given as `--api-port` and
+`--w3stub-port` from the emulator to the host with `adb reverse`, and removes
+the forwarding at the end. Pages that a flow opens in the browser use
+`http://blog.localhost:${W3STUB_PORT}`, because the Android share screen ignores
+a URL whose host has no dot.
 
 At the end, the runner prints a summary with one line per flow (pass or fail,
 the `name` in its header, duration, path), and exits non-zero if any flow
