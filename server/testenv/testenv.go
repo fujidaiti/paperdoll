@@ -94,28 +94,32 @@ func ShutDown(ctx context.Context) error {
 // TearDown restores the DB to its state right after [SetUp], and clears the
 // mailbox and the stub rules.
 //
-// TODO(#156): return an error if any
-func TearDown() {
+// If a step fails, it still runs the remaining steps and returns all the errors
+// joined. The next test may then see data left by the previous one, so callers
+// must report the error as a failure.
+func TearDown() error {
+	var errs []error
 	// container.Restore force-kills open connections to the db, so a later
 	// test could be handed a dead pooled connection and fail. Close/reopen
 	// the pool around it so every test starts with a known-good connection.
 	if err := db.Close(); err != nil {
-		log.Printf("Failed to close DB before restore: %v\n", err)
+		errs = append(errs, fmt.Errorf("failed to close DB before restore: %w", err))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	if err := dbServer.Restore(ctx); err != nil {
-		log.Printf("Failed to restore DB snapshot: %v\n", err)
+		errs = append(errs, fmt.Errorf("failed to restore DB snapshot: %w", err))
 	}
 	if err := openDB(ctx); err != nil {
-		log.Printf("Failed to reopen DB after restore: %v\n", err)
+		errs = append(errs, fmt.Errorf("failed to reopen DB after restore: %w", err))
 	}
 
 	if err := clearMailbox(ctx); err != nil {
-		log.Printf("Failed to clear the mailbox: %v\n", err)
+		errs = append(errs, fmt.Errorf("failed to clear the mailbox: %w", err))
 	}
 
 	clearStubRules()
+	return errors.Join(errs...)
 }
 
 // EndpointSet holds the addresses of the services in an environment.

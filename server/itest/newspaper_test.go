@@ -37,7 +37,7 @@ func seedSchedule(t *testing.T, label string, at time.Time) {
 // all at the same shared schedule time, since per-user schedules don't
 // exist yet.
 func TestNewspaperCollectJobs_OneJobPerUser(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local)
 	uidAlice, _ := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)
@@ -73,7 +73,7 @@ func TestNewspaperCollectJobs_OneJobPerUser(t *testing.T) {
 
 // CollectJobs returns no jobs when there are no users to issue newspapers for.
 func TestNewspaperCollectJobs_NoUsers(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local)
 	seedSchedule(t, "before", now.Add(-2*time.Minute))
 	seedSchedule(t, "after", now.Add(3*time.Minute))
@@ -90,7 +90,7 @@ func TestNewspaperCollectJobs_NoUsers(t *testing.T) {
 // A user who already has a newspaper for the current schedule tick is
 // skipped, without blocking newspaper creation for other users.
 func TestNewspaperCollectJobs_SkipsUserWithExistingNewspaper(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local)
 	seedSchedule(t, "before", now.Add(-2*time.Minute))
 	seedSchedule(t, "after", now.Add(3*time.Minute))
@@ -157,7 +157,7 @@ func scanNewspaperStories(t *testing.T, uid user.UserID) []newspaperStoryRow {
 // subscribed feeds that were published in the newspaper's editorial interval.
 // Other users' stories and newspapers are left untouched.
 func TestNewspaperAssemble_DraftsStoriesFromSubscribedFeeds(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00").Local()
 	uidAlice, _ := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)
@@ -226,7 +226,7 @@ func TestNewspaperAssemble_DraftsStoriesFromSubscribedFeeds(t *testing.T) {
 // A user who subscribes to a feed after its entries were stored still gets
 // stories from them, the same as the feed's earlier subscriber.
 func TestNewspaperAssemble_LaterSubscriberGetsStories(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00").Local()
 	uidAlice, _ := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)
@@ -270,7 +270,7 @@ func TestNewspaperAssemble_LaterSubscriberGetsStories(t *testing.T) {
 // The first subscriber of a new feed gets stories from the entries stored by
 // the subscription, without waiting for a polling run.
 func TestNewspaperAssemble_FirstSubscriberGetsStoriesWithoutPolling(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00").Local()
 	uid := provisionDefaultTestAccount(t, now)
 	seedSchedule(t, "before", now.Add(-2*time.Minute))
@@ -306,7 +306,7 @@ func TestNewspaperAssemble_FirstSubscriberGetsStoriesWithoutPolling(t *testing.T
 // Each newspaper covers only its own editorial interval, so consecutive
 // newspapers get stories from different entries.
 func TestNewspaperAssemble_CoversOwnIntervalOnly(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00").Local()
 	uid := provisionDefaultTestAccount(t, now)
 	seedSchedule(t, "before", now.Add(-2*time.Minute))
@@ -362,7 +362,7 @@ func TestNewspaperAssemble_CoversOwnIntervalOnly(t *testing.T) {
 // A user with no stories to draft at assembly time gets their draft
 // newspaper row cleaned up rather than published empty.
 func TestNewspaperAssemble_NoStoriesCleansUpNewspaper(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := time.Date(2026, 7, 15, 10, 0, 0, 0, time.Local)
 	provisionDefaultTestAccount(t, now)
 	seedSchedule(t, "before", now.Add(-2*time.Minute))
@@ -416,7 +416,7 @@ func getNewspaperSummaryOrFatal(t *testing.T, path string, token user.Token) (in
 // GET /newspapers/today serves: other users' issues and drafts still being
 // assembled are not today's issue.
 func TestGetTodaysNewspaperSummary_LatestPublishedIssue(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := time.Now()
 	uidAlice, token := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)
@@ -443,7 +443,7 @@ func TestGetTodaysNewspaperSummary_LatestPublishedIssue(t *testing.T) {
 
 // A user whose only issue is still a draft has no issue today yet.
 func TestGetTodaysNewspaperSummary_NoPublishedIssue(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := time.Now()
 	uid, token := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)

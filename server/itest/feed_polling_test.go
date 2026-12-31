@@ -40,7 +40,7 @@ func seedFeed(t *testing.T, uid user.UserID, feedURL, fixturePath string) int {
 // CollectJobs returns exactly one job per feed row, regardless of how many
 // feeds exist.
 func TestCollectJobs_OneJobPerFeed(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedAID := seedFeed(t, uid, "http://feed-a.test/rss", "./testdata/feed_polling/seed_feed_a.xml")
 	feedBID := seedFeed(t, uid, "http://feed-b.test/rss", "./testdata/feed_polling/seed_feed_b.xml")
@@ -71,7 +71,7 @@ func TestCollectJobs_OneJobPerFeed(t *testing.T) {
 
 // CollectJobs returns no jobs when there are no feeds to poll.
 func TestCollectJobs_NoFeeds(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	jobs, err := feed.CollectJobs(
 		t.Context(),
@@ -91,7 +91,7 @@ func TestCollectJobs_NoFeeds(t *testing.T) {
 // immediately surrounding now, given two seeded schedule points that
 // straddle it.
 func TestCollectJobs_IntervalFromSchedule(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	// Seed schedules
@@ -131,7 +131,7 @@ func TestCollectJobs_IntervalFromSchedule(t *testing.T) {
 // A feed with no newspaper schedules registered still yields a job, just
 // with a zero (invalid) editorial interval instead of an error.
 func TestCollectJobs_FailSoftWithoutSchedule(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	// No newspaper_schedules rows seeded.
@@ -156,7 +156,7 @@ func TestCollectJobs_FailSoftWithoutSchedule(t *testing.T) {
 // A full polling job end-to-end: both items are stored, and only the
 // in-interval item gets its article content fetched.
 func TestFeedPolling_HappyPath(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 
@@ -252,7 +252,7 @@ func TestFeedPolling_RePoll(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Cleanup(testenv.TearDown)
+			tearDownOnCleanup(t)
 			uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 			feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 			j := &feed.Job{
@@ -284,7 +284,7 @@ func TestFeedPolling_RePoll(t *testing.T) {
 
 // A feed with no subscribers still gets its item stored as a feed_entry.
 func TestFeedPolling_NoSubscribers(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	// Inserted directly rather than via feed.Subscribe (bypassing business
 	// logic here on purpose).
 	//
@@ -321,7 +321,7 @@ func TestFeedPolling_NoSubscribers(t *testing.T) {
 // A failure to fetch an item's article page is fail-soft: the entry is
 // stored with NULL content, and job.Do itself returns no error.
 func TestFeedPolling_ArticleFetchFails(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	testenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_article_fetch_fails.xml")
@@ -349,7 +349,7 @@ func TestFeedPolling_ArticleFetchFails(t *testing.T) {
 // A failure to fetch the feed itself is a hard error: job.Do returns an
 // error and nothing is written to feed_entries.
 func TestFeedPolling_FeedFetchFailure(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	// Force the feed's own re-fetch during polling to 404: seeding above
@@ -379,7 +379,7 @@ func TestFeedPolling_FeedFetchFailure(t *testing.T) {
 // A feed with zero items is treated as an error rather than a successful
 // no-op poll, and nothing is written to feed_entries.
 func TestFeedPolling_EmptyFeed(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	feedID := seedFeed(t, uid, "http://feed.test/rss", "./testdata/feed_polling/seed_test_feed.xml")
 	testenv.StubHTTP("feed.test", "/rss", "./testdata/feed_polling/polling_empty_feed.xml")

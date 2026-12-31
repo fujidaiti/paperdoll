@@ -34,7 +34,7 @@ func seedFeedEntry(t *testing.T, seed, title, description string) int {
 // SaveFeedEntry copies the entry's metadata into a new reading list item owned
 // by the calling user.
 func TestReadingList_SaveFeedEntry(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uid := provisionDefaultTestAccount(t, now)
 	entryID := seedFeedEntry(t, "save-me", "Save Me", "An entry worth saving.")
@@ -158,7 +158,7 @@ func TestReadingList_SaveWebClip(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Cleanup(testenv.TearDown)
+			tearDownOnCleanup(t)
 			now := mustTimeUTC("2026-07-15 10:00:00")
 			uid := provisionDefaultTestAccount(t, now)
 
@@ -284,7 +284,7 @@ func TestReadingList_SaveWebClip(t *testing.T) {
 }
 
 func TestReadingList_SaveWebClipByID(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uid := provisionDefaultTestAccount(t, now)
 	// Insert the clip directly: nothing in the domain creates a bare clip
@@ -366,7 +366,7 @@ func TestReadingList_SaveWebClipByID(t *testing.T) {
 // web_clips.title is nullable but reading_list_items.title is NOT NULL, so a
 // clip that has no title yet is saved with an empty title rather than failing.
 func TestReadingList_SaveWebClipByID_UntitledClip(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uid := provisionDefaultTestAccount(t, now)
 	clipID := scanValOrFatal[int](t, `
@@ -391,7 +391,7 @@ func TestReadingList_SaveWebClipByID_UntitledClip(t *testing.T) {
 // DeleteItem only removes items owned by the calling user, and reports whether
 // anything was removed instead of failing on an unknown id.
 func TestReadingList_DeleteRequiresOwnership(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uidAlice, _ := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)
@@ -437,7 +437,7 @@ func TestReadingList_DeleteRequiresOwnership(t *testing.T) {
 // ArchiveItem and UnarchiveItem only affect items owned by the calling user,
 // and report ErrItemNotFound otherwise.
 func TestReadingList_ArchiveAndUnarchiveRequireOwnership(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	now := mustTimeUTC("2026-07-15 10:00:00")
 	uidAlice, _ := provisionTestAccount(t,
 		"alice@example.com", "alice#password$123", "Pixel9a", now)

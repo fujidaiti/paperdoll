@@ -66,7 +66,7 @@ func nullString(s string) sql.NullString {
 }
 
 func TestFeed_Subscribe(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	tests := []struct {
 		name, host, path, fixture, feedURL string
@@ -186,7 +186,7 @@ func TestFeed_Subscribe(t *testing.T) {
 // Subscribing to a feed that is new to the server stores its current items as
 // entries, without waiting for the first polling run.
 func TestFeed_Subscribe_StoresEntriesOfNewFeed(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uid := provisionDefaultTestAccount(t, mustTimeUTC("2026-07-15 10:00:00"))
 	testenv.StubHTTP("subscribe.test", "/rss", "./testdata/feed/subscribe_new_feed.xml")
 
@@ -236,7 +236,7 @@ func TestFeed_Subscribe_StoresEntriesOfNewFeed(t *testing.T) {
 // Subscribing to a feed that already exists on the server stores its new items,
 // without duplicating the items that are already stored.
 func TestFeed_Subscribe_StoresNewEntriesOfExistingFeed(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 	uidAlice, _ := provisionTestAccount(
 		t, "alice@example.com", "alice#password$123", "Pixel9a/Android",
 		mustTimeUTC("2026-07-15 10:00:00"),
@@ -270,7 +270,7 @@ func TestFeed_Subscribe_StoresNewEntriesOfExistingFeed(t *testing.T) {
 }
 
 func TestFeed_Unsubscribe(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	testenv.StubHTTP("feeds.bbci.co.uk", "/news/rss.xml", "./testdata/feed/bbc_news_rss.xml")
 	feedURL := must(url.Parse("http://feeds.bbci.co.uk/news/rss.xml"))
@@ -317,7 +317,7 @@ func TestFeed_Unsubscribe(t *testing.T) {
 }
 
 func TestFeed_SearchFeeds(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	tests := []struct {
 		name, host, path, fixture, query string
