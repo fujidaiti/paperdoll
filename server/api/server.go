@@ -54,8 +54,12 @@ func StartServer(ctx context.Context) {
 		panic(err)
 	}
 
+	ln, err := net.Listen("tcp", fmt.Sprintf(":%d", config.Port))
+	if err != nil {
+		panic(err)
+	}
+
 	srv := NewServer(db, config.HTTPProxy, emailSender)
-	srv.Addr = fmt.Sprintf(":%d", config.Port)
 	srv.BaseContext = func(_ net.Listener) context.Context { return ctx }
 	defer func() {
 		fmt.Println("Shutting down API server...")
@@ -69,8 +73,8 @@ func StartServer(ctx context.Context) {
 
 	c := make(chan error, 1)
 	go func() {
-		fmt.Printf("API server started on %s\n", srv.Addr)
-		err := srv.ListenAndServe()
+		fmt.Printf("API server started on %s\n", ln.Addr())
+		err := srv.Serve(ln)
 		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			c <- err
 		}
