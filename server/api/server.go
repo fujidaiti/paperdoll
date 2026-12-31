@@ -54,7 +54,8 @@ func StartServer(ctx context.Context) {
 		panic(err)
 	}
 
-	srv := NewServer(int(config.Port), db, config.HTTPProxy, emailSender)
+	srv := NewServer(db, config.HTTPProxy, emailSender)
+	srv.Addr = fmt.Sprintf(":%d", config.Port)
 	srv.BaseContext = func(_ net.Listener) context.Context { return ctx }
 	defer func() {
 		fmt.Println("Shutting down API server...")
@@ -82,7 +83,7 @@ func StartServer(ctx context.Context) {
 	}
 }
 
-func NewServer(port int, db *sql.DB, httpProxy *url.URL, emailSender infra.EmailSender) *http.Server {
+func NewServer(db *sql.DB, httpProxy *url.URL, emailSender infra.EmailSender) *http.Server {
 	scrp := scraper.NewService(httpProxy)
 	h := &Handler{
 		DB:                 db,
@@ -119,7 +120,6 @@ func NewServer(port int, db *sql.DB, httpProxy *url.URL, emailSender infra.Email
 	mux.HandleFunc("POST /signin", h.signIn)
 
 	return &http.Server{
-		Addr:    fmt.Sprintf(":%d", port),
 		Handler: mux,
 		// Slowloris attack prevention
 		ReadHeaderTimeout: 5 * time.Second,

@@ -1,7 +1,8 @@
 # Development Infrastructure
 
-The development infrastructure is defined in `docker-compose.yml`. It and the
-server read their settings from `server/.env`. Create the file from the example:
+The development infrastructure is defined in `docker-compose.yml`. Create
+`server/.env` from the example. The example values are configured for the
+services in that file:
 
 ```sh
 cp server/.env.example server/.env
@@ -32,21 +33,18 @@ Otherwise, all worktrees share the same containers and database.
 ## Ports
 
 To run several worktrees at the same time, give each one a different directory
-name and its own ports. Set the ports in `server/.env`:
+name and its own ports. Set the ports of the infrastructure in `server/.env`,
+and change the variables of the server to match:
 
-| Variable            | Default          | Used for                                          |
-| ------------------- | ---------------- | ------------------------------------------------- |
-| `APP_PORT`          | None             | API server                                        |
-| `APP_SMTP_PORT`     | `1025`           | SMTP server of Mailpit                            |
-| `APP_HTTP_PROXY`    | `127.0.0.1:8081` | Stub server for [external pages](#external-pages) |
-| `DEV_MAILPIT_PORT`  | `8025`           | Web page of Mailpit                               |
-| `DEV_POSTGRES_PORT` | `5432`           | Postgres                                          |
+| Port                | Default | Variable of the server |
+| ------------------- | ------- | ---------------------- |
+| `DEV_POSTGRES_PORT` | 5432    | `DB_DSN`               |
+| `DEV_SMTP_PORT`     | 1025    | `APP_SMTP_PORT`        |
+| `DEV_MAILPIT_PORT`  | 8025    | None                   |
+| `DEV_STUB_PORT`     | 8081    | `APP_HTTP_PROXY`       |
 
-The defaults apply only to the infrastructure. The server has no default ports.
-
-Variables that start with `DEV_` are used only by the infrastructure. When you
-change `DEV_POSTGRES_PORT`, change the port in `DB_DSN` too. When you change
-`APP_PORT`, change the port of `API_BASE_URL` in `client/.env.dev.json` too.
+Each worktree also needs its own port for the API server. Set it as `APP_PORT`,
+and use the same port in `API_BASE_URL` in `client/.env.dev.json`.
 
 ## Mailpit
 
@@ -66,10 +64,9 @@ delete all data, run `make dev-infra C="down -v"`.
 ## External pages
 
 With `APP_HTTP_PROXY` set to the address of the stub server, such as
-`127.0.0.1:8081`, the server fetches external pages and feeds from local files
-instead of the real web. Write the address without `http://`, because Docker
-Compose uses the same value. The files are in `www`, which has one directory per
-host. For example, `daily.example/feed.xml` answers
+`http://127.0.0.1:8081`, the server fetches external pages and feeds from local
+files instead of the real web. The files are in `www`, which has one directory
+per host. For example, `daily.example/feed.xml` answers
 `http://daily.example/feed.xml`, and `daily.example/index.html` answers
 `http://daily.example/` too. Requests for URLs without a matching file fail and
 are not sent to the real web.
@@ -82,5 +79,4 @@ curl -x http://127.0.0.1:8081 http://daily.example/feed.xml
 ```
 
 The stub supports only `http://` URLs, so requests to `https://` URLs fail. To
-fetch from the real web, set `APP_HTTP_PROXY` to an empty value. The stub then
-listens on its default address.
+fetch from the real web, set `APP_HTTP_PROXY` to an empty value.
