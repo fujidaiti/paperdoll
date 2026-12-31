@@ -120,7 +120,6 @@ func NewServer(db *sql.DB, httpProxy *url.URL, emailSender infra.EmailSender) *h
 	mux.HandleFunc("POST /signin", h.signIn)
 
 	return &http.Server{
-		Addr:    ":8080",
 		Handler: mux,
 		// Slowloris attack prevention
 		ReadHeaderTimeout: 5 * time.Second,

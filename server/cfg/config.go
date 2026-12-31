@@ -15,8 +15,7 @@ type Config struct {
 	Port uint16 `env:"PORT,required,notEmpty"`
 
 	// The HTTP proxy that external pages and feeds are fetched through.
-	// If nil, they are fetched directly. In development, this is the stub service
-	// in docker-compose.yml.
+	// If nil, they are fetched directly.
 	HTTPProxy *url.URL `env:"HTTP_PROXY"`
 
 	// The method used to send emails. Possible values are:

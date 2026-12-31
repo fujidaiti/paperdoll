@@ -24,9 +24,8 @@ make db-migrate
 
 ### Ports
 
-To run the infrastructure of several worktrees at the same time, give each one
-its own ports. Create `.env` in the root of the worktree, which Docker Compose
-reads automatically:
+To run several worktrees at the same time, give each one its own ports. Set the
+ports of the infrastructure in `.env` in the root of the worktree:
 
 ```sh
 POSTGRES_PORT=5433
@@ -44,11 +43,11 @@ Then set the same ports in `server/.env`:
 | `MAILPIT_PORT`  | 8025    | None                      |
 | `STUB_PORT`     | 8081    | `APP_HTTP_PROXY`          |
 
-The API server listens on `APP_PORT`. If you change it, set `API_BASE_URL` of
-the app to the same port.
+Each worktree also needs its own port for the API server. Set it as `APP_PORT`
+in `server/.env`, and use the same port in `API_BASE_URL` in
+`client/.env.dev.json`.
 
-Docker Compose names the containers and the volume after the directory of the
-worktree. Therefore, worktrees need different directory names to have their own
+Give each worktree a different directory name. Otherwise, they share the same
 database.
 
 ### Mailpit
@@ -73,7 +72,8 @@ With `APP_HTTP_PROXY` set to the address of the stub service, such as
 files instead of the real web. The files are in `server/devstub/www`, which has
 one directory per host. For example, `daily.example/feed.xml` answers
 `http://daily.example/feed.xml`, and `daily.example/index.html` answers
-`http://daily.example/` too. Any other URL is a 404.
+`http://daily.example/` too. Requests for URLs without a matching file fail and
+are not sent to the real web.
 
 To add a page, save it there under its host and path. To see what the stub
 answers, use it as a proxy:
