@@ -47,13 +47,15 @@ fi
 
 # App Version Source
 #
-# Without this file, which ci_post_clone.sh creates, the build succeeds with the
-# version in pubspec.yaml instead of the one in version.json.
+# Version.xcconfig, which ci_post_clone.sh creates, sets the build number to
+# CI_BUILD_NUMBER. If the build didn't load it, the archive has the version in
+# pubspec.yaml instead of the one in version.json.
 
-VERSION_XCCONFIG="$CI_PRIMARY_REPOSITORY_PATH/client/ios/Config/Version.xcconfig"
+APP_BUILD_NUMBER=$(plist_value "$APP_PLIST" CFBundleVersion)
 
-if [ ! -f "$VERSION_XCCONFIG" ]; then
-  echo "Missing $VERSION_XCCONFIG." >&2
+if [ "$APP_BUILD_NUMBER" != "$CI_BUILD_NUMBER" ]; then
+  echo "Runner.app CFBundleVersion '$APP_BUILD_NUMBER' does not match" >&2
+  echo "CI_BUILD_NUMBER '$CI_BUILD_NUMBER'." >&2
   exit 1
 fi
 
