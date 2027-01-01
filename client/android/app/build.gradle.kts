@@ -83,28 +83,30 @@ android {
         }
     }
 
-    // These signing configs apply to release builds only, because the debug and
-    // profile build types have their own, which takes precedence.
+    buildTypes {
+        release {
+            // Overridden for stgRelease below.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     flavorDimensions += "env"
     productFlavors {
-        create("stg") {
-            dimension = "env"
-            // The only flavor that is distributed to testers.
-            signingConfig = signingConfigs.getByName("release")
-        }
-        create("dev") {
-            dimension = "env"
-            signingConfig = signingConfigs.getByName("debug")
-        }
+        create("stg") { dimension = "env" }
+        create("dev") { dimension = "env" }
         create("e2e") {
             dimension = "env"
-            signingConfig = signingConfigs.getByName("debug")
             manifestPlaceholders["mainActivity"] = ".E2EMainActivity"
         }
     }
 }
 
 androidComponents {
+    // stgRelease is the only variant that is distributed to testers.
+    onVariants(selector().withName("stgRelease")) { variant ->
+        variant.signingConfig.setConfig(android.signingConfigs.getByName("release"))
+    }
+
     onVariants { variant ->
         val envFile = rootProject.file("../.env.${variant.flavorName}.json")
         val apiBaseUrl = provider {
