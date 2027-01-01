@@ -25,7 +25,7 @@ Before running, check that:
 - Docker is running (the test DB and a mail server run in containers via
   testcontainers): `docker info > /dev/null 2>&1 && echo "docker is running"`
 - Maestro is installed: `maestro --version`. The runner is tested with Maestro
-  **2.13.0**. It relies on `maestro test --no-reinstall-driver`, which is listed
+  **2.14.0**. It relies on `maestro test --no-reinstall-driver`, which is listed
   only in `maestro test --help`, so check that option after upgrading.
 - On Android, Chrome has been opened once on the emulator, so it shows no
   first-run screens (needed by `reading_list/save_from_browser`).
