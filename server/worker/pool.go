@@ -16,13 +16,11 @@ type pool struct {
 	jobs chan job
 	wg   sync.WaitGroup
 
-	// Cancels the contexts of the running jobs.
 	cancelJobs context.CancelFunc
 }
 
-// start launches the workers. When ctx is cancelled, they stop taking new jobs,
-// but the running jobs continue. Use [pool.shutdown] to wait for them.
-func (p *pool) start(ctx context.Context, workerNum int) {
+// start launches the workers. Use [pool.shutdown] to stop them.
+func (p *pool) start(workerNum int) {
 	if p.jobs != nil {
 		panic("Cannot restart the same worker pool.")
 	}
@@ -30,27 +28,18 @@ func (p *pool) start(ctx context.Context, workerNum int) {
 		panic(fmt.Sprintf("A positive number for worker count is expected, but got %d", workerNum))
 	}
 	p.jobs = make(chan job)
-	jobCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	jobCtx, cancel := context.WithCancel(context.Background())
 	p.cancelJobs = cancel
 	for range workerNum {
 		p.wg.Add(1)
-		go p.worker(ctx, jobCtx)
+		go p.worker(jobCtx)
 	}
 }
 
-func (p *pool) worker(ctx, jobCtx context.Context) {
+func (p *pool) worker(jobCtx context.Context) {
 	defer p.wg.Done()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-
-		case j, ok := <-p.jobs:
-			if !ok {
-				return
-			}
-			process(jobCtx, j)
-		}
+	for j := range p.jobs {
+		process(jobCtx, j)
 	}
 }
 
@@ -88,7 +77,14 @@ func (p *pool) shutdown(ctx context.Context) error {
 	}
 }
 
+// push hands j to an idle worker, and blocks until one is available. If ctx is
+// done before that, it returns the error of ctx and j never runs.
 func (p *pool) push(ctx context.Context, j job) error {
+	// The select statement below picks a case at random if a worker is idle and ctx
+	// is already done, so without this check, j could run.
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	select {
 	case <-ctx.Done():
 		return ctx.Err()

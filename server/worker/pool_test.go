@@ -35,7 +35,7 @@ func TestPool_ShutdownWaitsForRunningJob(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		p := &pool{}
-		p.start(ctx, 2)
+		p.start(2)
 		j := &sleepJob{duration: 10 * time.Second}
 		if err := p.push(ctx, j); err != nil {
 			t.Fatalf("push returned an unexpected error: %v", err)
@@ -62,7 +62,7 @@ func TestPool_ShutdownCancelsRunningJobAtDeadline(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		p := &pool{}
-		p.start(ctx, 2)
+		p.start(2)
 		j := &sleepJob{duration: 30 * time.Second}
 		if err := p.push(ctx, j); err != nil {
 			t.Fatalf("push returned an unexpected error: %v", err)
@@ -83,6 +83,28 @@ func TestPool_ShutdownCancelsRunningJobAtDeadline(t *testing.T) {
 		synctest.Wait()
 		if !errors.Is(j.err, context.Canceled) {
 			t.Errorf("got error %v from the running job, want %v", j.err, context.Canceled)
+		}
+	})
+}
+
+func TestPool_PushRejectsJobWhenContextIsCancelled(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		p := &pool{}
+		p.start(2)
+		// Make sure that the workers are idle and ready to take a job.
+		synctest.Wait()
+
+		ctx, cancel := context.WithCancel(t.Context())
+		cancel()
+		// Without the check in push, each attempt would succeed at random.
+		for range 100 {
+			if err := p.push(ctx, &sleepJob{}); !errors.Is(err, context.Canceled) {
+				t.Fatalf("got error %v from push, want %v", err, context.Canceled)
+			}
+		}
+
+		if err := p.shutdown(t.Context()); err != nil {
+			t.Errorf("shutdown returned an unexpected error: %v", err)
 		}
 	})
 }
