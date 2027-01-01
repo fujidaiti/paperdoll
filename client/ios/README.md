@@ -29,17 +29,16 @@ takes the flavor from the configuration name and converts
 ## Versioning
 
 App Store requires the share extension's version matches the Flutter app's
-exactly. Both of them use `FLUTTER_BUILD_NAME` as the version name, which is
-derived from pubspec.yaml in debug builds, and [version.json] in release builds.
+exactly. To ensure this, a scheme pre-action runs [generate_version_xcconfig.sh]
+before each build, and both targets include the resulting
+`Config/Version.xcconfig`:
 
-As to the build number, we use `CI_BUILD_NUMBER`, which is a built-in
-incremental counter managed by Xcode Cloud.
+- The version name comes from [version.json], not pubspec.yaml.
+- The build number comes from `CI_BUILD_NUMBER`, a built-in incremental counter
+  managed by Xcode Cloud. In local builds, it is always 1.
 
-See [Release.xcconfig] and [ShareExtension.xcconfig] for more details.
-
+[generate_version_xcconfig.sh]: Config/generate_version_xcconfig.sh
 [version.json]: version.json
-[Release.xcconfig]: Flutter/Release.xcconfig
-[ShareExtension.xcconfig]: Config/ShareExtension.xcconfig
 
 ## Deployment
 

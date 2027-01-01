@@ -83,7 +83,5 @@ class _InMemorySecureStorage implements SecureStorage {
 
 class _StubDevice implements Device {
   @override
-  Future<String> label() {
-    return Future.value('TestDevice');
-  }
+  Future<String> label() async => 'TestDevice';
 }
