@@ -34,7 +34,7 @@ fun resolveSigningProperty(key: String): String {
 
 dependencies {
     // Jetpack Compose (share sheet activity UI). BOM pins all androidx.compose.* versions.
-    val composeBom = platform("androidx.compose:compose-bom:2026.06.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -42,12 +42,15 @@ dependencies {
     implementation("androidx.activity:activity-compose")
 
     // Key-value storage backing SecureStorage.
-    implementation("androidx.datastore:datastore-preferences:1.2.1")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
 }
 
 android {
     namespace = "dev.norelease.paperdoll"
-    compileSdk = flutter.compileSdkVersion
+    // Compose needs a newer SDK than flutter.compileSdkVersion, which is 36.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
