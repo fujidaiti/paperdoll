@@ -567,7 +567,7 @@ type flowOptions struct {
 // the DB, starts an API server, and runs Maestro on the flow, passing the
 // account's token if the flow starts signed in. Whatever happens, it stops the
 // API server and clears the DB, the mailbox and the stub rules before
-// returning. It also returns an error if it fails to clear them.
+// returning.
 func runFlow(ctx context.Context, f flow, opt flowOptions) (err error) {
 	if err := os.MkdirAll(opt.outDir, 0o755); err != nil {
 		return err

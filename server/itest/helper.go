@@ -44,6 +44,7 @@ func mustTimeUTC(s string) time.Time {
 func tearDownOnCleanup(t *testing.T) {
 	t.Helper()
 	t.Cleanup(func() {
+		t.Helper()
 		if err := testenv.TearDown(); err != nil {
 			t.Errorf("failed to reset the test environment: %v", err)
 		}
