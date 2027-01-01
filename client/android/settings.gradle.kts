@@ -20,6 +20,8 @@ pluginManagement {
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "9.3.2" apply false
+    // No module applies this plugin because AGP compiles Kotlin by itself, but it
+    // sets the Kotlin version that AGP uses. The build fails without it.
     id("org.jetbrains.kotlin.android") version "2.4.20" apply false
     // Version must match the Kotlin plugin above exactly.
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.20" apply false
