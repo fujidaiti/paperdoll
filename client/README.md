@@ -28,9 +28,10 @@ The E2E runner generates `.env.e2e.json`. To build the `stg` flavor, create
 `.env.stg.json` with the same keys as `.env.example.json` and the staging
 server's values.
 
-Release builds are signed with a keystore described by
-`android/signing.properties`. Debug builds don't need it; a release build fails
-without it.
+Android release builds of the `stg` flavor are signed with a keystore described
+by `android/signing.properties`, and fail without it. All other builds are
+signed with the Android debug key, which needs no setup. To build `stg` in
+release mode, create the file from the example and fill in your credentials:
 
 ```sh
 cp android/signing.properties.example android/signing.properties
