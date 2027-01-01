@@ -47,8 +47,6 @@ dependencies {
 
 android {
     namespace = "dev.norelease.paperdoll"
-    // Compose requires at least this version. Use flutter.compileSdkVersion
-    // again once it is high enough.
     compileSdk = 37
     compileSdkMinor = 1
     ndkVersion = flutter.ndkVersion
