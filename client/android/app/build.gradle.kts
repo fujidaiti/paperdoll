@@ -11,12 +11,12 @@ plugins {
 
 val signingPropertiesFile = rootProject.file("signing.properties")
 
-// Release builds require the credentials, so fail up front instead of building
-// for minutes first. Debug and profile builds never reach this task.
-tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+// Release builds of stg require the credentials, so fail up front instead of
+// building for minutes first. No other build runs this task.
+tasks.matching { it.name == "preStgReleaseBuild" }.configureEach {
     doFirst {
         if (!signingPropertiesFile.exists()) {
-            throw GradleException("$signingPropertiesFile not found, which is required in release builds.")
+            throw GradleException("$signingPropertiesFile not found, which is required in release builds of stg.")
         }
     }
 }
@@ -72,19 +72,9 @@ android {
         manifestPlaceholders["mainActivity"] = ".MainActivity"
     }
 
-    flavorDimensions += "env"
-    productFlavors {
-        create("stg") { dimension = "env" }
-        create("dev") { dimension = "env" }
-        create("e2e") {
-            dimension = "env"
-            manifestPlaceholders["mainActivity"] = ".E2EMainActivity"
-        }
-    }
-
     signingConfigs {
         create("release") {
-            // Left unconfigured when signing.properties is missing so that debug builds still configure.
+            // Left unconfigured when signing.properties is missing so that other builds still configure.
             if (signingPropertiesFile.exists()) {
                 storeFile = file(resolveSigningProperty("keystore.path"))
                 storePassword = resolveSigningProperty("keystore.storePassword")
@@ -96,12 +86,28 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // Overridden for stgRelease below.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    flavorDimensions += "env"
+    productFlavors {
+        create("stg") { dimension = "env" }
+        create("dev") { dimension = "env" }
+        create("e2e") {
+            dimension = "env"
+            manifestPlaceholders["mainActivity"] = ".E2EMainActivity"
         }
     }
 }
 
 androidComponents {
+    // stgRelease is the only variant that is distributed to testers.
+    onVariants(selector().withName("stgRelease")) { variant ->
+        variant.signingConfig.setConfig(android.signingConfigs.getByName("release"))
+    }
+
     onVariants { variant ->
         val envFile = rootProject.file("../.env.${variant.flavorName}.json")
         val apiBaseUrl = provider {
