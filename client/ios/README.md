@@ -37,9 +37,6 @@ before each build, and both targets include the resulting
 - The build number comes from `CI_BUILD_NUMBER`, a built-in incremental counter
   managed by Xcode Cloud. In local builds, it is always 1.
 
-Therefore, the `--build-name` and `--build-number` options of `flutter build`
-have no effect on iOS.
-
 [generate_version_xcconfig.sh]: Config/generate_version_xcconfig.sh
 [version.json]: version.json
 

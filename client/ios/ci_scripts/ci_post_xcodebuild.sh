@@ -45,11 +45,6 @@ if [ "$APPEX_API_BASE_URL" != "$API_BASE_URL" ]; then
   exit 1
 fi
 
-# Build Number
-#
-# generate_version_xcconfig.sh falls back to build number 1 if it can't read
-# CI_BUILD_NUMBER in the scheme pre-action.
-
 APP_BUILD_NUMBER=$(plist_value "$APP_PLIST" CFBundleVersion)
 
 if [ "$APP_BUILD_NUMBER" != "$CI_BUILD_NUMBER" ]; then
