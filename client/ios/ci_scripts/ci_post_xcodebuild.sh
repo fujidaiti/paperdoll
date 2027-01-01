@@ -45,6 +45,18 @@ if [ "$APPEX_API_BASE_URL" != "$API_BASE_URL" ]; then
   exit 1
 fi
 
+# App Version Source
+#
+# Without this file, which ci_post_clone.sh creates, the build succeeds with the
+# version in pubspec.yaml instead of the one in version.json.
+
+VERSION_XCCONFIG="$CI_PRIMARY_REPOSITORY_PATH/client/ios/Config/Version.xcconfig"
+
+if [ ! -f "$VERSION_XCCONFIG" ]; then
+  echo "Missing $VERSION_XCCONFIG." >&2
+  exit 1
+fi
+
 # App Version Parity
 #
 # Check if the app and extension have the same version labels,
