@@ -7,9 +7,6 @@
 # - specify_nonobvious_local_variable_types
 # - type_annotate_public_apis
 # - unnecessary_final
-#
-# Disabling them in analysis_options.yaml instead doesn't work: the analyzer
-# still reports an included_file_warning for each conflict in this file.
 linter:
   rules:
     - always_declare_return_types
