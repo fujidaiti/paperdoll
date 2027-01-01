@@ -45,11 +45,10 @@ if [ "$APPEX_API_BASE_URL" != "$API_BASE_URL" ]; then
   exit 1
 fi
 
-# App Version Source
+# Build Number
 #
-# Version.xcconfig, which ci_post_clone.sh creates, sets the build number to
-# CI_BUILD_NUMBER. If the build didn't load it, the archive has the version in
-# pubspec.yaml instead of the one in version.json.
+# generate_version_xcconfig.sh falls back to build number 1 if it can't read
+# CI_BUILD_NUMBER in the scheme pre-action.
 
 APP_BUILD_NUMBER=$(plist_value "$APP_PLIST" CFBundleVersion)
 

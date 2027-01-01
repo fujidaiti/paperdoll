@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+
+// Overrides FLUTTER_BUILD_* loaded above.
+#include "../Config/Version.xcconfig"

@@ -1,6 +1,4 @@
 #include "Generated.xcconfig"
 
-// On Xcode Cloud, ci_post_clone.sh generates this xcconfig to override
-// FLUTTER_BUILD_* loaded above. It doesn't exist elsewhere, so it's optional.
-// ci_post_xcodebuild.sh checks that Xcode Cloud builds use it.
-#include? "../Config/Version.xcconfig"
+// Overrides FLUTTER_BUILD_* loaded above.
+#include "../Config/Version.xcconfig"
