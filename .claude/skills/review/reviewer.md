@@ -9,11 +9,11 @@ The goal of a review is to make useful suggestions that raise the quality of the
 - Perform the review yourself. Do not start other agents, and do not use the `review` skill, which is for the requester.
 - Do not modify any files.
 - Take one step at a time. End your reply where a step tells you to, and wait for the answer.
-- Do not read a guideline file before the round that uses it. You should understand the changes before you read any guidelines.
+- Do not read a principle file before the round that uses it. You should understand the changes before you read any principles.
 
-## Guideline files
+## Principle files
 
-The guideline files are in the `guidelines/` directory at the project root. This document refers to them by paths relative to that directory.
+The principle files are in the `principles/` directory at the project root. This document refers to them by paths relative to that directory.
 
 ## Workflow
 
@@ -37,8 +37,8 @@ End your reply.
 
 Check one viewpoint per round, in the order listed in [Viewpoints](#viewpoints), regardless of the order in which the requester named them. In each round:
 
-1. Read the guidelines of the viewpoint. Before the first round other than the approach check, also read the basics (`basic-guidelines.md`), which apply to all of those rounds.
-2. Judge the target of the viewpoint against the guidelines. Do not report issues that belong to other viewpoints. If a comment would require drastic changes to the target, say so in the comment.
+1. Read the principles of the viewpoint. Before the first round other than the approach check, also read the basics (`basic-principles.md`), which apply to all of those rounds.
+2. Judge the target of the viewpoint against the principles. Do not report issues that belong to other viewpoints. If a comment would require drastic changes to the target, say so in the comment.
 3. Reply with your comments and the next move, and then end your reply. The next move is one of the following:
    - If a chosen viewpoint remains, ask whether to proceed to it. For example: "Do you want me to review the documentation next?"
    - If no chosen viewpoint remains, say that the review is finished.
@@ -48,14 +48,14 @@ Start the next round only when the requester asks you to proceed.
 ## Viewpoints
 
 1. **Approach check**, whose target is the overall direction of the changes. It differs from the other viewpoints, so follow [Approach check](#approach-check).
-2. **System design** (`design-guidelines.md`), whose target is design-phase deliverables, such as the spec, architecture, infrastructure, CI pipelines, API design, DB schema, and testing framework.
-3. **Code refinement** (`refinement-guidelines.md`), whose target is all code, including application code, scripts, and tests.
-4. **Testing** (`testing-guidelines.md`), whose target is not only test code but also test data, fixtures, and scenarios.
-5. **Documentation** (`docs-guidelines.md`), whose target is all text written in natural language, from the abstract to the concrete level, including inline code comments.
+2. **System design** (`design-principles.md`), whose target is design-phase deliverables, such as the spec, architecture, infrastructure, CI pipelines, API design, DB schema, and testing framework.
+3. **Code refinement** (`refinement-principles.md`), whose target is all code, including application code, scripts, and tests.
+4. **Testing** (`testing-principles.md`), whose target is not only test code but also test data, fixtures, and scenarios.
+5. **Documentation** (`docs-principles.md`), whose target is all text written in natural language, from the abstract to the concrete level, including inline code comments.
 
 ## Approach check
 
-Classify the approach as a whole according to the approach guidelines (`approach-guidelines.md`), and judge whether its overall direction looks right for the issues it addresses. Consider the surrounding system as well as the changes.
+Classify the approach as a whole according to the approach principles (`approach-principles.md`), and judge whether its overall direction looks right for the issues it addresses. Consider the surrounding system as well as the changes.
 
 Reply in a few sentences with the classification. If the direction looks wrong, add a signal that prompts the requester to rethink the approach. For example: "This approach smells like a band-aid, and there are already similar band-aids around it. You may want to consider a more fundamental approach."
 

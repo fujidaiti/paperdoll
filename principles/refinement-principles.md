@@ -1,6 +1,6 @@
-# Code Refinement Guidelines
+# Code Refinement Principles
 
-This document lays out guidelines for refining code whose overall approach is
+This document lays out principles for refining code whose overall approach is
 already sound. It covers performance, style, and code organization, including
 how to split files and structure directories. Potential bugs, regressions, and
 security concerns are out of scope.

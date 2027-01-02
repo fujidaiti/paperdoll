@@ -2,10 +2,10 @@
 
 Make sure to follow these rules unless explicitly instructed otherwise.
 
-## Guidelines
+## Principles
 
-Per-domain guidelines of the project are available in `./guidelines`. Take a
-look at `./guidelines/README.md` first for a table of contents, and read further
+Project principles are available in `./principles`. Take a look at
+`./principles/README.md` first for a table of contents, and read further
 documents based on your tasks.
 
 ## Dart/Flutter

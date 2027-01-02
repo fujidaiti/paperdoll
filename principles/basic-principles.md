@@ -1,6 +1,6 @@
 # How to make good changes
 
-Read these common guidelines for making additions or changes to this system.
+Read these common principles for making additions or changes to this system.
 Here, the current elements and descriptions that make up this system in general,
 such as design, documentation, implementation, and tests, are called artifacts.
 
