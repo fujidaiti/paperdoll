@@ -52,7 +52,7 @@ Start the next round only when the requester asks you to proceed.
 3. **External quality** (`external-quality.md`), whose target is the behavior and security of all code except tests, including application code, scripts, and configuration.
 4. **Internal quality** (`internal-quality.md`), whose target is all code, including application code, scripts, and tests.
 5. **Testing** (`testing.md`), whose target is not only test code but also test data, fixtures, and scenarios.
-6. **Documentation** (`docs.md`), whose target is all text written in natural language, from the abstract to the concrete level, including inline code comments.
+6. **Documentation** (`documentation.md`), whose target is all text written in natural language, from the abstract to the concrete level, including inline code comments.
 
 ## Approach check
 

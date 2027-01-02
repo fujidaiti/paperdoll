@@ -14,5 +14,5 @@ If a task matches more than one, read all of them.
   reviewing code, including scripts and tests.
 - [Testing](testing.md): Read when writing, changing, or reviewing tests, test
   data, or fixtures.
-- [Documentation](docs.md): Read when writing or reviewing any natural-language
-  text, including API descriptions and code comments.
+- [Documentation](documentation.md): Read when writing or reviewing any
+  natural-language text, including API descriptions and code comments.
