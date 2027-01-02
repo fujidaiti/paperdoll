@@ -1,4 +1,4 @@
-# Principles
+# Project principles
 
 Find the principles that match your task below, and read them before you start.
 If a task matches more than one, read all of them.
