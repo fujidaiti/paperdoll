@@ -95,8 +95,7 @@ func ShutDown(ctx context.Context) error {
 // mailbox and the stub rules.
 //
 // If a step fails, it still runs the remaining steps and returns all the errors
-// joined. The next test may then see data left by the previous one, or fail to
-// connect to the DB, so callers must report the error as a failure.
+// joined.
 func TearDown() error {
 	var errs []error
 	// container.Restore force-kills open connections to the db, so a later

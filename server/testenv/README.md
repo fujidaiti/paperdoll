@@ -60,8 +60,7 @@ containers.
 
 testenv provides an easy way to reset the environment, which is much cheaper
 than spawning a new instance. It restores the snapshot of the migrated database,
-and clears the mailbox and the HTTP stubs. If the reset fails, the test or the
-E2E flow that has just run is reported as failed.
+and clears the mailbox and the HTTP stubs.
 
 ## Ports
 
