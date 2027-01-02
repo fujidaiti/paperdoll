@@ -39,6 +39,18 @@ func mustTimeUTC(s string) time.Time {
 	return t
 }
 
+// tearDownOnCleanup resets the test environment when t completes, and marks t as
+// failed if the reset fails.
+func tearDownOnCleanup(t *testing.T) {
+	t.Helper()
+	t.Cleanup(func() {
+		t.Helper()
+		if err := testenv.TearDown(); err != nil {
+			t.Errorf("failed to reset the test environment: %v", err)
+		}
+	})
+}
+
 func scanRowOrFatal(t *testing.T, query string, args []any, dest ...any) {
 	t.Helper()
 	err := testenv.DB().QueryRowContext(t.Context(), query, args...).Scan(dest...)
