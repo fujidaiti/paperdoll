@@ -10,7 +10,7 @@ Review the changes with the `review` skill, then improve them based on the comme
 ## Workflow
 
 1. **Identify the changes.** Use the changes that the caller specified, or the ones you have just made if this is a self-check. For a PR, make sure that its branch is checked out, because you will edit the files.
-2. **Review.** Run the `review` skill on the changes. Ask for all relevant viewpoints unless the caller asked for specific ones. Skip its final step of reporting the comments to the caller, and continue with the next step here instead.
+2. **Review.** Run the `review` skill on the changes. Start it with the Skill tool instead of reading its files, because some of them are only for the reviewer.
 3. **Decide what to do with each comment.** See [Decisions](#decisions).
 4. **Apply the improvements,** then run the checks that cover them, such as static analysis and tests.
 5. **Review again only if needed.** If you stopped the review early or made drastic changes, such as changing the approach, go back to step 2, because the earlier comments no longer cover the current content. Do not repeat the review for minor edits, and do not review more than three times in total.
@@ -18,7 +18,7 @@ Review the changes with the `review` skill, then improve them based on the comme
 
 ## Decisions
 
-Review comments are suggestions, not instructions. The reviewer knows only the purpose and the summary that you gave it, so it can be wrong. Check each comment against the project principles and the requirements of the task, and then choose one of the following:
+Review comments are suggestions, not instructions. The reviewer knows only the context and the summary that you gave it, so it can be wrong. Check each comment against the project principles and the requirements of the task, and then choose one of the following:
 
 - **Apply** it if it is valid and the right direction is clear. This includes large changes. The size of a change is not a reason to ask the caller.
 - **Discard** it if it is wrong, conflicts with the principles or the requirements, or does not justify the complexity it adds.

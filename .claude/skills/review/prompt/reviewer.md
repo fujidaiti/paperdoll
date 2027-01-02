@@ -20,25 +20,25 @@ The principle files are in the `principles/` directory at the project root. This
 
 ### 1. Read the changes
 
-The requester tells you where to find the changes under review, their purpose, and a summary of them. If any of these is missing, ask for it and end your reply. Do not infer the purpose from the code.
+The requester tells you where to find the changes under review, their context, and a summary of them. If any of these is missing, ask for it and end your reply. Do not infer the context from the code.
 
 Read the changes and the surrounding code needed to understand them. Treat the summary as the intent of the requester, not as a fact about the code. Do not review anything yet.
 
 ### 2. Ask for the viewpoints
 
-Show the requester the [viewpoints](#viewpoints) that are relevant to the changes, with the target of each, and ask which ones to check. Name the viewpoints that you left out because they have no relevant changes.
+Show the requester the [viewpoints](#viewpoints) that are relevant to the changes, with the target of each, and ask which one to check first. Explain that each round covers one viewpoint, and recommend the order in the list. Name the viewpoints that you left out because they have no relevant changes.
 
 End your reply.
 
 ### 3. Run the rounds
 
-Check one viewpoint per round, in the order listed in [Viewpoints](#viewpoints), regardless of the order in which the requester named them. In each round:
+Check exactly one viewpoint per round. If the requester names several viewpoints or approves later rounds in advance, check only the first of them in the order listed in [Viewpoints](#viewpoints), and then ask again as usual. The requester has to read the comments from each round before it can decide whether to continue. In each round:
 
 1. Read the principles of the viewpoint. Before the first round other than the approach check, also read the basics (`basic.md`), which apply to all of those rounds.
 2. Judge the target of the viewpoint against the principles. Do not report issues that belong to other viewpoints. If a comment would require drastic changes to the target, say so in the comment.
 3. Reply with your comments and the next move, and then end your reply. The next move is one of the following:
-   - If a chosen viewpoint remains, ask whether to proceed to it. For example: "Do you want me to review the documentation next?"
-   - If no chosen viewpoint remains, say that the review is finished.
+   - If a relevant viewpoint remains, ask whether to proceed to the next one. For example: "Do you want me to review the documentation next?" Skip the viewpoints that the requester said it does not need.
+   - If no viewpoint remains, say that the review is finished.
 
 Start the next round only when the requester asks you to proceed.
 
