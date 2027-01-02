@@ -4,9 +4,9 @@ Make sure to follow these rules unless explicitly instructed otherwise.
 
 ## Principles
 
-Project principles are available in `./principles`. Find the principles that
-match your task, and read them before you start. If a task matches more than
-one, read all of them.
+Project principles are available in `./principles`. Read `README.md` first for
+the table of contents, find the principles that match your task, and read them
+before you start. If a task matches more than one, read all of them.
 
 ## Dart/Flutter
 
