@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"syscall"
 
 	"github.com/fujidaiti/paperdoll/server/api"
 	"github.com/fujidaiti/paperdoll/server/db/migration"
@@ -40,13 +41,13 @@ func main() {
 }
 
 func serve() {
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, cancel := notifyShutdown()
 	defer cancel()
 	api.StartServer(ctx)
 }
 
 func schedule() {
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, cancel := notifyShutdown()
 	defer cancel()
 	worker.StartScheduler(ctx)
 }
@@ -61,12 +62,23 @@ func migrate(cmd string, args []string) {
 			fmt.Println(err)
 		}
 	}()
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, cancel := notifyShutdown()
 	defer cancel()
 	err = migration.Run(ctx, db, cmd, args)
 	if err != nil {
 		panic(err)
 	}
+}
+
+// notifyShutdown returns a context that is cancelled when the process is asked to
+// stop, either by Ctrl-C or by a process manager such as systemd or Docker.
+//
+// Only the first signal is handled. A second one terminates the process
+// immediately, without waiting for the graceful shutdown to finish.
+func notifyShutdown() (context.Context, context.CancelFunc) {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	context.AfterFunc(ctx, stop)
+	return ctx, stop
 }
 
 func setUpDB() (*sql.DB, error) {

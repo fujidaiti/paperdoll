@@ -25,6 +25,8 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
+// StartServer runs the API server until ctx is cancelled or the server fails.
+// It then waits for the in-flight requests to finish, up to a time limit.
 func StartServer(ctx context.Context) {
 	dsn := os.Getenv("DB_DSN")
 	if len(dsn) == 0 {
@@ -60,10 +62,23 @@ func StartServer(ctx context.Context) {
 	}
 
 	srv := NewServer(db, config.HTTPProxy, emailSender)
-	srv.BaseContext = func(_ net.Listener) context.Context { return ctx }
+	fmt.Printf("API server started on %s\n", ln.Addr())
+	serve(ctx, srv, ln)
+}
+
+// serve accepts requests on ln until ctx is cancelled, and then waits for the
+// in-flight requests to finish.
+//
+// Cancelling ctx does not cancel the contexts of the requests. Otherwise, the
+// in-flight requests would fail instead of finishing.
+func serve(ctx context.Context, srv *http.Server, ln net.Listener) {
+	// The time limit for in-flight requests to finish. It must be shorter than the
+	// 90 seconds that systemd waits by default before it kills the process.
+	const shutdownTimeout = 30 * time.Second
+
 	defer func() {
 		fmt.Println("Shutting down API server...")
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 		defer cancel()
 		if err := srv.Shutdown(ctx); err != nil {
 			fmt.Println("Graceful shutdown failed:")
@@ -73,7 +88,6 @@ func StartServer(ctx context.Context) {
 
 	c := make(chan error, 1)
 	go func() {
-		fmt.Printf("API server started on %s\n", ln.Addr())
 		err := srv.Serve(ln)
 		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			c <- err

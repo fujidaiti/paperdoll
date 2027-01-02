@@ -15,7 +15,18 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
+// StartScheduler runs the periodic jobs until ctx is cancelled. It then waits
+// for the running jobs to finish, and cancels those that exceed the time limit.
 func StartScheduler(ctx context.Context) {
+	// The time limit for running jobs to finish.
+	//
+	// It must be longer than the longest job, which is [newspaper.Job] with 1
+	// minute of timeout and 10 seconds of cleanup. Together with the 12 seconds
+	// that gocron can take to shut down first (a stop timeout of 10 seconds plus 2
+	// seconds, by default), it must also be shorter than the 90 seconds that
+	// systemd waits by default before it kills the process.
+	const shutdownTimeout = 75 * time.Second
+
 	dsn := os.Getenv("DB_DSN")
 	if len(dsn) == 0 {
 		panic("DB_DSN is required.")
@@ -42,10 +53,15 @@ func StartScheduler(ctx context.Context) {
 	scraperSvc := scraper.NewService(config.HTTPProxy)
 
 	p := &pool{}
-	p.start(ctx, 16)
+	p.start(16)
 	defer func() {
 		fmt.Println("Shutting down workers...")
-		p.shutdown()
+		ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+		defer cancel()
+		if err := p.shutdown(ctx); err != nil {
+			fmt.Println("Graceful shutdown failed:")
+			fmt.Println(err)
+		}
 	}()
 
 	scheduler, err := gocron.NewScheduler()

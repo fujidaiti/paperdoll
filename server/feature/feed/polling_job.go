@@ -88,6 +88,9 @@ func (j *Job) Do(ctx context.Context) error {
 
 	// TODO(#129): Mark the entry as queued in DB to avoid duplicate jobs for the same entry
 	for _, e := range newEntries {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if e.publishedAt.Valid && j.Interval.Contains(e.publishedAt.Time) {
 			fmt.Printf("Fetching content for %s\n", e.url)
 			st := time.Now()
