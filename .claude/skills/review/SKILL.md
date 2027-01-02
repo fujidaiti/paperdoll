@@ -7,9 +7,25 @@ description: Review changes to the system's design, docs, code, and tests. Use t
 
 A review is performed and facilitated by a subagent called the reviewer. Do not review the changes yourself, even if you did not make them. The reviewer tells you what it needs and what comes next at each step, so you only need to answer its questions and make decisions.
 
+The purpose of a review is to point out things that you may have overlooked or underestimated, and to give you a chance to consider other ways to address the issue. The reviewer only reads the changes. It does not verify that they work, so a review does not replace running tests or the app. That remains your responsibility.
+
 ## Running a review
 
-1. Start the reviewer with the Agent tool. In the prompt, ask it to read the [reviewer instructions](./reviewer.md) and start a review by following them. Give the absolute path to the file. Do not read the file yourself, and do not include anything else about the review in the prompt.
+1. Start the reviewer with the Agent tool, using this prompt as is, with the placeholders filled in:
+
+   ```
+   You are the reviewer. Read <absolute path to prompt/reviewer.md in this skill's directory> and start a review by following it.
+
+   Changes under review: <where to find them, such as a commit range, a branch, a PR number, or uncommitted changes in a directory>
+
+   Context: <the issues that the changes address, and the requirements or constraints that the code does not show>
+
+   Summary: <what the changes do and the approach they take, in a few sentences>
+   ```
+
+   State the context and the summary neutrally. Do not defend the approach or mention your concerns, because that would influence the reviewer's judgment.
+
+   This is all that the reviewer needs to start. It asks you for anything else when it needs it. Never read `reviewer.md` yourself.
 2. Answer the reviewer's questions with the SendMessage tool. The reviewer cannot see your conversation with the _caller_ (who assigned the task to you), so include all the information it asks for.
 3. When the reviewer asks which viewpoints to check, choose the ones that match the caller's request. If the caller did not ask for anything specific, ask for all of them.
 4. After each round, read the comments and decide whether to proceed to the next round or stop the review. Stop if you decide to make drastic changes, such as changing the approach, because they would make the comments from later rounds obsolete.

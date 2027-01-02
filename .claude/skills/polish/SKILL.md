@@ -1,6 +1,6 @@
 ---
 name: polish
-description: Review changes to the system's design, docs, code, and tests, and apply the improvements on your own judgment, without asking for approval. Use this skill in two cases. (1) The user asks you to review local changes or a PR and also wants the problems fixed, e.g. "review and fix", "polish this PR", "clean up my changes". (2) You have implemented a feature or fixed a bug yourself. Always run this skill as a self-check before you report the results to the user or open a PR, even if nobody asked for a review. If the user only wants review comments, use the `review` skill instead.
+description: Review changes to the system's design, docs, code, and tests, and apply the improvements on your own judgment, without asking for approval. Use this skill in two cases. (1) The user asks you to review local changes or a PR and also wants the problems fixed, e.g. "review and fix", "polish this PR", "clean up my changes". (2) You have implemented a feature or fixed a bug yourself. Always run this skill as a self-check before you report the results to the user or open a PR, even if nobody asked for a review. The review is heavy, so run this skill once when the whole task is complete, not after every edit, and do not run it again for minor follow-up changes. If the user only wants review comments, use the `review` skill instead.
 ---
 
 # Polish
@@ -18,7 +18,7 @@ Review the changes with the `review` skill, then improve them based on the comme
 
 ## Decisions
 
-Review comments are suggestions, not instructions. The reviewer does not know the background of the task, so it can be wrong. Check each comment against the project principles and the requirements of the task, and then choose one of the following:
+Review comments are suggestions, not instructions. The reviewer knows only the purpose and the summary that you gave it, so it can be wrong. Check each comment against the project principles and the requirements of the task, and then choose one of the following:
 
 - **Apply** it if it is valid and the right direction is clear. This includes large changes. The size of a change is not a reason to ask the caller.
 - **Discard** it if it is wrong, conflicts with the principles or the requirements, or does not justify the complexity it adds.
