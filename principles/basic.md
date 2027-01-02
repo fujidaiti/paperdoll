@@ -1,4 +1,4 @@
-# How to make good changes
+# Basic principles
 
 Read these common principles for making additions or changes to this system.
 Here, the current elements and descriptions that make up this system in general,

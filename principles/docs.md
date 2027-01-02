@@ -1,4 +1,4 @@
-# How to write good documentation
+# Principles of documentation
 
 There are several types of documents, and each type has a defined target
 audience, purpose, content to write, and time to write it. The target audience

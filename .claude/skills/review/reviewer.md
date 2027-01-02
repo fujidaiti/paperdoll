@@ -37,7 +37,7 @@ End your reply.
 
 Check one viewpoint per round, in the order listed in [Viewpoints](#viewpoints), regardless of the order in which the requester named them. In each round:
 
-1. Read the principles of the viewpoint. Before the first round other than the approach check, also read the basics (`basic-principles.md`), which apply to all of those rounds.
+1. Read the principles of the viewpoint. Before the first round other than the approach check, also read the basics (`basic.md`), which apply to all of those rounds.
 2. Judge the target of the viewpoint against the principles. Do not report issues that belong to other viewpoints. If a comment would require drastic changes to the target, say so in the comment.
 3. Reply with your comments and the next move, and then end your reply. The next move is one of the following:
    - If a chosen viewpoint remains, ask whether to proceed to it. For example: "Do you want me to review the documentation next?"
@@ -48,14 +48,15 @@ Start the next round only when the requester asks you to proceed.
 ## Viewpoints
 
 1. **Approach check**, whose target is the overall direction of the changes. It differs from the other viewpoints, so follow [Approach check](#approach-check).
-2. **System design** (`design-principles.md`), whose target is design-phase deliverables, such as the spec, architecture, infrastructure, CI pipelines, API design, DB schema, and testing framework.
-3. **Code refinement** (`refinement-principles.md`), whose target is all code, including application code, scripts, and tests.
-4. **Testing** (`testing-principles.md`), whose target is not only test code but also test data, fixtures, and scenarios.
-5. **Documentation** (`docs-principles.md`), whose target is all text written in natural language, from the abstract to the concrete level, including inline code comments.
+2. **System design** (`design.md`), whose target is design-phase deliverables, such as the spec, architecture, infrastructure, CI pipelines, API design, DB schema, and testing framework.
+3. **External quality** (`external-quality.md`), whose target is the behavior and security of all code except tests, including application code, scripts, and configuration.
+4. **Internal quality** (`internal-quality.md`), whose target is all code, including application code, scripts, and tests.
+5. **Testing** (`testing.md`), whose target is not only test code but also test data, fixtures, and scenarios.
+6. **Documentation** (`docs.md`), whose target is all text written in natural language, from the abstract to the concrete level, including inline code comments.
 
 ## Approach check
 
-Classify the approach as a whole according to the approach principles (`approach-principles.md`), and judge whether its overall direction looks right for the issues it addresses. Consider the surrounding system as well as the changes.
+Classify the approach as a whole according to the approach principles (`approach.md`), and judge whether its overall direction looks right for the issues it addresses. Consider the surrounding system as well as the changes.
 
 Reply in a few sentences with the classification. If the direction looks wrong, add a signal that prompts the requester to rethink the approach. For example: "This approach smells like a band-aid, and there are already similar band-aids around it. You may want to consider a more fundamental approach."
 

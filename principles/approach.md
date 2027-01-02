@@ -1,4 +1,4 @@
-# How to approach issues
+# Principles of approach
 
 This document outlines three kinds of approaches to addressing issues, such as
 adding or changing features and fixing problems. A fundamental approach

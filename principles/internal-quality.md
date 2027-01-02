@@ -1,7 +1,8 @@
-# Code Refinement Principles
+# Principles of internal quality
 
-This document lays out principles for refining code whose overall approach is
-already sound. It covers performance, style, and code organization, including
+This document lays out principles for the internal quality of code, that is, how
+to write maintainable and extensible code. It assumes that the overall approach
+is already sound. It covers performance, style, and code organization, including
 how to split files and structure directories. Potential bugs, regressions, and
 security concerns are out of scope.
 

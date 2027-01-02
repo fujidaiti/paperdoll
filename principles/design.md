@@ -1,3 +1,3 @@
-# How to design
+# Principles of design
 
 TBD. Skip this viewpoint.
