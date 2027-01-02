@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review changes to the system's design, docs, code, and tests. Use this skill whenever you are asked to review anything in the project.
+description: Review changes to the system's design, docs, code, and tests. Use this skill whenever you are asked to review anything in the project. If the user also wants the problems fixed, use the `polish` skill instead.
 ---
 
 # Review
