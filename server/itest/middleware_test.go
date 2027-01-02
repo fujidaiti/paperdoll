@@ -14,7 +14,7 @@ import (
 )
 
 func TestAuthMiddleware_Success(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	s := user.Service{DB: testenv.DB()}
 	s.Now = func() time.Time { return mustTimeUTC("2026-07-01 09:00:00") }
@@ -48,7 +48,7 @@ func TestAuthMiddleware_Success(t *testing.T) {
 }
 
 func TestAuthMiddleware_Failure(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	s := user.Service{DB: testenv.DB()}
 	_, token := provisionTestAccount(t,

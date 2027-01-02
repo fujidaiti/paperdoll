@@ -45,6 +45,14 @@ if [ "$APPEX_API_BASE_URL" != "$API_BASE_URL" ]; then
   exit 1
 fi
 
+APP_BUILD_NUMBER=$(plist_value "$APP_PLIST" CFBundleVersion)
+
+if [ "$APP_BUILD_NUMBER" != "$CI_BUILD_NUMBER" ]; then
+  echo "Runner.app CFBundleVersion '$APP_BUILD_NUMBER' does not match" >&2
+  echo "CI_BUILD_NUMBER '$CI_BUILD_NUMBER'." >&2
+  exit 1
+fi
+
 # App Version Parity
 #
 # Check if the app and extension have the same version labels,

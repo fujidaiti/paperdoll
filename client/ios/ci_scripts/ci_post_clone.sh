@@ -12,20 +12,6 @@ set -e
 brew install jq
 cd "$CI_PRIMARY_REPOSITORY_PATH"
 
-##### Create Version.xcconfig #####
-
-VERSION_FILE="$FLUTTER_PROJECT_DIR/ios/version.json"
-tool/version.sh vet "$VERSION_FILE"
-# Extract version name dropping the 'beta' suffix, which Apple doesn't accept.
-VERSION_NAME=$(jq -r '.versionName // empty' "$VERSION_FILE" | sed 's/\.beta$//')
-
-# Flutter/Release.xcconfig loads this xcconfig.
-# Use Xcode Cloud's incremental counter as the build number.
-cat > "$FLUTTER_PROJECT_DIR/ios/Config/Version.xcconfig" <<EOF
-FLUTTER_BUILD_NAME=$VERSION_NAME
-FLUTTER_BUILD_NUMBER=$CI_BUILD_NUMBER
-EOF
-
 ##### Create .env.stg.json #####
 
 if [ -z "$ENV_JSON_BASE64" ]; then

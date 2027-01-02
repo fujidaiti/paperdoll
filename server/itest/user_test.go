@@ -42,7 +42,7 @@ type signUpTicketRecord struct {
 }
 
 func TestAuth_SignUp_Success(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	test := []struct {
 		name     string
@@ -155,7 +155,7 @@ func TestAuth_SignUp_Success(t *testing.T) {
 }
 
 func TestAuth_SignUp_EmailUniqueness(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	var (
 		aliceAddr = "alice@example.com"
@@ -225,7 +225,7 @@ func TestAuth_SignUp_EmailUniqueness(t *testing.T) {
 }
 
 func TestAuth_ResendSignUpVerificationEmail_Success(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	var (
 		email    = "alice@example.com"
@@ -318,7 +318,7 @@ func TestAuth_ResendSignUpVerificationEmail_TicketExpiry(t *testing.T) {
 	for _, tt := range test {
 		t.Run(tt.name, func(t *testing.T) {
 			// Clean up the DB after each case to avoid the per-address throttling.
-			t.Cleanup(testenv.TearDown)
+			tearDownOnCleanup(t)
 
 			tkt := must(user.SignUp(
 				t.Context(),
@@ -418,7 +418,7 @@ func TestAuth_PerAddressThrottlingForSignupAttempts(t *testing.T) {
 
 	for _, tt := range test {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Cleanup(testenv.TearDown)
+			tearDownOnCleanup(t)
 			var lastTkt user.Token
 			for i, op := range tt.operations {
 				tag := fmt.Sprintf("attempt %d (%s)", i+1, op.name)
@@ -468,7 +468,7 @@ func TestAuth_PerAddressThrottlingForSignupAttempts(t *testing.T) {
 }
 
 func TestAuth_SignIn_Success(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	type User struct {
 		email, password, signUpDevice string
@@ -589,7 +589,7 @@ func TestAuth_SignIn_Success(t *testing.T) {
 }
 
 func TestAuth_SignIn_Failure(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	alice := struct {
 		email, password, signUpDevice string
@@ -657,7 +657,7 @@ func TestAuth_SignIn_Failure(t *testing.T) {
 }
 
 func TestAuth_SignOut(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	s := user.Service{DB: testenv.DB()}
 	// Sign up
@@ -723,7 +723,7 @@ func TestAuth_SignOut(t *testing.T) {
 }
 
 func TestAuth_VerifyAuthToken(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	s := user.Service{DB: testenv.DB()}
 	aEmail, aPswd := "alice@example.com", "alice#password$123"
@@ -803,7 +803,7 @@ func TestAuth_VerifyAuthToken(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_Success(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	test := []struct {
 		name, email, password, code, device string
@@ -901,7 +901,7 @@ func TestAuth_VerifySignUpEmailAddress_Success(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_Failure(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	alice := struct {
 		email, password, code, device string
@@ -1003,7 +1003,7 @@ func TestAuth_VerifySignUpEmailAddress_Failure(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_DuplicateVerifications(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	const (
 		email  = "alice@example.com"
@@ -1046,7 +1046,7 @@ func TestAuth_VerifySignUpEmailAddress_DuplicateVerifications(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_TicketExpiry(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	// SignUp gives each ticket a 10-minute lifetime.
 	signUpAt := mustTimeUTC("2026-07-01 09:20:00")
@@ -1120,7 +1120,7 @@ func TestAuth_VerifySignUpEmailAddress_TicketExpiry(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_EmailAlreadyRegistered(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	const (
 		email          = "alice@example.com"
@@ -1189,7 +1189,7 @@ func TestAuth_VerifySignUpEmailAddress_EmailAlreadyRegistered(t *testing.T) {
 }
 
 func TestAuth_VerifySignUpEmailAddress_FailCountCap(t *testing.T) {
-	t.Cleanup(testenv.TearDown)
+	tearDownOnCleanup(t)
 
 	code := "123456"
 	ticket := must(user.SignUp(

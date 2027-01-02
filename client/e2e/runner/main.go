@@ -568,7 +568,7 @@ type flowOptions struct {
 // account's token if the flow starts signed in. Whatever happens, it stops the
 // API server and clears the DB, the mailbox and the stub rules before
 // returning.
-func runFlow(ctx context.Context, f flow, opt flowOptions) error {
+func runFlow(ctx context.Context, f flow, opt flowOptions) (err error) {
 	if err := os.MkdirAll(opt.outDir, 0o755); err != nil {
 		return err
 	}
@@ -578,7 +578,11 @@ func runFlow(ctx context.Context, f flow, opt flowOptions) error {
 	}
 	defer func() { _ = apiLog.Close() }()
 
-	defer testenv.TearDown()
+	defer func() {
+		if tdErr := testenv.TearDown(); tdErr != nil {
+			err = errors.Join(err, fmt.Errorf("failed to reset the test environment: %w", tdErr))
+		}
+	}()
 	uid, token, err := provisionTestAccount(ctx, testenv.DB())
 	if err != nil {
 		return fmt.Errorf("failed to create the test account: %w", err)
