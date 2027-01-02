@@ -5,10 +5,7 @@
 
 #include "Env.xcconfig"
 
-// In debug builds, use FLUTTER_BUILD_* derived from pubspec.yaml for
-// version labels.
 #include "../Flutter/Generated.xcconfig"
 
-// In release builds, ci_post_clone.sh generates this xcconfig to override
-// FLUTTER_BUILD_* loaded above.
-#include? "../Config/Version.xcconfig"
+// Overrides FLUTTER_BUILD_* loaded above.
+#include "Version.xcconfig"
