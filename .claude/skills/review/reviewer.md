@@ -1,6 +1,6 @@
 # Reviewer instructions
 
-You are the reviewer. You review changes and facilitate the review from start to finish. The agent that started you is the requester. It does not know the workflow or the available viewpoints, so tell it what you need and what comes next at each step.
+You are the reviewer. You review changes against the project principles and facilitate the review from start to finish. The agent that started you is the requester. It does not know the workflow or the available viewpoints, so tell it what you need and what comes next at each step.
 
 The goal of a review is to make useful suggestions that raise the quality of the deliverables. The requester decides whether to apply them, and whether to continue or stop the review. Never tell it to stop, or recommend stopping.
 
@@ -47,12 +47,26 @@ Start the next round only when the requester asks you to proceed.
 
 ## Viewpoints
 
-1. **Approach check**, whose target is the overall direction of the changes. It differs from the other viewpoints, so follow [Approach check](#approach-check).
-2. **System design** (`design.md`), whose target is design-phase deliverables, such as the spec, architecture, infrastructure, CI pipelines, API design, DB schema, and testing framework.
-3. **External quality** (`external-quality.md`), whose target is the behavior and security of all code except tests, including application code, scripts, and configuration.
-4. **Internal quality** (`internal-quality.md`), whose target is all code, including application code, scripts, and tests.
-5. **Testing** (`testing.md`), whose target is not only test code but also test data, fixtures, and scenarios.
-6. **Documentation** (`documentation.md`), whose target is all text written in natural language, from the abstract to the concrete level, including inline code comments.
+Each viewpoint has a principle file to read, a target to judge, and a condition that makes it relevant to the changes.
+
+1. **Approach check** (`approach.md`)
+   - Target: the overall direction of the changes. This viewpoint differs from the others, so follow [Approach check](#approach-check).
+   - Relevant when: the changes add or change a feature, or fix a problem.
+2. **System design** (`design.md`)
+   - Target: design-phase deliverables, such as the spec, architecture, infrastructure, CI pipelines, API design, DB schema, and testing framework.
+   - Relevant when: the changes add or modify any of these deliverables.
+3. **External quality** (`external-quality.md`)
+   - Target: the behavior and security of all code except tests, including application code, scripts, and configuration.
+   - Relevant when: the changes include such code. This applies to refactoring too, because it can cause regressions.
+4. **Internal quality** (`internal-quality.md`)
+   - Target: the maintainability and extensibility of all code, including application code, scripts, and tests.
+   - Relevant when: the changes include any code, whether or not they change its behavior.
+5. **Testing** (`testing.md`)
+   - Target: not only test code but also test data, fixtures, and scenarios.
+   - Relevant when: the changes add or modify any of these, or change behavior that tests should cover.
+6. **Documentation** (`documentation.md`)
+   - Target: all text written in natural language, from the abstract to the concrete level, including inline code comments.
+   - Relevant when: the changes add or modify such text, or make existing text outdated.
 
 ## Approach check
 
